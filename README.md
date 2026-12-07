@@ -2,13 +2,13 @@
 
 **Find a molecule by asking better questions.**
 
-SpecTree turns spectral evidence into a sequence of questions. Each answer changes which compounds fit best, and the model chooses what to ask next. You can try a guided example without knowing chemistry, answer questions using your own spectra, or explore the model's full decision tree.
+SpecTree turns spectral evidence into a sequence of questions. Each answer changes which compounds fit best, and the model chooses what to ask next. An orangutan climbs a jungle tree as the library narrows: the forest floor is the whole library, and the clouds are a confident match. You can try a guided climb without knowing chemistry, practice on a stored example, or answer questions using your own spectra.
 
-<img src="docs/images/home-preview.png" alt="SpecTree home with guided example" width="340">
+<img src="docs/images/home-preview.png" alt="SpecTree start screen: an orangutan at the base of a jungle tree with three ways to start" width="340">
 
 ## Start with the guided example
 
-Open the website and choose **Try the guided example**. The example supplies caffeine's stored answers, so you can follow along with **Next**. Watch the questions and candidate ranking change, then see the resulting molecular structure. No account or API key is needed.
+Open the website and choose **Guided Climb**. The example supplies caffeine's stored answers, so you can follow along with **Next**. Watch the climber rise as the candidates narrow, then see the resulting molecular structure. No account or API key is needed.
 
 For local use, install Node.js, open a terminal in this folder, and run:
 
@@ -24,10 +24,13 @@ Opening the HTML file directly will not work: the model and worker need HTTP. Af
 
 | View | What it is for |
 | --- | --- |
-| Guided example | Follow a complete identification with supplied answers. Start here if spectroscopy is new to you. |
-| Compound Identification | Answer from your own spectra, or try another simulated example. Select an answer, click Next, and use Back to revise it. |
-| Architecture View | Explore the questions, measurement techniques, model components, and compound library. |
-| Full Path | Pan and zoom through the 360-degree decision tree. Expand branches or search for a compound's stored route. |
+| Guided Climb | Follow a complete identification with supplied answers. Start here if spectroscopy is new to you. |
+| Practice | Read a stored simulated example and choose the answers yourself. **Show data** opens its spectra. |
+| Bring your own data | Answer from your own spectra. Select an answer, click Next, and use Back to revise it. |
+| Model map (`v7_map/architecture.html`) | Explore the questions, measurement techniques, model components, and compound library. Not linked from the start screen. |
+| Full path (`v7_map/paths.html`) | Pan and zoom through the 360-degree decision tree. Not linked from the start screen. |
+
+The climber's height is `1 - ln(Neff) / ln(N)`, where `Neff` is the effective number of candidates (the exponential of the entropy of the model's probabilities) and `N` is the library size. The climber slips when an answer makes the model less sure, climbs down on Back, and reaches the clouds only when the model stops with confidence. The climbers are original drawings named after students of the Orangutan Jungle School.
 
 Own-data mode accepts your observations through questions. It does not import raw instrument files. The built-in measurements are simulated noisy test readings; their identity can be revealed while practicing.
 
@@ -53,7 +56,7 @@ node scripts/verify-release.cjs .
 
 It checks every packaged file against its manifest, the model and tree hashes, all 106 chunks and 105,328 readings, and internal page links. This confirms package completeness and consistency. Browser interaction checks and scientific validation are separate.
 
-Local browser checks on November 4, 2026 covered the guided caffeine example through all 17 answers, Back in a manual session, and the 320-pixel mobile layout. Map keyboard checks remain pending; this is not a complete accessibility audit.
+Local browser checks on December 7, 2026 covered the jungle start screen, the guided caffeine climb through all 17 answers (also with reduced motion and by keyboard), a run with a slip, Back, and a 390-pixel phone layout. Earlier checks on November 4, 2026 covered the guided caffeine example through all 17 answers, Back in a manual session, and the 320-pixel mobile layout. Map keyboard checks remain pending; this is not a complete accessibility audit.
 
 The library is derived from PubChemLite. Model probabilities are not experimentally calibrated accuracy. The source compound may differ from the model's leading candidate, and a real sample may be absent from the library. IR examples are categorical band observations rather than a continuous FTIR spectrum; NMR plots show signal centers with tables of the supplied details.
 

@@ -185,6 +185,7 @@
     if (finished) {
       $("identify-tech").textContent = "RESULT";
       $("identify-question").textContent = "Best match in the library";
+      document.querySelector(".identify-inspector").scrollTop = 0;
       renderResult();
     } else {
       const q = meta.questions[state.q];

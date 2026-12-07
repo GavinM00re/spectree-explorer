@@ -107,7 +107,7 @@
       leftText.textContent = next.neff < 1.5 ? "1 compound still fits" : `About ${Math.round(next.neff).toLocaleString("en-US")} compounds still fit`;
       dot.style.top = `${(y - TOP_Y) / (YS[0] - TOP_Y) * 100}%`;
       const endPose = top ? "celebrate" : next.phase === "stuck" ? "shrug" : next.via === "start" ? "idle" : "ask";
-      const line = top ? `It’s ${next.name}!` : next.phase === "stuck" ? "This is my best guess so far." : dropped ? "Whoa, that made me less sure!" : "";
+      const line = top ? (String(next.name).length <= 28 ? `It’s ${next.name}!` : "I found it!") : next.phase === "stuck" ? "This is my best guess so far." : dropped ? "Whoa, that made me less sure!" : "";
       const finish = () => speak(line, next.phase !== "ask");
       if (next.via === "start") { speak(""); instantly(() => moveTo(y, endPose, "climb", finish)); }
       else moveTo(y, endPose, dropped ? "slip" : "climb", finish);

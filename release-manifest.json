@@ -566,13 +566,13 @@
     },
     {
       "path": "docs/images/home-preview.png",
-      "bytes": 32257,
-      "sha256": "2d9f6987e1275d66d08bdf64133f5b0f1a50b764bdd4bb11fdd3584495bcec36"
+      "bytes": 75498,
+      "sha256": "8fccc428763954e0e212aeea4ecc9252532c83dd2a2f379eea2bae333d1afd81"
     },
     {
       "path": "docs/LAUNCH.md",
-      "bytes": 3352,
-      "sha256": "56b32d3a833995fd3c01e6f6916658cd862501419cfff814622a9a85f09d5d88"
+      "bytes": 3368,
+      "sha256": "fe5d7e975174ff2aa558d5db82692ef3e5ade0532822780a59183416460c1679"
     },
     {
       "path": "docs/THIRD_PARTY.md",
@@ -586,8 +586,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 4990,
-      "sha256": "4bcfbb8021df78f355beb018421d02c11989438747dc5de79423658ef3316c94"
+      "bytes": 5927,
+      "sha256": "4ce0183997582cf9d196f0c83714d46c0ccfbcd6c25b07cafd32fe2d08eefd07"
     },
     {
       "path": "scripts/verify-release.cjs",
@@ -647,7 +647,7 @@
     {
       "path": "v7_map/climb-art.js",
       "bytes": 232755,
-      "sha256": "d67989e72c8b6304626adef8ed66c9f4d1a9c53bd1b14e23494be93f4538ce02"
+      "sha256": "cc201e0b257ab2f04fecea999e54eb0fb51463beaa68693a4f6a34290b553605"
     },
     {
       "path": "v7_map/climb.css",
@@ -656,8 +656,8 @@
     },
     {
       "path": "v7_map/climb.js",
-      "bytes": 7694,
-      "sha256": "f5f73b6bfeee4006bcfcf206d86f1c5ccab0c114f0846cacac34ccc561708374"
+      "bytes": 7745,
+      "sha256": "ba4562e84a1c3f0990e42586fd6fa7979e7073ab1d88a24378d36fa90856cbdf"
     },
     {
       "path": "v7_map/engine.js",
@@ -686,13 +686,13 @@
     },
     {
       "path": "v7_map/identification.js",
-      "bytes": 24250,
-      "sha256": "a58afc7da3d960931ceee753f1c6d41b6633d7de4c56e6a91a6cd4bac958313c"
+      "bytes": 24317,
+      "sha256": "9af63d2ee93d82bb3a06100932ee2dc43dfc74c328c3893349313bb0cd7b3810"
     },
     {
       "path": "v7_map/index.html",
       "bytes": 1650,
-      "sha256": "a73da9190b8cee3b82f0b202dcb1e2c925457e1bdab577a876f3f911a6ec549d"
+      "sha256": "a34b637b7d273e29e56d6e93632ea4c80f63d77d5adbc54ffac349e243984896"
     },
     {
       "path": "v7_map/mode-nav.css",
