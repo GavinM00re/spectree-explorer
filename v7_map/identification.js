@@ -86,6 +86,7 @@
     const evidence = guided ? "all" : $("identify-evidence").value;
     $("session-evidence").textContent = `${evidence === "all" ? "IR + MS + ¹H + ¹³C NMR" : "MS + ¹H + ¹³C NMR"} · ${fmt(meta.N)} candidate compounds`;
     $("own-data-guide").hidden = mode !== "own";
+    showData(false);
     $("synthetic-data").hidden = mode !== "synthetic";
     $("synthetic-identity").hidden = true;
     $("synthetic-identity").replaceChildren();
@@ -143,6 +144,12 @@
       setBusy(false); error("The identification could not load. Click Restart to try again.");
     };
     currentWorker.postMessage({type:"start", requestId:++requestId, evidence, k:selectedSample});
+  }
+  function showData(visible) {
+    $("identify-data").hidden = !visible;
+    $("toggle-data").setAttribute("aria-expanded", String(visible));
+    const what = mode === "own" ? "tips" : "data";
+    $("toggle-data").textContent = `${visible ? "Hide" : "Show"} ${what}`;
   }
   function chooseAnswer(a) {
     if (!state || state.q < 0 || busy) return;
@@ -254,6 +261,7 @@
   function revealSample() {
     if (!sample) return;
     revealed = !revealed;
+    if (revealed) showData(true);
     $("synthetic-identity").hidden = !revealed;
     $("reveal-synthetic").textContent = revealed ? "Hide source compound" : "Reveal source compound";
     if (revealed) {
@@ -312,6 +320,11 @@
   };
   $("identify-next").onclick = () => { if (selected !== null && state) send("answer",{q:state.q,a:selected}); };
   $("identify-back").onclick = goBack;
+  $("toggle-data").onclick = () => {
+    const visible = $("identify-data").hidden;
+    showData(visible);
+    if (visible) $("identify-data").scrollIntoView({behavior:"smooth", block:"start"});
+  };
   $("identify-finish").onclick = () => send("finish");
   $("show-reading").onchange = renderHint;
   $("use-reading").onclick = () => { if(sample && state?.q>=0)chooseAnswer(sample.a[state.q]); };

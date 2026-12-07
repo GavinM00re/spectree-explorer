@@ -53,10 +53,10 @@
     function camera() {
       const width = root.clientWidth, height = root.clientHeight;
       if (!width || !height) return;
-      s = Math.max(height / 560, width / 1400);
+      s = Math.max(height / (height < 420 ? 560 : 760), width / 1400);
       root.style.setProperty("--s", s.toFixed(4));
       const visible = height / s;
-      const c = Math.max(-120 + visible / 2, Math.min(3040 - visible / 2, curY + 110 - visible * .13));
+      const c = Math.max(-120 + visible / 2, Math.min(3040 - visible / 2, curY + 110 - visible * .06));
       const x = (width - 1400 * s) / 2;
       const at = factor => `translate(${x}px,${height / 2 - c * factor * s}px) scale(${s})`;
       sky.style.transform = main.style.transform = at(1);
