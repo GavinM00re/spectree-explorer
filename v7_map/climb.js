@@ -127,7 +127,7 @@
     }
     window.addEventListener("resize", camera);
     instantly(camera);
-    return {update, think, setClimber};
+    return {update, think, setClimber, say: text => speak(text, true)};
   }
   window.SpecTreeClimb = {mount};
 })();

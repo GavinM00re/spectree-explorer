@@ -16,7 +16,8 @@ flowchart LR
 
 | File | Responsibility |
 | --- | --- |
-| `v7_map/index.html`, `home.js`, `home.css` | Entry screen and legacy URL routing |
+| `v7_map/index.html`, `home.js` | Jungle start screen and legacy URL routing |
+| `v7_map/climb.js`, `climb.css`, `climb-art.js` | Jungle scene and climber shown on the start screen and during identification; `climb-art.js` is generated original art |
 | `v7_map/identification.html`, `identification.js` | Interactive own-data, synthetic, and guided sessions |
 | `v7_map/identification-worker.js` | Loads and checks the model, holds session history, applies answers, and replays revisions |
 | `v7_map/engine.js` | Canonical v7 scoring, question selection, ranking, and stopping rules |

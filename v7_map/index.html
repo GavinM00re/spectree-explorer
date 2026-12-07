@@ -3,41 +3,31 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>SpecTree · Follow the clues. Find the molecule.</title>
-  <meta name="description" content="Explore how SpecTree identifies molecules, one question at a time. Try a guided example with no chemistry background, or use your own spectral observations.">
-  <meta name="theme-color" content="#153636">
+  <meta name="description" content="SpecTree identifies molecules from spectra, one question at a time. Answer the questions and watch the orangutan climb as the model narrows 105,328 molecules down to one.">
+  <meta name="theme-color" content="#1f4a4a">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23153636'/%3E%3Cpath d='M8 23V9h16M8 16h11M19 16v7' fill='none' stroke='%237ee1b5' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="mode-nav.css"><link rel="stylesheet" href="home.css"><link rel="stylesheet" href="polish.css">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="climb.css"><link rel="stylesheet" href="polish.css">
+  <script defer src="climb-art.js"></script>
+  <script defer src="climb.js"></script>
   <script defer src="home.js"></script>
 </head>
-<body class="home-page">
+<body class="jungle-home">
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="SpecTree home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 24V8h18M7 16h12M19 16v8"/></svg><strong>SpecTree</strong><span class="version">v7</span></a>
-    <nav class="mode-nav" aria-label="Viewer modes"><a href="architecture.html">Architecture View</a><a href="identification.html">Compound Identification</a><a href="paths.html">Full Path</a></nav>
-  </header>
-  <main id="main" class="home-main">
-    <section class="home-hero" aria-labelledby="hero-title">
-      <div class="hero-copy"><span class="section-eyebrow">CHEMICAL CLUES. CLEARER DECISIONS.</span><h1 id="hero-title">Find a molecule.<br><em>One question <br>at a time.</em></h1><p class="hero-lead">A spectrum is a chemical fingerprint. SpecTree asks questions about those fingerprints to work out which molecule fits best.</p><div class="hero-actions"><a class="tour-cta" href="identification.html?mode=guided&amp;cid=2519">Try the guided example <span aria-hidden="true">→</span></a><a class="own-cta" href="identification.html?mode=own">Use your own data ↗</a></div><p class="hero-reassurance">New to chemistry? The tour supplies the answers.<br>No account, download, or lab data needed.</p></div>
-      <div class="hero-story" aria-label="How the guided example works">
-        <div class="story-label"><span class="live-dot"></span>A LOOK INSIDE THE GUIDED EXAMPLE</div>
-        <div class="story-step"><span class="story-number">1</span><div><small>START WITH POSSIBILITIES</small><strong>105,328 molecules</strong><p>The full library is considered at every step.</p></div></div>
-        <div class="story-connector" aria-hidden="true"></div>
-        <div class="story-step story-question"><span class="story-number">2</span><div><small>LOOK FOR A CLUE</small><strong>How heavy is the molecule?</strong><p>The first question uses a clue from its mass spectrum.</p><svg viewBox="0 0 330 64" aria-hidden="true"><path d="M2 58H328" stroke="#cfdfda"/><path d="M12 58V50M29 58V42M45 58V54M66 58V32M72 58V40M92 58V50M112 58V18M117 58V31M140 58V43M164 58V24M170 58V34M201 58V45M226 58V37M248 58V13M270 58V47M296 58V31" fill="none" stroke="#367d94" stroke-width="2"/></svg><span class="story-caption">Illustration of spectral peaks</span></div></div>
-        <div class="story-connector" aria-hidden="true"></div>
-        <div class="story-step"><span class="story-number">3</span><div><small>FOLLOW THE EVIDENCE</small><strong>A better-informed next question</strong><p>Each answer updates the ranking. You decide when to move on.</p></div></div>
-        <div class="story-foot">Real v7 model <span>·</span> Simulated example data</div>
-      </div>
-    </section>
-    <section class="home-quickfacts" aria-label="Model at a glance"><div><b>105,328</b><span>candidate molecules</span></div><div><b>645</b><span>questions the model can ask</span></div><div><b>4</b><span>types of spectral evidence</span></div><div><b>In your browser</b><span>your answers stay on your device</span></div></section>
-    <section class="home-explore" aria-labelledby="explore-title"><div class="explore-heading"><span class="section-eyebrow">GO A LITTLE DEEPER</span><h2 id="explore-title">Choose your way in.</h2><p>Start with an example, or explore how the decisions are made.</p></div>
-      <div class="mode-cards">
-        <section class="mode-card"><span class="mode-number">01 / ARCHITECTURE VIEW</span><h3>See how it works</h3><p>A map of the questions, evidence types, and library. Click any part to learn what it does.</p><a href="architecture.html">Explore the model <span aria-hidden="true">↗</span></a></section>
-        <section class="mode-card featured"><span class="mode-number">02 / COMPOUND IDENTIFICATION</span><h3>Try an identification</h3><p>Answer questions from your own spectra, or practice reading a supplied synthetic example.</p><div class="card-links"><a href="identification.html?mode=own">Use my data ↗</a><a href="identification.html?mode=synthetic">Practice with an example ↗</a></div></section>
-        <section class="mode-card"><span class="mode-number">03 / FULL PATH</span><h3>Follow every branch</h3><p>Zoom into the full decision tree. Each branch shows a different sequence of clues in the stored examples.</p><a href="paths.html">Explore the paths <span aria-hidden="true">↗</span></a></section>
-      </div>
-    </section>
-    <section class="home-about" aria-labelledby="about-title"><div><span class="section-eyebrow">A LITTLE CONTEXT</span><h2 id="about-title">What are we looking at?</h2></div><div class="home-faq"><details><summary>What is a spectrum?</summary><p>A spectrum is a set of measurements that gives clues about a substance. The position, size, or shape of its peaks can tell a chemist about the molecule’s mass, bonds, or atoms.</p></details><details><summary>What do MS, IR, and NMR mean?</summary><p><strong>MS</strong> (mass spectrometry) gives clues about mass and fragments. <strong>IR</strong> (infrared spectroscopy) gives clues about bonds. <strong>¹H NMR</strong> looks at hydrogen environments; <strong>¹³C NMR</strong> looks at carbon environments.</p></details><details><summary>Is this a confirmed identification?</summary><p>It is a model’s best match within its library. The examples use simulated noisy data, and the percentages are model probabilities, not measured accuracy. Experimental samples need independent confirmation.</p></details><details><summary>Can I use my own files?</summary><p>For now, keep your spectra beside you and answer the questions from your observations. The tool does not import raw instrument files. The guided example is a good place to learn the workflow first.</p></details></div></section>
-    <footer class="home-foot"><span>SpecTree · v7 · A research prototype</span><span>Simulated examples. Transparent decisions.</span></footer>
+  <div id="home-climb"></div>
+  <main id="main" class="jungle-panel" data-climb-avoid>
+    <p class="jungle-eyebrow">SPECTREE · V7</p>
+    <h1>Follow the clues.<br>Find the molecule.</h1>
+    <p class="jungle-lead">A spectrum is a chemical fingerprint. SpecTree asks questions about it, and the orangutan climbs as 105,328 possible molecules narrow down to one.</p>
+    <div class="jungle-start">
+      <a class="jungle-go primary" href="identification.html?mode=guided&amp;cid=2519"><strong>Start the guided climb</strong><span>No chemistry needed. The answers are supplied.</span></a>
+      <a class="jungle-go" id="go-own" href="identification.html?mode=own"><strong>Use my own spectra</strong><span>Answer the questions from your own data.</span></a>
+      <a class="jungle-go" id="go-synthetic" href="identification.html?mode=synthetic"><strong>Practice with an example</strong><span>Read a stored synthetic example and answer yourself.</span></a>
+    </div>
+    <label class="jungle-evidence" for="home-evidence">Evidence for your own or practice runs
+      <select id="home-evidence"><option value="all">IR + MS + ¹H + ¹³C NMR</option><option value="nmr_ms">MS + ¹H + ¹³C NMR</option></select>
+    </label>
+    <p class="jungle-more"><a href="architecture.html">How the model works</a><a href="paths.html">See the full decision tree</a></p>
+    <p class="jungle-note">A research prototype. Examples use simulated data, and the percentages are model probabilities, not measured accuracy. Everything runs in your browser.</p>
   </main>
 </body>
 </html>
