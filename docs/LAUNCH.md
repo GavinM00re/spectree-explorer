@@ -3,8 +3,8 @@
 ## Prepare
 
 1. Serve this folder locally with `node serve.cjs` and open `http://127.0.0.1:8790/`.
-2. Try the guided example, verify the final name and structure, and use Back to revise an answer.
-3. Open Architecture View and Full Path; confirm the full library count is 105,328.
+2. Choose Guided Climb, verify the final name and structure, and use Back to revise an answer.
+3. Open `v7_map/architecture.html` and `v7_map/paths.html`; confirm the full library count is 105,328.
 4. Run `node scripts/verify-release.cjs .`.
 
 The release manifest checks byte-level completeness. Any intentional source change requires rebuilding the manifest from the research checkout with `node phase1/app/v7_map/release/build.cjs`, then rerunning validation. Do not edit binary payloads or convert their line endings.

@@ -556,8 +556,8 @@
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "bytes": 2802,
-      "sha256": "7d5591eb5d6643e8aa0cb01b89b292e0a19ffa39dc9db306ad6996656362aafd"
+      "bytes": 2969,
+      "sha256": "279e1b0fa3f441a14de0dd14c0054ba0e97895d0a500685b5a220f3578cd6357"
     },
     {
       "path": "docs/DATA.md",
@@ -566,13 +566,13 @@
     },
     {
       "path": "docs/images/home-preview.png",
-      "bytes": 32257,
-      "sha256": "2d9f6987e1275d66d08bdf64133f5b0f1a50b764bdd4bb11fdd3584495bcec36"
+      "bytes": 75498,
+      "sha256": "8fccc428763954e0e212aeea4ecc9252532c83dd2a2f379eea2bae333d1afd81"
     },
     {
       "path": "docs/LAUNCH.md",
-      "bytes": 3352,
-      "sha256": "56b32d3a833995fd3c01e6f6916658cd862501419cfff814622a9a85f09d5d88"
+      "bytes": 3368,
+      "sha256": "fe5d7e975174ff2aa558d5db82692ef3e5ade0532822780a59183416460c1679"
     },
     {
       "path": "docs/THIRD_PARTY.md",
@@ -586,8 +586,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 4990,
-      "sha256": "4bcfbb8021df78f355beb018421d02c11989438747dc5de79423658ef3316c94"
+      "bytes": 5927,
+      "sha256": "4ce0183997582cf9d196f0c83714d46c0ccfbcd6c25b07cafd32fe2d08eefd07"
     },
     {
       "path": "scripts/verify-release.cjs",
@@ -606,8 +606,8 @@
     },
     {
       "path": "v7_map/architecture.html",
-      "bytes": 8178,
-      "sha256": "46700bbd359befa1ff3050f2fd7f76438d5a6282942ae5ba985b33ea1a673ba1"
+      "bytes": 8049,
+      "sha256": "11f726e16ba1d0bfd212ce2c43041323640f6ea078d7eb70f601e172e58ffefe"
     },
     {
       "path": "v7_map/data/library.json",
@@ -645,24 +645,34 @@
       "sha256": "fc80d920e37e3bb6aec9fb72141494ada94bcf7d88926c42262bab8f1e5075c1"
     },
     {
+      "path": "v7_map/climb-art.js",
+      "bytes": 232755,
+      "sha256": "cc201e0b257ab2f04fecea999e54eb0fb51463beaa68693a4f6a34290b553605"
+    },
+    {
+      "path": "v7_map/climb.css",
+      "bytes": 6203,
+      "sha256": "67ca78e0f6ba5e609dd8e6e0aada7e5368c88b98a8827dd27dca4fcb8f73f756"
+    },
+    {
+      "path": "v7_map/climb.js",
+      "bytes": 7745,
+      "sha256": "ba4562e84a1c3f0990e42586fd6fa7979e7073ab1d88a24378d36fa90856cbdf"
+    },
+    {
       "path": "v7_map/engine.js",
       "bytes": 5429,
       "sha256": "6da8cc2cbb5916d15634a6aab1c2b091597b93a726b07dbfb20f393286e2d8b7"
     },
     {
-      "path": "v7_map/home.css",
-      "bytes": 5434,
-      "sha256": "6210fbcfa6d1c275490e487f099fd03be43a807a397318ff0daa7861ba9cd4e1"
-    },
-    {
       "path": "v7_map/home.js",
-      "bytes": 320,
-      "sha256": "29c35dd2b34e7a4e35b68ddc78e0381d58bb8ec77399facedde239be25bae91d"
+      "bytes": 573,
+      "sha256": "7c1e7fcceb474990318bf8ba893b9b93efb93f3c566cf2c74d68a6cb124289f8"
     },
     {
       "path": "v7_map/identification-worker.js",
-      "bytes": 6800,
-      "sha256": "2a3bf5ec7f04097dc2b720e61246d957153c5b9a57ab7664f5974b5718f239bb"
+      "bytes": 7546,
+      "sha256": "fa682276444968822783403229ce92dd071ae488739773ce8f069e95ea6639a5"
     },
     {
       "path": "v7_map/identification.css",
@@ -671,23 +681,23 @@
     },
     {
       "path": "v7_map/identification.html",
-      "bytes": 7945,
-      "sha256": "aa24672db4d3e3acd66f6180bd02379ee6e37343f769325e6f4ee313c8a9ea72"
+      "bytes": 8075,
+      "sha256": "76be12a41233733956f92dce83fb9d651703d4a34d25f90c73088aaeb4ad41e0"
     },
     {
       "path": "v7_map/identification.js",
-      "bytes": 22916,
-      "sha256": "81d386fbd768e1cd97508a233b51bc020b41d3a9319284747e4ccad595505a7d"
+      "bytes": 24317,
+      "sha256": "9af63d2ee93d82bb3a06100932ee2dc43dfc74c328c3893349313bb0cd7b3810"
     },
     {
       "path": "v7_map/index.html",
-      "bytes": 6922,
-      "sha256": "d0e98069b4b6574841ee2c38389c09cf268e73fc29bf60eea38a822f10e5870a"
+      "bytes": 1650,
+      "sha256": "a34b637b7d273e29e56d6e93632ea4c80f63d77d5adbc54ffac349e243984896"
     },
     {
       "path": "v7_map/mode-nav.css",
-      "bytes": 1298,
-      "sha256": "62512daf7286d4bf84eb624498a324cbfb2eef171c9993767dd0a95ea55ceb6c"
+      "bytes": 1517,
+      "sha256": "d8ad6efbe9d5def42738d85d76fa642807a3daad1a7e4b8e2e35efae527de9fc"
     },
     {
       "path": "v7_map/molecule-card.css",
@@ -721,8 +731,8 @@
     },
     {
       "path": "v7_map/paths.html",
-      "bytes": 2213,
-      "sha256": "f1b742e23a82674027fc8a3e7c5be4a92c45d8f1b925fc8c289dc212ee687d2a"
+      "bytes": 2084,
+      "sha256": "f8a81b4973fa724f710019575910089d850b93fb75dcce571252175fca1dfbd2"
     },
     {
       "path": "v7_map/polish.css",

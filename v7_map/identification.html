@@ -8,16 +8,18 @@
   <link rel="stylesheet" href="mode-nav.css">
   <link rel="stylesheet" href="identification.css">
   <link rel="stylesheet" href="molecule-card.css">
+  <link rel="stylesheet" href="climb.css">
   <link rel="stylesheet" href="polish.css">
   <script defer src="vendor/smiles-drawer-1.2.0.min.js"></script>
   <script defer src="molecule-card.js"></script>
+  <script defer src="climb-art.js"></script>
+  <script defer src="climb.js"></script>
   <script defer src="identification.js"></script>
 </head>
 <body class="identification-page">
   <a class="skip-link" href="#identification-main">Skip to content</a>
   <header class="topbar">
     <a class="brand" href="./" aria-label="SpecTree home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 24V8h18M7 16h12M19 16v8"/></svg><strong>SpecTree</strong><span class="version">v7</span></a>
-    <nav class="mode-nav" aria-label="Viewer modes"><a href="architecture.html">Architecture View</a><a href="identification.html" aria-current="page">Compound Identification</a><a href="paths.html">Full Path</a></nav>
   </header>
   <main id="identification-main" class="identify-main">
     <section id="identify-setup" class="identify-setup">
@@ -34,9 +36,10 @@
       <p class="identify-note">Own-data mode accepts your answers to questions; it does not import raw instrument files. Synthetic examples use the model’s stored noisy test readings.</p>
     </section>
     <section id="identify-session" hidden>
-      <div class="identify-session-heading"><div><div class="section-eyebrow" id="session-mode"></div><h1>Compound Identification</h1><p id="session-evidence"></p></div><div class="identify-actions"><button id="restart-identification">Restart</button><button id="change-identification">Choose a mode</button></div></div>
+      <div class="identify-session-heading"><div><div class="section-eyebrow" id="session-mode"></div><h1>Compound Identification</h1><p id="session-evidence"></p></div><div class="identify-actions"><button id="toggle-data" aria-expanded="false" aria-controls="identify-data">Show data</button><button id="restart-identification">Restart</button><button id="change-identification">Choose a mode</button></div></div>
       <div class="identify-grid">
-        <section class="identify-inspector" aria-label="Identification inspector">
+        <div id="climb"></div>
+        <section class="identify-inspector" aria-label="Identification inspector" data-climb-avoid>
           <div class="identify-question-card">
             <p id="guided-explanation" class="guided-explanation" hidden>The answer is selected for you. Click Next to follow the clues.</p>
             <div class="identify-question-meta"><span id="identify-tech" class="identify-tech"></span><span id="identify-step"></span></div>
@@ -54,6 +57,7 @@
           <details class="identify-ranking" id="identify-ranking"><summary>Candidate ranking <span id="ranking-count"></span></summary><ol id="candidate-list"></ol><p>Model probabilities are not measured identification accuracy.</p></details>
           <section class="identify-history" aria-label="Path steps"><div class="section-eyebrow">PATH STEPS <span id="history-count"></span></div><ol id="identify-history"></ol><p id="history-empty">Your answers will appear here.</p></section>
         </section>
+        <div id="identify-data" class="identify-data" hidden>
         <section id="own-data-guide" class="own-data-guide" hidden><span class="section-eyebrow">YOUR EVIDENCE</span><h2>Keep your spectra beside you.</h2><p>Read each question, select the answer that matches your observations, then click <strong>Next</strong>.</p><ul><li>Use <strong>Not sure</strong> when it is offered and the feature is uncertain.</li><li>For numerical questions, use the displayed units. For example, an M+ near 200 is <strong>4</strong> when the unit is M+ / 50.</li><li>Use <strong>Back</strong> to revise your last answer. SpecTree recalculates the next question from the revised history.</li></ul><p class="identify-note">The model ranks compounds within its v7 library. A high model probability does not establish the identity of an experimental sample.</p></section>
         <section id="synthetic-data" class="synthetic-data" hidden>
           <div class="synthetic-heading"><div><span class="section-eyebrow">SYNTHETIC EXAMPLE</span><h2>Read the supplied data.</h2></div><button id="new-synthetic">New example</button></div>
@@ -62,6 +66,7 @@
           <button id="reveal-synthetic">Reveal source compound</button><div id="synthetic-identity" hidden></div>
           <div id="synthetic-spectra" class="synthetic-spectra"></div>
         </section>
+        </div>
       </div>
     </section>
     <p id="identify-error" class="identify-error" role="alert" hidden></p>

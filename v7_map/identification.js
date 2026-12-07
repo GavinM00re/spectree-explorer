@@ -16,6 +16,8 @@
   let guided = false;
   let selected = null, busy = false, requestId = 0, pendingBack = null, revealed = false;
   let selectedSample = null, searchTimer = null;
+  const climb = window.SpecTreeClimb ? window.SpecTreeClimb.mount($("climb")) : null;
+  let climbVia = "start";
 
   function questionGuidance(q) {
     if (q.kind !== "count") return "Choose the answer that matches your observations.";
@@ -64,6 +66,8 @@
     if (!worker || busy) return;
     clearError();
     setBusy(true, type === "answer" ? "Updating all candidates and choosing the next question…" : "Updating the identification…");
+    if (climb && type === "answer") climb.think();
+    climbVia = type === "back" ? "back" : type === "finish" ? "finish" : "answer";
     worker.postMessage({type, requestId:++requestId, ...extra});
   }
   function start(chosenMode, k = null) {
@@ -76,12 +80,14 @@
     clearError();
     $("identify-setup").hidden = true;
     $("identify-session").hidden = false;
+    document.body.classList.add("climbing");
     $("session-mode").textContent = guided ? "GUIDED EXAMPLE / ANSWERS PROVIDED" : mode === "own" ? "USE YOUR OWN DATA" : "SYNTHETIC PRACTICE / YOU CHOOSE THE ANSWERS";
     $("guided-explanation").hidden = !guided;
     $("restart-identification").textContent = guided ? "Restart walkthrough" : "Restart";
     const evidence = guided ? "all" : $("identify-evidence").value;
     $("session-evidence").textContent = `${evidence === "all" ? "IR + MS + ¹H + ¹³C NMR" : "MS + ¹H + ¹³C NMR"} · ${fmt(meta.N)} candidate compounds`;
     $("own-data-guide").hidden = mode !== "own";
+    showData(false);
     $("synthetic-data").hidden = mode !== "synthetic";
     $("synthetic-identity").hidden = true;
     $("synthetic-identity").replaceChildren();
@@ -112,8 +118,11 @@
     $("ranking-count").textContent = "";
     const params = new URLSearchParams({mode:guided ? "guided" : mode});
     if (mode === "synthetic" && k !== null) params.set("cid", library.id[selectedSample]);
+    if (evidence !== "all") params.set("evidence", evidence);
     history.replaceState(null, "", `identification.html?${params}`);
     setBusy(true, "Loading the model and checking its source data…");
+    climbVia = "start";
+    if (climb) climb.update({height:0, neff:meta.N, phase:"ask", via:"start"});
     const currentWorker = new Worker("identification-worker.js");
     worker = currentWorker;
     currentWorker.onmessage = event => {
@@ -137,6 +146,12 @@
       setBusy(false); error("The identification could not load. Click Restart to try again.");
     };
     currentWorker.postMessage({type:"start", requestId:++requestId, evidence, k:selectedSample});
+  }
+  function showData(visible) {
+    $("identify-data").hidden = !visible;
+    $("toggle-data").setAttribute("aria-expanded", String(visible));
+    const what = mode === "own" ? "tips" : "data";
+    $("toggle-data").textContent = `${visible ? "Hide" : "Show"} ${what}`;
   }
   function chooseAnswer(a) {
     if (!state || state.q < 0 || busy) return;
@@ -170,6 +185,7 @@
     if (finished) {
       $("identify-tech").textContent = "RESULT";
       $("identify-question").textContent = "Best match in the library";
+      document.querySelector(".identify-inspector").scrollTop = 0;
       renderResult();
     } else {
       const q = meta.questions[state.q];
@@ -197,6 +213,12 @@
       if (selected !== null) chooseAnswer(selected);
     }
     renderHint();
+    if (climb && state.climb) {
+      const [k] = state.top[0];
+      climb.update({height:state.climb.height, neff:state.climb.neff, via:climbVia,
+        phase:!finished ? "ask" : state.stopReason === "confidence" ? "top" : "stuck",
+        name:library.name[k] || `CID ${library.id[k]}`});
+    }
     $("candidate-list").innerHTML = state.top.map(([k,p]) => `<li><span>${esc(library.name[k] || `CID ${library.id[k]}`)}<small>${esc(library.formula[k])} · CID ${esc(library.id[k])}</small></span><strong>${pct(p)}</strong></li>`).join("");
     $("ranking-count").textContent = `${fmt(meta.N)} scored`;
     $("identify-history").innerHTML = state.history.map(step => `<li><strong>${esc(meta.questions[step.q].text)}</strong><span>${esc(answerText(meta.questions[step.q], step.a))}</span></li>`).join("");
@@ -242,6 +264,7 @@
   function revealSample() {
     if (!sample) return;
     revealed = !revealed;
+    if (revealed) showData(true);
     $("synthetic-identity").hidden = !revealed;
     $("reveal-synthetic").textContent = revealed ? "Hide source compound" : "Reveal source compound";
     if (revealed) {
@@ -295,11 +318,15 @@
   $("new-synthetic").onclick = () => start("synthetic");
   $("change-identification").onclick = () => {
     if (worker) worker.terminate(); worker=null; state=null; sample=null; mode=null; busy=false; guided=false;
-    $("identify-session").hidden=true; $("identify-setup").hidden=false; $("identify-status").textContent=""; clearError();
-    history.replaceState(null,"","identification.html"); $("start-guided").focus();
+    $("identify-session").hidden=true; $("identify-setup").hidden=false; document.body.classList.remove("climbing"); $("identify-status").textContent=""; clearError();
+    location.href = "./";
   };
   $("identify-next").onclick = () => { if (selected !== null && state) send("answer",{q:state.q,a:selected}); };
   $("identify-back").onclick = goBack;
+  $("toggle-data").onclick = () => {
+    const visible = $("identify-data").hidden;
+    showData(visible);
+  };
   $("identify-finish").onclick = () => send("finish");
   $("show-reading").onchange = renderHint;
   $("use-reading").onclick = () => { if(sample && state?.q>=0)chooseAnswer(sample.a[state.q]); };
@@ -330,11 +357,13 @@
       $("setup-status").textContent="";
       $("start-guided").disabled=false;$("start-own").disabled=false;$("start-synthetic").disabled=false;
       const params=new URLSearchParams(location.search), requestedMode=params.get("mode");
+      if (params.get("evidence") === "nmr_ms") $("identify-evidence").value = "nmr_ms";
       if(requestedMode==="guided"){
         const cid=params.get("cid") || "2519", k=library.id.findIndex(id=>String(id)===cid);
         if (k < 0) throw new Error("That compound is not in this library. Choose the guided example below to try caffeine.");
         start("guided",k);
       }
+      else if(!requestedMode){ location.replace("./"); return; }
       else if(requestedMode==="own")start("own");
       else if(requestedMode==="synthetic"){
         const cid=params.get("cid"), k=cid?library.id.findIndex(id=>String(id)===cid):-1;
