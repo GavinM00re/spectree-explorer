@@ -16,6 +16,8 @@
   let guided = false;
   let selected = null, busy = false, requestId = 0, pendingBack = null, revealed = false;
   let selectedSample = null, searchTimer = null;
+  const climb = window.SpecTreeClimb ? window.SpecTreeClimb.mount($("climb")) : null;
+  let climbVia = "start";
 
   function questionGuidance(q) {
     if (q.kind !== "count") return "Choose the answer that matches your observations.";
@@ -64,6 +66,8 @@
     if (!worker || busy) return;
     clearError();
     setBusy(true, type === "answer" ? "Updating all candidates and choosing the next question…" : "Updating the identification…");
+    if (climb && type === "answer") climb.think();
+    climbVia = type === "back" ? "back" : type === "finish" ? "finish" : "answer";
     worker.postMessage({type, requestId:++requestId, ...extra});
   }
   function start(chosenMode, k = null) {
@@ -114,6 +118,8 @@
     if (mode === "synthetic" && k !== null) params.set("cid", library.id[selectedSample]);
     history.replaceState(null, "", `identification.html?${params}`);
     setBusy(true, "Loading the model and checking its source data…");
+    climbVia = "start";
+    if (climb) climb.update({height:0, neff:meta.N, phase:"ask", via:"start"});
     const currentWorker = new Worker("identification-worker.js");
     worker = currentWorker;
     currentWorker.onmessage = event => {
@@ -197,6 +203,12 @@
       if (selected !== null) chooseAnswer(selected);
     }
     renderHint();
+    if (climb && state.climb) {
+      const [k] = state.top[0];
+      climb.update({height:state.climb.height, neff:state.climb.neff, via:climbVia,
+        phase:!finished ? "ask" : state.stopReason === "confidence" ? "top" : "stuck",
+        name:library.name[k] || `CID ${library.id[k]}`});
+    }
     $("candidate-list").innerHTML = state.top.map(([k,p]) => `<li><span>${esc(library.name[k] || `CID ${library.id[k]}`)}<small>${esc(library.formula[k])} · CID ${esc(library.id[k])}</small></span><strong>${pct(p)}</strong></li>`).join("");
     $("ranking-count").textContent = `${fmt(meta.N)} scored`;
     $("identify-history").innerHTML = state.history.map(step => `<li><strong>${esc(meta.questions[step.q].text)}</strong><span>${esc(answerText(meta.questions[step.q], step.a))}</span></li>`).join("");

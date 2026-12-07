@@ -8,9 +8,12 @@
   <link rel="stylesheet" href="mode-nav.css">
   <link rel="stylesheet" href="identification.css">
   <link rel="stylesheet" href="molecule-card.css">
+  <link rel="stylesheet" href="climb.css">
   <link rel="stylesheet" href="polish.css">
   <script defer src="vendor/smiles-drawer-1.2.0.min.js"></script>
   <script defer src="molecule-card.js"></script>
+  <script defer src="climb-art.js"></script>
+  <script defer src="climb.js"></script>
   <script defer src="identification.js"></script>
 </head>
 <body class="identification-page">
@@ -37,6 +40,7 @@
       <div class="identify-session-heading"><div><div class="section-eyebrow" id="session-mode"></div><h1>Compound Identification</h1><p id="session-evidence"></p></div><div class="identify-actions"><button id="restart-identification">Restart</button><button id="change-identification">Choose a mode</button></div></div>
       <div class="identify-grid">
         <section class="identify-inspector" aria-label="Identification inspector">
+          <div id="climb"></div>
           <div class="identify-question-card">
             <p id="guided-explanation" class="guided-explanation" hidden>The answer is selected for you. Click Next to follow the clues.</p>
             <div class="identify-question-meta"><span id="identify-tech" class="identify-tech"></span><span id="identify-step"></span></div>

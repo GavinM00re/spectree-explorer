@@ -93,12 +93,26 @@ function updateQuestion() {
     : game.order.length >= settings.max_extra ? "question_limit" : "no_useful_question";
 }
 
+// How far the library has been narrowed, for the jungle climb display. Neff is the effective number of
+// candidates, exp(entropy) of the current probabilities; height runs from 0 (whole library) to 1 (one candidate).
+function climbStats() {
+  const tau = game.cfg.tau, L = game.logL, N = model.N;
+  let max = -Infinity;
+  for (let c = 0; c < N; c++) { const v = L[c] / tau; if (v > max) max = v; }
+  let sum = 0;
+  for (let c = 0; c < N; c++) sum += Math.exp(L[c] / tau - max);
+  let entropy = 0;
+  for (let c = 0; c < N; c++) { const p = Math.exp(L[c] / tau - max) / sum; if (p > 0) entropy -= p * Math.log(p); }
+  const neff = Math.max(1, Math.exp(entropy));
+  return {neff, height: 1 - Math.log(neff) / Math.log(N)};
+}
+
 function sendState(requestId, sample) {
   const state = {
     type: "state", requestId, q: currentQuestion,
     history: game.order.map((q, i) => ({q, a: game.answers[i]})),
     top: engine.ranking(game, 5), p1: engine.p1(game), stopReason,
-    evidence, k: selectedCompound,
+    evidence, k: selectedCompound, climb: climbStats(),
   };
   if (sample) state.sample = sample;
   self.postMessage(state);

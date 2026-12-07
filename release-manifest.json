@@ -645,6 +645,21 @@
       "sha256": "fc80d920e37e3bb6aec9fb72141494ada94bcf7d88926c42262bab8f1e5075c1"
     },
     {
+      "path": "v7_map/climb-art.js",
+      "bytes": 232755,
+      "sha256": "d67989e72c8b6304626adef8ed66c9f4d1a9c53bd1b14e23494be93f4538ce02"
+    },
+    {
+      "path": "v7_map/climb.css",
+      "bytes": 3026,
+      "sha256": "a826aa9cada810ef7eda05f853f8c7b088ad0c272a0de6083a006f8377337028"
+    },
+    {
+      "path": "v7_map/climb.js",
+      "bytes": 6800,
+      "sha256": "b64ddaf99e891a4ea6ecc390c25bcb669d58b86ea486382e0b25ecce1fd970aa"
+    },
+    {
       "path": "v7_map/engine.js",
       "bytes": 5429,
       "sha256": "6da8cc2cbb5916d15634a6aab1c2b091597b93a726b07dbfb20f393286e2d8b7"
@@ -661,8 +676,8 @@
     },
     {
       "path": "v7_map/identification-worker.js",
-      "bytes": 6800,
-      "sha256": "2a3bf5ec7f04097dc2b720e61246d957153c5b9a57ab7664f5974b5718f239bb"
+      "bytes": 7546,
+      "sha256": "fa682276444968822783403229ce92dd071ae488739773ce8f069e95ea6639a5"
     },
     {
       "path": "v7_map/identification.css",
@@ -671,13 +686,13 @@
     },
     {
       "path": "v7_map/identification.html",
-      "bytes": 7945,
-      "sha256": "aa24672db4d3e3acd66f6180bd02379ee6e37343f769325e6f4ee313c8a9ea72"
+      "bytes": 8107,
+      "sha256": "9085fa5e2ee38d874e8b95ade55d78602ae403b74de32b28424bca4e8820462f"
     },
     {
       "path": "v7_map/identification.js",
-      "bytes": 22916,
-      "sha256": "81d386fbd768e1cd97508a233b51bc020b41d3a9319284747e4ccad595505a7d"
+      "bytes": 23565,
+      "sha256": "756f76b242a84f14c7d65a61126e7fb7e05fefc3c0672eee79920c7641348674"
     },
     {
       "path": "v7_map/index.html",
