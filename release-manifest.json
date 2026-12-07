@@ -651,13 +651,13 @@
     },
     {
       "path": "v7_map/climb.css",
-      "bytes": 3554,
-      "sha256": "df3a6f718ba05be0116dd23116639137c8e2244623b51896bf7dc05546017d23"
+      "bytes": 4832,
+      "sha256": "e5a04bda773e313f21040667fab98089c297d271808536e602114b14e46bedf1"
     },
     {
       "path": "v7_map/climb.js",
-      "bytes": 6823,
-      "sha256": "8dcf4ce4e0afd4f8aa792d02a826d1a8e9f24cd3070d37bc2d5e096527edecfb"
+      "bytes": 7662,
+      "sha256": "6042216c6b311327288ea4dbbd7177033e2fe7fc34a3294b16d36584664c274b"
     },
     {
       "path": "v7_map/engine.js",
@@ -686,13 +686,13 @@
     },
     {
       "path": "v7_map/identification.html",
-      "bytes": 8277,
-      "sha256": "9db18cb67ca0147afb13d284d6d3b2a2b44528f4e7db0b897b2f582bb23da67c"
+      "bytes": 8075,
+      "sha256": "76be12a41233733956f92dce83fb9d651703d4a34d25f90c73088aaeb4ad41e0"
     },
     {
       "path": "v7_map/identification.js",
-      "bytes": 24092,
-      "sha256": "c7f3ac83f1bddeeaf5343b0eb7a1c91499fafea4b111dca9025d3ea9d574ccde"
+      "bytes": 24093,
+      "sha256": "c1a4c9c6d7d9b4cf767feff0926e58d1ad7c7b4b5319d9663d21db11bd4f93a6"
     },
     {
       "path": "v7_map/index.html",

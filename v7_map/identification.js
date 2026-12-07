@@ -80,6 +80,7 @@
     clearError();
     $("identify-setup").hidden = true;
     $("identify-session").hidden = false;
+    document.body.classList.add("climbing");
     $("session-mode").textContent = guided ? "GUIDED EXAMPLE / ANSWERS PROVIDED" : mode === "own" ? "USE YOUR OWN DATA" : "SYNTHETIC PRACTICE / YOU CHOOSE THE ANSWERS";
     $("guided-explanation").hidden = !guided;
     $("restart-identification").textContent = guided ? "Restart walkthrough" : "Restart";
@@ -315,7 +316,7 @@
   $("new-synthetic").onclick = () => start("synthetic");
   $("change-identification").onclick = () => {
     if (worker) worker.terminate(); worker=null; state=null; sample=null; mode=null; busy=false; guided=false;
-    $("identify-session").hidden=true; $("identify-setup").hidden=false; $("identify-status").textContent=""; clearError();
+    $("identify-session").hidden=true; $("identify-setup").hidden=false; document.body.classList.remove("climbing"); $("identify-status").textContent=""; clearError();
     history.replaceState(null,"","identification.html"); $("start-guided").focus();
   };
   $("identify-next").onclick = () => { if (selected !== null && state) send("answer",{q:state.q,a:selected}); };
@@ -323,7 +324,6 @@
   $("toggle-data").onclick = () => {
     const visible = $("identify-data").hidden;
     showData(visible);
-    if (visible) $("identify-data").scrollIntoView({behavior:"smooth", block:"start"});
   };
   $("identify-finish").onclick = () => send("finish");
   $("show-reading").onchange = renderHint;

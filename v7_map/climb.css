@@ -16,10 +16,29 @@
 .climb-meter{position:absolute;right:9px;top:10px;bottom:10px;width:9px;border-radius:99px;border:2px solid #fff7e6;background:linear-gradient(#d6eaf7 0 10%,#9cc9e8 10% 25.5%,#8fcfa0 25.5% 45.5%,#2e8b57 45.5% 65.5%,#2a6660 65.5% 85.5%,#1f4a4a 85.5%)}
 .climb-dot{position:absolute;left:50%;top:100%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:#f28c28;border:2px solid #fff7e6;transition:top .9s cubic-bezier(.45,.05,.3,1)}
 .climb.noanim *{transition:none!important}
-.identify-grid{grid-template-columns:minmax(0,2fr) minmax(320px,1fr)}
-.identify-grid>.climb{position:sticky;top:18px;height:calc(100dvh - 190px);min-height:420px;max-height:calc(100dvh - 36px)}
-.identify-data{grid-column:1/-1;display:grid;gap:18px;min-width:0}
+.identify-data{display:grid;gap:18px;min-width:0}
 .identify-data[hidden]{display:none}
-.identify-inspector .identify-question-card{position:relative}
-@media(max-width:1000px){.identify-grid{grid-template-columns:minmax(0,3fr) minmax(300px,2fr)}}
-@media(max-width:760px){.identify-grid{grid-template-columns:1fr}.identify-grid>.climb{position:relative;top:0;height:42vh;min-height:250px;max-height:none}.identify-inspector .identify-question-card::before{content:"";position:absolute;left:50%;top:-11px;width:20px;height:20px;margin-left:-10px;background:#fff;border-left:1px solid #dde6e9;border-top:1px solid #dde6e9;transform:rotate(45deg);border-top-left-radius:4px}.climb-pick{top:auto;bottom:10px;right:auto;left:10px}}
+body.climbing{overflow:hidden}
+body.climbing .topbar,body.climbing .identify-footer,body.climbing .skip-link{display:none}
+body.climbing .identify-main{max-width:none;padding:0}
+body.climbing .identify-grid{display:block}
+body.climbing .identify-grid>.climb{position:fixed;inset:0;height:auto;border:0;border-radius:0;z-index:0}
+body.climbing .identify-inspector{position:fixed;z-index:2;right:16px;top:16px;bottom:16px;width:min(400px,34vw);max-height:none;overflow-y:auto;scrollbar-gutter:auto;scrollbar-width:thin;border-radius:12px}
+body.climbing .identify-question-card,body.climbing .identify-ranking,body.climbing .identify-history{box-shadow:0 4px 0 rgba(15,46,48,.2)}
+body.climbing .identify-session-heading{position:fixed;z-index:4;left:12px;bottom:12px;margin:0}
+body.climbing .identify-session-heading>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body.climbing .identify-actions{flex-direction:row}
+body.climbing .identify-actions button{background:rgba(255,247,230,.96);border:0;border-radius:99px;color:#17383a;font-weight:600;box-shadow:0 3px 0 rgba(15,46,48,.2)}
+body.climbing .identify-data{position:fixed;z-index:3;left:16px;top:16px;bottom:62px;right:calc(min(400px,34vw) + 32px);overflow:auto;padding:12px;border-radius:14px;background:#f4f7f8;box-shadow:0 6px 24px rgba(15,46,48,.35)}
+body.climbing .identify-error{position:fixed;z-index:5;left:50%;top:12px;transform:translateX(-50%);max-width:min(560px,90vw)}
+body.climbing .climb-pick{right:auto;left:10px;top:auto;bottom:58px}
+body.climbing .climb-meter{right:calc(min(400px,34vw) + 28px);top:16px;bottom:16px}
+@media(max-width:760px){
+body.climbing .identify-inspector{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:56dvh}
+body.climbing .identify-session-heading{left:auto;right:8px;top:8px;bottom:auto}
+body.climbing .identify-actions{flex-direction:column}
+body.climbing .identify-data{left:8px;right:8px;top:120px;bottom:8px}
+body.climbing .climb-pick{left:10px;top:78px;bottom:auto}
+body.climbing .climb-meter{display:none}
+body.climbing .climb-hud{max-width:56%}
+}

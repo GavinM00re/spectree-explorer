@@ -53,12 +53,23 @@
     function camera() {
       const width = root.clientWidth, height = root.clientHeight;
       if (!width || !height) return;
-      s = Math.max(height / (height < 420 ? 560 : 760), width / 1400);
+      // Keep the climber clear of a panel that floats over the scene (right-hand column, or a bottom sheet on phones).
+      let insetRight = 0, insetBottom = 0;
+      const avoid = document.querySelector("[data-climb-avoid]");
+      if (avoid) {
+        const a = avoid.getBoundingClientRect(), r = root.getBoundingClientRect();
+        if (a.width && a.left < r.right && a.right > r.left && a.top < r.bottom && a.bottom > r.top) {
+          if (a.width > r.width * .7) insetBottom = Math.max(0, r.bottom - a.top);
+          else insetRight = Math.max(0, r.right - a.left);
+        }
+      }
+      const freeWidth = width - insetRight, freeHeight = Math.max(120, height - insetBottom);
+      s = Math.max(freeHeight / (freeHeight < 420 ? 560 : 760), width / 1400);
       root.style.setProperty("--s", s.toFixed(4));
-      const visible = height / s;
-      const c = Math.max(-120 + visible / 2, Math.min(3040 - visible / 2, curY + 110 - visible * .06));
-      const x = (width - 1400 * s) / 2;
-      const at = factor => `translate(${x}px,${height / 2 - c * factor * s}px) scale(${s})`;
+      const half = freeHeight / 2 / s;
+      const c = Math.max(-120 + half, Math.min(3040 - half, curY + 110 - half * .12));
+      const x = freeWidth / 2 - 700 * s;
+      const at = factor => `translate(${x}px,${freeHeight / 2 - c * factor * s}px) scale(${s})`;
       sky.style.transform = main.style.transform = at(1);
       far.style.transform = at(art.FF);
       fore.style.transform = at(art.FG);
@@ -108,8 +119,13 @@
     let saved = null;
     try { saved = localStorage.getItem("spectree-climber"); } catch (error) { /* storage is optional */ }
     setClimber(saved || "valentino");
-    if (window.ResizeObserver) new ResizeObserver(() => instantly(camera)).observe(root);
-    else window.addEventListener("resize", camera);
+    if (window.ResizeObserver) {
+      const observer = new ResizeObserver(() => instantly(camera));
+      observer.observe(root);
+      const avoid = document.querySelector("[data-climb-avoid]");
+      if (avoid) observer.observe(avoid);
+    }
+    window.addEventListener("resize", camera);
     instantly(camera);
     return {update, think, setClimber};
   }
