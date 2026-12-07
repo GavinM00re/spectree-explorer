@@ -9,13 +9,4 @@ else {
     scene.update({height: 0, neff: 105328, phase: "ask", via: "start"});
     scene.say("Pick a way to start!");
   }
-  const evidence = document.getElementById("home-evidence");
-  const links = {own: document.getElementById("go-own"), synthetic: document.getElementById("go-synthetic")};
-  const refresh = () => {
-    for (const [mode, link] of Object.entries(links)) {
-      link.href = `identification.html?mode=${mode}${evidence.value === "all" ? "" : `&evidence=${evidence.value}`}`;
-    }
-  };
-  evidence.onchange = refresh;
-  refresh();
 }

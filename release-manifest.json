@@ -651,8 +651,8 @@
     },
     {
       "path": "v7_map/climb.css",
-      "bytes": 7006,
-      "sha256": "0ee174baa7e1d819a898bb5c15021821e239732320e0b71187a01171be1cd454"
+      "bytes": 6203,
+      "sha256": "67ca78e0f6ba5e609dd8e6e0aada7e5368c88b98a8827dd27dca4fcb8f73f756"
     },
     {
       "path": "v7_map/climb.js",
@@ -666,8 +666,8 @@
     },
     {
       "path": "v7_map/home.js",
-      "bytes": 999,
-      "sha256": "2683341e67f145326d51bdd436eb31e3c06a65820c0370761d4817900c3db700"
+      "bytes": 573,
+      "sha256": "7c1e7fcceb474990318bf8ba893b9b93efb93f3c566cf2c74d68a6cb124289f8"
     },
     {
       "path": "v7_map/identification-worker.js",
@@ -691,8 +691,8 @@
     },
     {
       "path": "v7_map/index.html",
-      "bytes": 2628,
-      "sha256": "a5ba3cd232721d487cd97dd026b71a2b712ef4cc37461436f81e06ac6ed71578"
+      "bytes": 1650,
+      "sha256": "a73da9190b8cee3b82f0b202dcb1e2c925457e1bdab577a876f3f911a6ec549d"
     },
     {
       "path": "v7_map/mode-nav.css",
