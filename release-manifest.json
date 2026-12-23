@@ -581,8 +581,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6387,
-      "sha256": "a21ab03ec41145924baa3bd0aa6405ccd99bfacdda0f8f073b23ffcc80f4c29e"
+      "bytes": 7426,
+      "sha256": "7ac89e5a6e302b202187fe159c7b8b13f09dd71d03424a4bdbfc8196c1476bf7"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -606,13 +606,13 @@
     },
     {
       "path": "landing/landing.css",
-      "bytes": 14522,
-      "sha256": "36986d026f999d212d83c7cd9a8f56d54135d31abe62f02b0607c27d16f94a48"
+      "bytes": 16410,
+      "sha256": "ca7a14ea3415c0d3d0fa2b126ee9ea72d54e8728b54a6b17d2bff7b0670da589"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 28551,
-      "sha256": "d298261ef9b3a7b971bc8410b3bb9f2c498f5ae09bc0cf7b15548aefc16c80b9"
+      "bytes": 30278,
+      "sha256": "4199c023f3477b400a1a0a632676b58b24a9d98d19a2fcd64341a336fe02cfb4"
     },
     {
       "path": "landing/nunito-latin-wght-normal.woff2",
@@ -643,6 +643,11 @@
       "path": "landing/photos/valentino.jpg",
       "bytes": 37452,
       "sha256": "84edb39c986781ef8523d7fd4066a2a53bb9ad47a9081a863ce131e4d8c69128"
+    },
+    {
+      "path": "landing/roots.js",
+      "bytes": 5155,
+      "sha256": "562b3e437811093457529ab8c22bd268dab9aec8d2b4ea4bd54df70891945272"
     },
     {
       "path": "landing/shadows.js",
