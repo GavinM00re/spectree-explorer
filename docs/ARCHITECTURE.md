@@ -16,6 +16,7 @@ flowchart LR
 
 | File | Responsibility |
 | --- | --- |
+| `index.html`, `landing/` | Landing page: scrolling up climbs the tree and explains the method. It uses `v7_map/climb-art.js` and forwards old `?demo` and `?cid` links to `v7_map/` |
 | `v7_map/index.html`, `home.js` | Jungle start screen and legacy URL routing |
 | `v7_map/climb.js`, `climb.css`, `climb-art.js` | Jungle scene and climber shown on the start screen and during identification; `climb-art.js` is generated original art |
 | `v7_map/identification.html`, `identification.js` | Interactive own-data, synthetic, and guided sessions |

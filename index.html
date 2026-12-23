@@ -1,109 +1,75 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>SpecTree · Follow the clues. Find the molecule.</title>
-  <meta name="description" content="SpecTree identifies a molecule from its spectra, one question at a time. Scroll to climb from 105,328 possible molecules down to one, then try it yourself.">
-  <meta name="theme-color" content="#1f4a4a">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23153636'/%3E%3Cpath d='M8 23V9h16M8 16h11M19 16v7' fill='none' stroke='%237ee1b5' stroke-width='3'/%3E%3C/svg%3E">
-  <script>
-    // Links from the first release (?demo, ?cid=...) still go straight into the app.
-    if (location.search) location.replace("v7_map/" + location.search + location.hash);
-  </script>
-  <link rel="stylesheet" href="landing.css">
-  <script defer src="v7_map/climb-art.js"></script>
-  <script defer src="landing.js"></script>
+<meta charset="utf-8">
+<title>SpecTree · Follow the clues. Find the molecule.</title>
+<script>/* Links from earlier releases carried a demo or compound: send them on to the app. */
+if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + location.search + location.hash);</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SpecTree identifies molecules from their spectra, one question at a time. Climb from the forest floor to the clouds and see how.">
+<meta name="theme-color" content="#1f4a4a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23153636'/%3E%3Cpath d='M8 23V9h16M8 16h11M19 16v7' fill='none' stroke='%237ee1b5' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="landing/landing.css">
 </head>
 <body>
-  <a class="skip" href="#summit">Skip to the start buttons</a>
+<div id="scene" aria-hidden="true"></div>
 
-  <div class="scene" id="scene" aria-hidden="true"></div>
+<header class="top">
+  <a class="mark" href="#" data-go="0">SpecTree</a>
+  <p class="count"><b id="left">105,328</b> <span id="left-label">compounds still fit</span></p>
+  <a class="skip" href="#" data-go="5">Start</a>
+</header>
 
-  <aside class="hud" aria-label="Climb progress">
-    <div class="hud-band" id="hud-band">Forest floor</div>
-    <div class="hud-row"><span>Molecules still possible</span><strong id="hud-left">105,328</strong></div>
-    <div class="hud-row"><span>Questions asked</span><strong id="hud-q">0</strong></div>
-  </aside>
-  <div class="meter" aria-hidden="true"><div class="meter-dot" id="meter-dot"></div></div>
+<nav class="rail" id="rail" aria-label="Levels of the climb"></nav>
 
-  <main class="climb-story">
-    <section class="station station-start" data-say="Help me find it!">
-      <div class="card hero">
-        <p class="kicker">SpecTree</p>
-        <h1>Follow the clues.<br>Find the molecule.</h1>
-        <p>You have an unknown compound and its spectra. SpecTree asks one question at a time, and with every answer it climbs closer to the one molecule that fits.</p>
-        <p class="scroll-hint">Scroll to climb <span aria-hidden="true">↓</span></p>
-      </div>
-    </section>
+<main id="main">
+  <section class="stop hero" data-side="left">
+    <h1>Follow the clues. Find the molecule.</h1>
+    <p>SpecTree works out what a molecule is from its spectra, one question at a time. The higher the climber gets, the fewer compounds are left.</p>
+    <div class="row"><a class="go" href="v7_map/identification.html?mode=guided&amp;cid=2519">Try a guided climb</a></div>
+    <fieldset class="cast" id="cast"><legend>Pick your climber</legend></fieldset>
+    <button class="up" id="up" type="button" data-go="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M12 7v13"/></svg>Scroll up to climb</button>
+  </section>
 
-    <section class="station" data-say="That's a lot of molecules…">
-      <div class="card">
-        <p class="kicker">The puzzle</p>
-        <h2>105,328 possible answers</h2>
-        <p>SpecTree's library holds 105,328 drug-like molecules from PubChemLite. Many look alike on paper: 39 of them share the formula C<sub>10</sub>H<sub>15</sub>N alone.</p>
-      </div>
-    </section>
+  <section class="stop" data-side="right">
+    <h2>Every molecule leaves four kinds of clues</h2>
+    <div class="spectra" id="spectra"></div>
+    <p class="fine">Caffeine’s stored readings, which are simulated. The infrared curve is a sketch.</p>
+  </section>
 
-    <section class="station" data-say="Four kinds of clues!">
-      <div class="card">
-        <p class="kicker">The clues</p>
-        <h2>Four ways to look at a molecule</h2>
-        <ul class="techs">
-          <li><b class="t-ms">MS</b> Mass and fragments</li>
-          <li><b class="t-ir">FTIR</b> Functional groups</li>
-          <li><b class="t-h">¹H NMR</b> Hydrogen environments</li>
-          <li><b class="t-c">¹³C NMR</b> Carbon environments</li>
-        </ul>
-        <p>No single spectrum is enough. Together, they pin the structure down.</p>
-      </div>
-    </section>
+  <section class="stop" data-side="left">
+    <h2>One question at a time</h2>
+    <p>SpecTree picks the question that should narrow the list most. For caffeine, it goes like this:</p>
+    <ol class="steps" id="steps"></ol>
+  </section>
 
-    <section class="station" data-say="Hmm, which question next?">
-      <div class="card">
-        <p class="kicker">How it climbs</p>
-        <h2>One question at a time</h2>
-        <p>At every step the model picks the question that best splits its 256 likeliest candidates, such as:</p>
-        <p class="q">Roughly what m/z is the molecular ion, to the nearest 50?</p>
-        <p class="q">How many ¹³C peaks are at 50–100 ppm?</p>
-        <p>There are 645 questions to choose from, across all four techniques.</p>
-      </div>
-    </section>
+  <section class="stop" data-side="right">
+    <h2>Some answers make it less sure</h2>
+    <p>Spectra are messy, and a surprising answer can bring old suspects back. When that happens, the climber slips.</p>
+    <div class="slip"><div><b>9</b><span>compounds fit</span></div><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12h50M43 4l9 8-9 8"/></svg><div><b>46</b><span>after one “No”</span></div></div>
+    <p class="fine">From a real run: “Is m/z 121 one of the 5 tallest peaks?” Eleven questions later, it still found the right compound.</p>
+  </section>
 
-    <section class="station" data-say="Every answer helps!">
-      <div class="card">
-        <p class="kicker">Every answer counts</p>
-        <h2>The field shrinks fast</h2>
-        <p>After each answer, all 105,328 molecules are rescored. Real spectra are noisy, so the model knows how often each reading gets misread, and one odd answer cannot knock the right molecule out.</p>
-        <p>It stops when it is 99.9% sure, or after 60 questions.</p>
-      </div>
-    </section>
+  <section class="stop" data-side="left">
+    <h2>It stops when it is sure</h2>
+    <p>The climb ends when one compound reaches 99.9% in the model. If no useful question is left, or after 60 questions, you get its best guess instead.</p>
+    <p class="fine">That 99.9% is the model’s own confidence, not a measured accuracy. A real sample may also be missing from the library.</p>
+  </section>
 
-    <section class="station" data-say="Almost at the top!">
-      <div class="card">
-        <p class="kicker">How well it works</p>
-        <h2>About 21 questions to the top</h2>
-        <ul class="stats">
-          <li><strong>98%</strong><span>right molecule ranked first</span></li>
-          <li><strong>~21</strong><span>questions on average</span></li>
-          <li><strong>1.5M</strong><span>states in the stored decision tree</span></li>
-        </ul>
-        <p class="fine">Measured on 2,000 simulated noisy test readings with all four techniques. These are simulated spectra, not experimental ones, and a real sample may not be in the library.</p>
-      </div>
-    </section>
-
-    <section class="station station-summit" id="summit" data-say="Your turn!">
-      <div class="card summit">
-        <p class="kicker">Above the trees</p>
-        <h2>Your turn to climb</h2>
-        <nav class="go" aria-label="Ways to start">
-          <a class="btn primary" href="v7_map/identification.html?mode=guided&amp;cid=2519"><strong>Guided Climb</strong><span>Follow a full example, step by step</span></a>
-          <a class="btn" href="v7_map/identification.html?mode=synthetic"><strong>Practice</strong><span>Identify a random molecule</span></a>
-          <a class="btn" href="v7_map/identification.html?mode=own"><strong>Bring your own data</strong><span>Answer from your own spectra</span></a>
-        </nav>
-        <p class="more"><a href="v7_map/architecture.html">Model map</a> · <a href="v7_map/paths.html">Full path tree</a> · <a href="https://github.com/GavinM00re/spectree-explorer">Source on GitHub</a></p>
-        <p class="fine">Runs entirely in your browser. No account or sign-in.</p>
-      </div>
-    </section>
-  </main>
+  <section class="stop end" data-side="right">
+    <h2>It’s caffeine!</h2>
+    <div class="found"><svg id="caf" viewBox="0 0 236 206" role="img" aria-label="Structure of caffeine"></svg><p>Found in 17 questions, out of 105,328 compounds. Your turn.</p></div>
+    <div class="ways">
+      <a class="go" href="v7_map/identification.html?mode=guided&amp;cid=2519">Guided Climb</a>
+      <a class="go alt" href="v7_map/identification.html?mode=synthetic">Practice</a>
+      <a class="go alt" href="v7_map/identification.html?mode=own">Bring your own data</a>
+    </div>
+    <p class="fine">Built by Gavin Moore. <a href="https://github.com/GavinM00re/spectree-explorer">Source on GitHub</a></p>
+  </section>
+</main>
+<div id="track"></div>
+<noscript><p class="nojs">This page needs JavaScript. <a href="v7_map/">Open SpecTree</a></p></noscript>
+<script src="v7_map/climb-art.js"></script>
+<script src="landing/landing.js"></script>
 </body>
 </html>
