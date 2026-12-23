@@ -4,13 +4,9 @@
   const APP = "v7_map/identification.html";
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const N = 105328, LAST = 5;
-  const LEVELS = ["Forest floor", "Understory", "Canopy", "Treetops", "Above the trees", "Clouds"];
   // Scene height at each level, and the dip in the treetops where the climber slips.
   const PATH = [[0, 2760], [1, 2230], [2, 1700], [3, 1180], [4, 700], [5, 270]];
   const DROP = [[3.02, 0], [3.14, 170], [3.28, 170], [3.6, 0]];
-  // Height is 1 - ln(compounds left) / ln(N), the same measure the app uses.
-  const HEIGHT = [[0, 0], [1, .28], [2, .52], [2.85, .812], [3.02, .812], [3.14, .669], [3.28, .669], [3.6, .82], [4, .93], [4.8, 1], [5, 1]];
-  const SWING = [[0, 0], [1, .28], [2, .52], [3, .8], [4, .93], [4.8, 1], [5, 1]];
   const along = (points, t) => {
     if (t <= points[0][0]) return points[0][1];
     for (let i = 1; i < points.length; i++) if (t <= points[i][0]) {
@@ -172,9 +168,6 @@
   };
   $("fan").onclick = e => { const b = e.target.closest("button"); if (b) { press(faces, b); body.classList.remove("choosing"); callClimber(b.dataset.who); } };
 
-  $("rail").innerHTML = LEVELS.map((n, i) => `<button type="button" data-go="${i}" aria-label="${n}"><span>${n}</span></button>`).join("");
-  const rail = [...$("rail").children];
-
   // Caffeine's stored readings from the library (simulated).
   const ms = [[28, 13], [55, 7], [80, 15], [109, 100], [110, 63], [122, 22], [136, 41], [137, 89], [138, 70], [165, 52], [166, 70], [167, 46], [179, 28], [194, 51]];
   const h1 = [[3.31, 3], [3.68, 3], [4.1, 3], [7.26, 1]], c13 = [27.7, 29.1, 33.1, 105.6, 140.9, 148, 157.1];
@@ -252,12 +245,6 @@
       el.style.left = `${phone ? w - sw - 36 : trunk + FINDS[i].side * reach - sw / 2}px`;
       el.style.top = `${sy}px`; el.style.transform = "translateY(-50%)";
     });
-
-    const left = Math.max(1, Math.round(Math.pow(N, 1 - along(quick ? SWING : HEIGHT, t))));
-    $("left").textContent = left.toLocaleString("en-US");
-    $("left-label").textContent = left === 1 ? "compound still fits" : "compounds still fit";
-    const near = Math.round(t);
-    rail.forEach((b, i) => i === near ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"));
     document.body.classList.toggle("high", t > 2.7);
   }
   let queued = false;
