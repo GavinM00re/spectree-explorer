@@ -77,9 +77,19 @@ body:not([data-phase=open]) .pick{display:block}
 .yn,.pick,.two,.fan,#ready{visibility:hidden;opacity:0;transition:opacity .35s .25s}
 .forked .yn,[data-phase=pick] :is(#pick,.two),.fanned :is(#who,.fan),.chosen #ready{visibility:inherit;opacity:1}
 .yn{width:62%;justify-content:space-between;margin-top:3em}
-.yn span{min-width:4.6em;padding:.3em .9em;text-align:center;border-radius:99px;font:600 1.6em/1.2 Fredoka,sans-serif}
+.yn>*{min-width:4.6em;padding:.3em .9em;text-align:center;border-radius:99px;font:600 1.6em/1.2 Fredoka,sans-serif}
 #yes{background:#7ed08a;color:var(--ink)}
-#no{background:#4c6664;color:#a9bab8;cursor:not-allowed}
+#no{border:0;background:#4c6664;color:#e3ece9;cursor:pointer}
+#no:hover{background:#6a8683}
+.folding .ask{pointer-events:none}
+.folding :is(.yn,.pick,.two,.fan,#ready){opacity:0;transition:opacity .4s}
+.folding .hero #ready{opacity:0;transition:opacity .4s}
+.folding #twigs path{animation:fold .4s ease-in forwards}
+.folding :is(#who,#twigs path:nth-child(6)){transition-delay:.08s;animation-delay:.08s}
+.folding :is(.two,#twigs path:is(:nth-child(4),:nth-child(5))){transition-delay:.16s;animation-delay:.16s}
+.folding :is(#pick,#twigs path:nth-child(3)){transition-delay:.24s;animation-delay:.24s}
+.folding :is(.yn,#twigs path:nth-child(-n+2)){transition-delay:.32s;animation-delay:.32s}
+@keyframes fold{70%{opacity:1}to{stroke-dashoffset:1;opacity:0}}
 .pick{position:relative;width:100%;text-align:center;color:var(--cream)}
 #pick{margin-top:1.65em}
 #who{margin-top:1.5em}

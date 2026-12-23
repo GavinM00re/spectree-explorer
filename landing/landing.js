@@ -52,7 +52,7 @@
   let ou = null, pose = "", quick = false;
   const setPose = p => { if (p !== pose) { pose = p; for (const e of ou.children) e.classList.toggle("on", e.dataset.p === p); } };
   // A gibbon rules compounds out for good; an orangutan weighs every answer. The app reads the same choice.
-  const KINDS = {gibbon: ["Gibbon", "(Faster)", "lar"], orangutan: ["Orangutan", "(Smarter)", "valentino"]};
+  const KINDS = {orangutan: ["Orangutan", "(Smarter, Recommended)", "valentino"], gibbon: ["Gibbon", "(Faster)", "lar"]}; // left to right
   const store = (key, value) => { try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { /* storage is optional */ } return null; };
   function dress(key) {
     ou = document.createElement("div"); ou.className = "ou";
@@ -132,13 +132,17 @@
   // One change at a time: a quick second choice waits its turn, and only the latest one counts.
   let wanted = null, shown = null, moving = false;
   async function callClimber(key) {
-    wanted = key; store("spectree-climber", key); store("spectree-kind", art.kinds.gibbon.includes(key) ? "gibbon" : "orangutan");
-    document.body.classList.add("chosen");
+    wanted = key;
+    if (key) {
+      store("spectree-climber", key); store("spectree-kind", art.kinds.gibbon.includes(key) ? "gibbon" : "orangutan");
+      document.body.classList.add("chosen");
+    }
     if (moving) return;
     moving = true;
     while (shown !== wanted) {
       const old = ou, was = shown, first = !was; shown = wanted;
       if (first) old.remove(); else for (const e of old.children) e.classList.toggle("on", e.dataset.p === "idle");
+      if (!wanted) { main.append(dress(was)); draw(); await leave(old, was); continue; } // back to the opening: nobody on stage
       const next = dress(shown);
       next.style.transform = "translate(25px)"; wings[0].append(next); draw();
       await Promise.all([first ? null : leave(old, was), enter(next, shown)]);
@@ -151,7 +155,7 @@
   $("two").innerHTML = Object.entries(KINDS).map(([k, [n, line, who]]) =>
     `<button type="button" data-kind="${k}" aria-pressed="false"><i>${face(who)}</i><b>${n}</b><em>${line}</em></button>`).join("");
   $("fan").innerHTML = art.kinds.orangutan.map(k => `<button type="button" data-who="${k}" aria-pressed="false"><i>${face(k)}</i><span>${art.names[k]}</span></button>`).join("");
-  const [gibbon, orangutan] = $("two").children, faces = [...$("fan").children];
+  const [orangutan, gibbon] = $("two").children, faces = [...$("fan").children];
   let phase = "open", pan = 0, trunkEdge = 0;
   const press = (list, on) => { for (const b of list) b.setAttribute("aria-pressed", b === on); };
   const box = el => { // layout position inside the tree, whatever transforms are running
@@ -175,9 +179,10 @@
       + link("who", o, w, "live", fan) + faces.map(f => link(f.dataset.who, w, box(f), "live thin", fan)).join("");
   }
   const setPhase = p => { phase = p; body.dataset.phase = p; };
+  let folding = false;
   setPhase("open");
   begin.onclick = () => {
-    if (phase !== "open") return;
+    if (phase !== "open" || folding) return;
     const label = begin.firstElementChild, was = label.getBoundingClientRect(), intro = $("intro"), at = intro.getBoundingClientRect();
     Object.assign(intro.style, {position: "fixed", left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px`});
     document.body.append(intro); // fades where it stood while the hero is laid out again
@@ -189,7 +194,27 @@
     tween(1100, u => { pan = ease(u); draw(); });
     // Yes is already the answer: the branches grow, and its own branch goes straight on to the climbers.
     setTimeout(() => { body.classList.add("forked"); twigs(); }, still.matches ? 0 : 850);
-    setTimeout(() => { setPhase("pick"); twigs(); gibbon.focus({preventScroll: true}); }, still.matches ? 0 : 1500);
+    setTimeout(() => { setPhase("pick"); twigs(); orangutan.focus({preventScroll: true}); }, still.matches ? 0 : 1500);
+  };
+  // No folds the tree away from its tips to its root, then puts the opening back as it was.
+  $("no").onclick = async () => {
+    if (phase !== "pick" || folding) return;
+    folding = true; for (const i of infos) i.open(false);
+    body.classList.add("folding"); callClimber(null);
+    await tween(750, () => {});
+    const label = begin.firstElementChild, was = label.getBoundingClientRect(), intro = $("intro");
+    body.classList.remove("folding", "forked", "fanned", "choosing", "chosen", "solo");
+    $("twigs").innerHTML = ""; grown.clear(); press([orangutan, gibbon, ...faces], null);
+    intro.style.cssText = ""; $("hero").prepend(intro);
+    setPhase("open"); begin.removeAttribute("tabindex"); begin.focus({preventScroll: true});
+    if (!still.matches) {
+      const now = label.getBoundingClientRect(), timing = {duration: 900, easing: "cubic-bezier(.3,.1,.2,1)"};
+      label.animate([{transform: `translate(${was.left - now.left}px,${was.top - now.top}px) scale(${was.width / now.width})`}, {transform: "none"}], timing);
+      begin.animate([{background: "transparent", color: "#fff7e6"}, {background: "transparent", color: "#fff7e6", offset: .6}, {}], timing); // the button forms around the words as they land
+      intro.animate([{opacity: 0}, {opacity: 1}], {duration: 600, delay: 600, fill: "backwards"});
+    }
+    await tween(1100, u => { pan = 1 - ease(u); draw(); });
+    folding = false;
   };
   gibbon.onclick = () => {
     press([gibbon, orangutan], gibbon); press(faces, null);
@@ -291,7 +316,7 @@
     }
     $("scene").style.background = t > 2.5 ? "#e6f3fb" : "#17302f";
     ou.style.top = `${y}px`; ou.style.opacity = shown || t > .3 ? 1 : 0;
-    document.body.classList.toggle("quiet", phase !== "open" && !shown && t < .25);
+    document.body.classList.toggle("quiet", phase !== "open" && !folding && !shown && t < .25);
     shadows.place({w, h, s, x, top: c - half, phone, live: t < .9});
 
     if (lastY !== null && Math.abs(y - lastY) > .5) {
