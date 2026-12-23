@@ -68,7 +68,7 @@
   $("kinds").insertAdjacentHTML("beforeend", Object.entries(KINDS).map(([k, [n, line, who]]) =>
     `<label><input type="radio" name="kind" value="${k}"${k === picked ? " checked" : ""}><span><i>${face(who)}</i><b>${n}</b><em>${line}</em></span></label>`).join(""));
   function setKind(kind, who) {
-    $("cast").hidden = false;
+    $("cast").hidden = art.kinds[kind].length < 2;  // nothing to pick when there is only one
     $("cast").innerHTML = art.kinds[kind].map(k => `<label><input type="radio" name="climber" value="${k}"${k === who ? " checked" : ""}><i>${face(k)}</i>${art.names[k]}</label>`).join("");
     setClimber(who);
   }
