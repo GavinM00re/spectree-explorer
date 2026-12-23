@@ -12,6 +12,7 @@ h1,h2,.mark,.go,.up,.slip b{font-family:Fredoka,"Arial Rounded MT Bold","Trebuch
 .ou{position:absolute;transform-origin:50% 92%;transition:opacity .25s;left:616px;top:0;width:201.6px;height:222.6px}
 .ou>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:none}
 .ou>svg.on{display:block}
+.airborne>svg>ellipse:first-child{opacity:0}
 
 .top{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;align-items:center;gap:18px;padding:16px 28px;pointer-events:none}
 .top>*{pointer-events:auto}

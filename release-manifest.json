@@ -582,7 +582,7 @@
     {
       "path": "index.html",
       "bytes": 6165,
-      "sha256": "ffc9231ad694b0c6848eeacc4d0fd5b0baad38bf881e11bf5ad84d32b477f53a"
+      "sha256": "cfc67128a21d236c96e3b344f6d58e3d4c5da9e0ebe5270983efdeba679abf3d"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -606,13 +606,13 @@
     },
     {
       "path": "landing/landing.css",
-      "bytes": 12647,
-      "sha256": "285ed2593626178c32d59ebde3f2f4d2b9fb582cf233c8bfc8594177640079c0"
+      "bytes": 12692,
+      "sha256": "362e4f7bb7598318876b8fa320c45c4ae8d82db8fb2a9f933e201536f8561fbc"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 21251,
-      "sha256": "59dc1f8a6b557e189896d79add891ba3c806e009da7b99cc2dbbbaf389d46815"
+      "bytes": 23791,
+      "sha256": "36b66ab4f989faa08895967555cde40ed92640e3184139390c82f5bd569403b5"
     },
     {
       "path": "landing/nunito-latin-wght-normal.woff2",
