@@ -1,7 +1,7 @@
 "use strict";
 
 // Interactive sessions use the v7 engine and its full candidate library. The climber picks how answers are used.
-importScripts("engine.js");
+importScripts("engine.js?v=0d6dc0d0");
 
 let bootPromise;
 let model;

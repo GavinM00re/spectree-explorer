@@ -1,7 +1,7 @@
 "use strict";
 
 // The model code is copied unchanged from the shipped v7 engine.
-importScripts("engine.js");
+importScripts("engine.js?v=0d6dc0d0");
 
 let bootPromise;
 let model;

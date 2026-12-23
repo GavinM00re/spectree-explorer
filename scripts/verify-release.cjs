@@ -4,6 +4,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 const assert = require('node:assert/strict');
+const stamping = require('./stamp-release.cjs');
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 function verify(directory) {
   const root=path.resolve(directory);
@@ -44,6 +45,7 @@ function verify(directory) {
       }
     }
   }
+  for(const file of stamping.sources(manifest))assert.equal(stamping.stamped(root,file),read(file).toString('utf8'),`Out-of-date script or style link in ${file}: run node scripts/stamp-release.cjs`);
   const meta=json('v7_map/data/meta.json'),libraryBytes=read('v7_map/data/library.json'),library=JSON.parse(libraryBytes);
   assert.equal(meta.N,105328);assert.equal(meta.Q,645);
   assert.equal(library.id.length,meta.N);assert.equal(meta.questions.length,meta.Q);

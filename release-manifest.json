@@ -571,8 +571,8 @@
     },
     {
       "path": "docs/LAUNCH.md",
-      "bytes": 3368,
-      "sha256": "fe5d7e975174ff2aa558d5db82692ef3e5ade0532822780a59183416460c1679"
+      "bytes": 3503,
+      "sha256": "02d492fc8cbb1206879f2308e9d3e4f464ecb6ecb5a4c224aac894a645560b6e"
     },
     {
       "path": "docs/THIRD_PARTY.md",
@@ -581,8 +581,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 4897,
-      "sha256": "bdf562811c2ce49eac4b874608c86e1df24a05411e3e9957c1c705a7c7050f6f"
+      "bytes": 4941,
+      "sha256": "91d83ef816000254ff285073c432eaf12180e3208ae857b02806aef2639d6d89"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -625,9 +625,14 @@
       "sha256": "4b44124b71a02ba2f099bb34c14baa2ffbcee80a36151f469d4b48bc08c66184"
     },
     {
+      "path": "scripts/stamp-release.cjs",
+      "bytes": 1986,
+      "sha256": "c999bac49617e77dd63642003415a998652ce74a0a786afc4fea58e77ce995c2"
+    },
+    {
       "path": "scripts/verify-release.cjs",
-      "bytes": 5332,
-      "sha256": "ee279002f7ba9358fefe07b1a036de3dd2402631b315c1e141fbdf2e9f83988c"
+      "bytes": 5581,
+      "sha256": "5e00a99dcae255296d45b169ee64fd91f53115af4c0f680cd9de27a08c157589"
     },
     {
       "path": "serve.cjs",
@@ -636,13 +641,13 @@
     },
     {
       "path": "v7_map/app.js",
-      "bytes": 43428,
-      "sha256": "187db2d0cfee4bc87118be2749429e867fa6a4aabd983fa1c69ee0cade6e92f8"
+      "bytes": 43439,
+      "sha256": "fa0f6fda793df1d7e1221ae097d8f48b66b665880c4e52c4c7161e41d81aaecf"
     },
     {
       "path": "v7_map/architecture.html",
-      "bytes": 8049,
-      "sha256": "11f726e16ba1d0bfd212ce2c43041323640f6ea078d7eb70f601e172e58ffefe"
+      "bytes": 8148,
+      "sha256": "0481545bd006f08910cdcdd6f42fa4e60f77503b6686e840b902ef50f9da3fe3"
     },
     {
       "path": "v7_map/data/library.json",
@@ -706,8 +711,8 @@
     },
     {
       "path": "v7_map/identification-worker.js",
-      "bytes": 8143,
-      "sha256": "cf1715d131d887c2fe7399590e299f1424b9312f5bb9a42f085232c77b465fb1"
+      "bytes": 8154,
+      "sha256": "d4d65a0a4bf283cfd690b8d7de61222f0396438636a67b3c016256d80e80d9b8"
     },
     {
       "path": "v7_map/identification.css",
@@ -716,18 +721,18 @@
     },
     {
       "path": "v7_map/identification.html",
-      "bytes": 7841,
-      "sha256": "33a36b5a3677fa39f04351db59f2ecadf5a394839a740d89d21afd2ec0ffeda8"
+      "bytes": 7962,
+      "sha256": "39f7d492ff5f67a51afdce609cbfd7d4119cdf712c076c798f1f7dfdc2a30524"
     },
     {
       "path": "v7_map/identification.js",
-      "bytes": 26975,
-      "sha256": "158675c180079f877f99efe62e712c35cdda443d8b92ad86b242e2fb1421a2d1"
+      "bytes": 26986,
+      "sha256": "ce9a8836aa1c66642f127b8057e86cbf21d4eb7a79f00e1a378906e9ded68001"
     },
     {
       "path": "v7_map/index.html",
-      "bytes": 1657,
-      "sha256": "d3078ebcffff907a8b7c6b86d0d52d203bd12ddb8626fce8f6fd28ffd3537337"
+      "bytes": 1723,
+      "sha256": "646a13a43c194d9c667ac87eeeaec5041b58ff2c64a30619f67118a385349c02"
     },
     {
       "path": "v7_map/mode-nav.css",
@@ -766,8 +771,8 @@
     },
     {
       "path": "v7_map/paths.html",
-      "bytes": 2084,
-      "sha256": "f8a81b4973fa724f710019575910089d850b93fb75dcce571252175fca1dfbd2"
+      "bytes": 2161,
+      "sha256": "e5a8e21e9ba8d2062447bf527ab1e787791da2392c30b1782223fec518eb82ea"
     },
     {
       "path": "v7_map/polish.css",
@@ -781,8 +786,8 @@
     },
     {
       "path": "v7_map/trace-worker.js",
-      "bytes": 5188,
-      "sha256": "fe05cd2cedaf9da7335a4fa749af850c14d83db71d81c27c4ea5b74c84a33f63"
+      "bytes": 5199,
+      "sha256": "5331ae3975ca30866a66e7747b9ebee898f49a5edf640849cb12b2db71b79dc4"
     },
     {
       "path": "v7_map/vendor/cytoscape-3.33.1.min.js",
