@@ -141,7 +141,7 @@
     setBusy(true, "Loading the model and checking its source data…");
     climbVia = "start";
     if (climb) climb.update({height:0, neff:meta.N, phase:"ask", via:"start"});
-    const currentWorker = new Worker("identification-worker.js");
+    const currentWorker = new Worker("identification-worker.js?v=d4d65a0a");
     worker = currentWorker;
     currentWorker.onmessage = event => {
       if (worker !== currentWorker) return;

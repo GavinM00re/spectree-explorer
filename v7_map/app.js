@@ -330,7 +330,7 @@ function startTrace() {
   if(selectedK===null||busy)return;busy=true;const rid=++requestId;
   $("trace-button").disabled=true;$("cancel-trace").hidden=false;$("trace-status").classList.remove("error");$("trace-status").textContent="Loading the full model and selected reading…";
   if(!worker){
-    worker=new Worker("trace-worker.js");
+    worker=new Worker("trace-worker.js?v=5331ae39");
     worker.onerror=e=>{cancelTrace(true);$("trace-status").textContent=`Could not run the model: ${e.message||"worker failed"}`;$("trace-status").classList.add("error");};
     worker.onmessage=({data:d})=>{
       if(d.requestId!==requestId)return;

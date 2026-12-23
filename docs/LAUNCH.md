@@ -7,7 +7,7 @@
 3. Open `v7_map/architecture.html` and `v7_map/paths.html`; confirm the full library count is 105,328.
 4. Run `node scripts/verify-release.cjs .`.
 
-The release manifest checks byte-level completeness. Any intentional source change requires rebuilding the manifest from the research checkout with `node phase1/app/v7_map/release/build.cjs`, then rerunning validation. Do not edit binary payloads or convert their line endings.
+The release manifest checks byte-level completeness. After any intentional source change, run `node scripts/stamp-release.cjs`, then rerun validation. It refreshes the manifest and tags each script and stylesheet link with a hash of its file, so browsers never mix a new page with older cached files. A new file also needs its own entry in the manifest. Do not edit binary payloads or convert their line endings.
 
 The November 4 local browser check completed the 17-answer guided caffeine example in the packaged website, exercised Back in a manual session, and checked the mobile layout at 320 pixels. Both maps loaded the full library; keyboard actions in their inspectors focused the new heading and returned focus to Details on close. The radial tree also stayed within a 750 × 400 viewport. Reduced-motion handling was inspected in the source; it was not tested with the operating system preference enabled. These checks do not establish scientific accuracy or complete accessibility coverage.
 
