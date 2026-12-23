@@ -16,8 +16,8 @@
     },
     {
       "path": ".github/workflows/pages.yml",
-      "bytes": 641,
-      "sha256": "bf4789fa8aaa1357d4a85d727567bd7d12e11a586ac14613e9e4aa569815a28f"
+      "bytes": 1128,
+      "sha256": "cf5098656cce40be06ee92683d3ca1abf3b77f40f22f762d3669b9b2c98e2f8e"
     },
     {
       "path": ".nojekyll",
@@ -620,19 +620,44 @@
       "sha256": "ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793"
     },
     {
+      "path": "landing/photos/alba.jpg",
+      "bytes": 41773,
+      "sha256": "6e89343acd622818eddd34e9e0f786369a083a28ca2e2fa01beb83f27285e239"
+    },
+    {
+      "path": "landing/photos/beni.jpg",
+      "bytes": 29818,
+      "sha256": "dca6b49a0b3cde72eda20fbbdb67a4035ed77545602586477bf872da7e7c7914"
+    },
+    {
+      "path": "landing/photos/cinta.jpg",
+      "bytes": 25933,
+      "sha256": "86abfe10c9e8d5544e9eeb910790038d2b246aa531a21b38834dced5ca1c620f"
+    },
+    {
+      "path": "landing/photos/meryl.jpg",
+      "bytes": 41494,
+      "sha256": "123d386b13110de55ef05856fea827e1a62c7991e15b4733e9464cbb1ac92bbd"
+    },
+    {
+      "path": "landing/photos/valentino.jpg",
+      "bytes": 37452,
+      "sha256": "84edb39c986781ef8523d7fd4066a2a53bb9ad47a9081a863ce131e4d8c69128"
+    },
+    {
       "path": "landing/shadows.js",
       "bytes": 6203,
       "sha256": "4ae89f0d1111b39003eb5f181aff64e7025d1df58032e5d2a095d7271eda9925"
     },
     {
       "path": "README.md",
-      "bytes": 7176,
-      "sha256": "33e50462d343c720e6a5f988cab5aa24e4a18433382ec21db44d675462012c3b"
+      "bytes": 7299,
+      "sha256": "933f8981cb902aae2fa9e2bc04f26df3f2c208a4a22be04d93e202937a76e1d8"
     },
     {
       "path": "orangutan-jungle-school.html",
-      "bytes": 3877,
-      "sha256": "d6a94b872cffc2bdeb3600e7e662f343c9cf67fc986cbfbaf1a7642eb5507b82"
+      "bytes": 3929,
+      "sha256": "6d36c41c489cfb959c1c62d1988792f129b79cf03f352a0f7663d28a612b8ad7"
     },
     {
       "path": "scripts/stamp-release.cjs",
