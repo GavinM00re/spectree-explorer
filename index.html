@@ -26,9 +26,9 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
   <section class="stop hero" data-side="left">
     <h1>Decision Trees for Organic Spectroscopy</h1>
     <p>SpecTree is a user-friendly machine learning model intended to assist chemists (not replace) in their role of chemical structure elucidation.</p>
-    <div class="row"><a class="go" href="v7_map/identification.html?mode=guided&amp;cid=2519">Try a guided climb</a></div>
-    <fieldset class="cast" id="cast"><legend>Pick your climber</legend></fieldset>
-    <button class="up" id="up" type="button" data-go="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M12 7v13"/></svg>Scroll up to climb</button>
+    <fieldset class="kinds" id="kinds"><legend>First, pick who climbs</legend></fieldset>
+    <div class="cast" id="cast" role="radiogroup" aria-label="Pick your climber" hidden></div>
+    <div class="row"><a class="go" href="v7_map/identification.html?mode=guided&amp;cid=2519">Try a guided climb</a><button class="up" id="up" type="button" data-go="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M12 7v13"/></svg>Scroll up to climb</button></div>
   </section>
 
   <section class="stop" data-side="right">
@@ -39,26 +39,26 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
 
   <section class="stop" data-side="left">
     <h2>One question at a time</h2>
-    <p>SpecTree picks the question that should narrow the list most. For caffeine, it goes like this:</p>
+    <p>SpecTree picks the question that should narrow the list most. For the orangutan and caffeine, it goes like this:</p>
     <ol class="steps" id="steps"></ol>
   </section>
 
   <section class="stop" data-side="right">
     <h2>Some answers make it less sure</h2>
-    <p>Spectra are messy, and a surprising answer can bring old suspects back. When that happens, the climber slips.</p>
+    <p>Spectra are messy, and a surprising answer can bring old suspects back. The orangutan slips down and thinks again. The gibbon never does: it swings on, and sometimes lands on the wrong molecule.</p>
     <div class="slip"><div><b>9</b><span>compounds fit</span></div><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12h50M43 4l9 8-9 8"/></svg><div><b>46</b><span>after one “No”</span></div></div>
-    <p class="fine">From a real run: “Is m/z 121 one of the 5 tallest peaks?” Eleven questions later, it still found the right compound.</p>
+    <p class="fine">From an orangutan’s run: “Is m/z 121 one of the 5 tallest peaks?” Eleven questions later, it still found the right compound.</p>
   </section>
 
   <section class="stop" data-side="left">
     <h2>It stops when it is sure</h2>
-    <p>The climb ends when one compound reaches 99.9% in the model. If no useful question is left, or after 60 questions, you get its best guess instead.</p>
+    <p>The orangutan stops when one compound reaches 99.9% in the model, or gives its best guess when the useful questions run out. The gibbon stops when only one compound is left standing.</p>
     <p class="fine">That 99.9% is the model’s own confidence, not a measured accuracy. A real sample may also be missing from the library.</p>
   </section>
 
   <section class="stop end" data-side="right">
     <h2>It’s caffeine!</h2>
-    <div class="found"><svg id="caf" viewBox="0 0 236 206" role="img" aria-label="Structure of caffeine"></svg><p>Found in 17 questions, out of 105,328 compounds. Your turn.</p></div>
+    <div class="found"><svg id="caf" viewBox="0 0 236 206" role="img" aria-label="Structure of caffeine"></svg><p>The orangutan took 17 questions and the gibbon 12, out of 105,328 compounds. Your turn.</p></div>
     <div class="ways">
       <a class="go" href="v7_map/identification.html?mode=guided&amp;cid=2519">Guided Climb</a>
       <a class="go alt" href="v7_map/identification.html?mode=synthetic">Practice</a>

@@ -25,10 +25,19 @@ Opening the HTML file directly will not work: the model and worker need HTTP. Af
 | View | What it is for |
 | --- | --- |
 | Guided Climb | Follow a complete identification with supplied answers. Start here if spectroscopy is new to you. |
-| Practice | Read a stored simulated example and choose the answers yourself. **Show data** opens its spectra. |
+| Practice | Read a stored simulated example and choose the answers yourself. Its spectra are shown above the questions. |
 | Bring your own data | Answer from your own spectra. Select an answer, click Next, and use Back to revise it. |
 | Model map (`v7_map/architecture.html`) | Explore the questions, measurement techniques, model components, and compound library. Not linked from the start screen. |
 | Full path (`v7_map/paths.html`) | Pan and zoom through the 360-degree decision tree. Not linked from the start screen. |
+
+## Gibbon or orangutan
+
+The first climb asks who should climb. Both read the same questions and answers.
+
+- **Orangutan:** every compound keeps a probability, updated after each answer with Bayes' rule and the model's misreading rates. Nothing is ruled out for good, so earlier suspects can come back. This is the original v7 model.
+- **Gibbon:** no probabilities. Each answer rules out, for good, every compound that would give it less than 15% as often as the best-fitting kind of compound. The last one standing is the answer.
+
+On 336 random library compounds with the stored simulated readings, the gibbon averaged 11.3 questions and named the right compound 58% of the time. The orangutan averaged 21.5 questions and was right 97% of the time. Real spectra may behave differently.
 
 The climber's height is `1 - ln(Neff) / ln(N)`, where `Neff` is the effective number of candidates (the exponential of the entropy of the model's probabilities) and `N` is the library size. The climber slips when an answer makes the model less sure, climbs down on Back, and reaches the clouds only when the model stops with confidence. The climbers are original drawings named after students of the Orangutan Jungle School.
 

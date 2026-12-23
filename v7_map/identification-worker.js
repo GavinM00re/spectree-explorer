@@ -1,6 +1,6 @@
 "use strict";
 
-// Interactive sessions use the unchanged v7 engine and its full candidate library.
+// Interactive sessions use the v7 engine and its full candidate library. The climber picks how answers are used.
 importScripts("engine.js");
 
 let bootPromise;
@@ -8,6 +8,7 @@ let model;
 let engine;
 let game = null;
 let evidence = null;
+let climber = "orangutan";
 let selectedCompound = null;
 let currentQuestion = -1;
 let stopReason = null;
@@ -89,6 +90,8 @@ function updateQuestion() {
   currentQuestion = engine.nextQuestion(game);
   const settings = model.settings[evidence];
   stopReason = currentQuestion >= 0 ? null
+    : climber === "gibbon" && game.left === 1 ? "last_one"
+    : climber === "gibbon" && game.order.length < settings.max_extra ? "no_useful_question"
     : engine.p1(game) >= settings.stop_max ? "confidence"
     : game.order.length >= settings.max_extra ? "question_limit" : "no_useful_question";
 }
@@ -107,12 +110,20 @@ function climbStats() {
   return {neff, height: 1 - Math.log(neff) / Math.log(N)};
 }
 
+// The same answers under the other climber's rules, or the same climber without the last answer.
+function replay(count) {
+  const previous = game;
+  game = engine.newGame(evidence, climber);
+  for (let i = 0; i < count; i++) engine.answer(game, previous.order[i], previous.answers[i]);
+  updateQuestion();
+}
+
 function sendState(requestId, sample) {
   const state = {
     type: "state", requestId, q: currentQuestion,
     history: game.order.map((q, i) => ({q, a: game.answers[i]})),
     top: engine.ranking(game, 5), p1: engine.p1(game), stopReason,
-    evidence, k: selectedCompound, climb: climbStats(),
+    evidence, climber, left: game.left, k: selectedCompound, climb: climbStats(),
   };
   if (sample) state.sample = sample;
   self.postMessage(state);
@@ -129,8 +140,9 @@ async function handle(message) {
     await boot();
     const sample = nextCompound === null ? null : await loadSample(nextCompound);
     evidence = nextEvidence;
+    climber = message.climber === "gibbon" ? "gibbon" : "orangutan";
     selectedCompound = nextCompound;
-    game = engine.newGame(evidence);
+    game = engine.newGame(evidence, climber);
     updateQuestion();
     sendState(message.requestId, sample);
     return;
@@ -146,10 +158,10 @@ async function handle(message) {
     updateQuestion();
   } else if (message.type === "back") {
     if (!game.order.length) throw new Error("There are no previous answers.");
-    const previous = game;
-    game = engine.newGame(evidence);
-    for (let i = 0; i < previous.order.length - 1; i++) engine.answer(game, previous.order[i], previous.answers[i]);
-    updateQuestion();
+    replay(game.order.length - 1);
+  } else if (message.type === "climber") {
+    climber = message.climber === "gibbon" ? "gibbon" : "orangutan";
+    replay(game.order.length);
   } else if (message.type === "finish") {
     if (currentQuestion >= 0) {
       currentQuestion = -1;

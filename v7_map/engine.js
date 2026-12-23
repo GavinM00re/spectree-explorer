@@ -23,8 +23,12 @@ function makeEngine(D, B) {
     return {ev, w: s.weights, tau: s.tau, K: s.k_route, rp: s.rel_power, irw: s.ir_weight, maxExtra: s.max_extra,
             stop: s.stop_max, minIg: s.min_ig, allowed: tech.map(t => EVIDENCE[ev].includes(t))};
   }
-  function newGame(ev) {
-    return {cfg: settings(ev), logL: new Float64Array(N), asked: new Uint8Array(Q), order: [], answers: []};
+  // The climber decides how answers are used. "orangutan" is the model above: every compound keeps a probability and
+  // can recover. "gibbon" keeps no probabilities: an answer rules out, for good, every compound that would give it less
+  // than GIBBON_KEEP times as often as the best-fitting kind of compound; the last one standing is its answer.
+  const GIBBON_KEEP = 0.15, GIBBON_SAMPLE = 2000;
+  function newGame(ev, climber = "orangutan") {
+    return {climber, left: N, cfg: settings(ev), logL: new Float64Array(N), asked: new Uint8Array(Q), order: [], answers: []};
   }
   function lpOf(g) {
     if (g.cfg.tau === 1) return g.logL;
@@ -34,12 +38,32 @@ function makeEngine(D, B) {
   }
   function answer(g, q, a) {
     a = Math.max(0, Math.min(ncat[q] - 1, a | 0));
+    if (g.climber === "gibbon") return ruleOut(g, q, a);
     const A = ncat[q], off = B.Moff[q], w = g.cfg.w[group[q]], lg = new Float64Array(A);
     for (let b = 0; b < A; b++) lg[b] = Math.log(B.M[off + b * A + a]);
     const base = q * N, L = g.logL, cl = B.clean;
     for (let c = 0; c < N; c++) L[c] += w * lg[cl[base + c]];
     g.asked[q] = 1; g.order.push(q); g.answers.push(a);
     return a;
+  }
+  function ruleOut(g, q, a) {
+    const A = ncat[q], off = B.Moff[q], base = q * N, L = g.logL, cl = B.clean, options = D.questions && D.questions[q].options;
+    g.asked[q] = 1; g.order.push(q); g.answers.push(a);
+    if (options && /^not sure/i.test(options[a])) return a;
+    let best = 0;
+    for (let b = 0; b < A; b++) best = Math.max(best, B.M[off + b * A + a]);
+    const fits = Array.from({length: A}, (_, b) => B.M[off + b * A + a] >= GIBBON_KEEP * best);
+    let left = 0;
+    for (let c = 0; c < N; c++) if (L[c] === 0 && fits[cl[base + c]]) left++;
+    if (!left) return a; // an answer that fits nothing left is ignored; the gibbon does not go back
+    for (let c = 0; c < N; c++) if (L[c] === 0 && !fits[cl[base + c]]) L[c] = -Infinity;
+    g.left = left;
+    return a;
+  }
+  function standing(g) {
+    const list = [];
+    for (let c = 0; c < N; c++) if (g.logL[c] === 0) list.push(c);
+    return list;
   }
   function p1Of(lp) {
     let m = -Infinity;
@@ -58,7 +82,13 @@ function makeEngine(D, B) {
     return sel.sort(byKey(lp));
   }
   function infoGain(g, lp) {
-    const cfg = g.cfg, top = topK(lp, cfg.K), K = top.length;
+    const cfg = g.cfg;
+    let top;
+    if (g.climber === "gibbon") {
+      const all = standing(g), step = Math.max(1, Math.floor(all.length / GIBBON_SAMPLE));
+      top = all.filter((_, i) => i % step === 0);
+    } else top = topK(lp, cfg.K);
+    const K = top.length;
     let mx = -Infinity;
     for (const c of top) if (lp[c] > mx) mx = lp[c];
     const p = new Float64Array(K);
@@ -89,13 +119,14 @@ function makeEngine(D, B) {
     let best = -1, bs = -Infinity;
     for (let q = 0; q < Q; q++) {
       let sc = ig[q] > cfg.minIg ? ig[q] * Math.pow(B.rel[q], cfg.rp) : -1;
-      if (cfg.irw !== 1 && tech[q] === "IR") sc *= cfg.irw;
+      if (g.climber !== "gibbon" && cfg.irw !== 1 && tech[q] === "IR") sc *= cfg.irw;
       if (sc > bs) { bs = sc; best = q; }
     }
     return bs > 0 ? best : -1;
   }
   function ranking(g, n) {
-    // the n most likely compounds with their posterior probabilities
+    // the n most likely compounds with their posterior probabilities (for a gibbon, an equal share of those left)
+    if (g.climber === "gibbon") return standing(g).sort((x, y) => rank[x] - rank[y]).slice(0, n).map(c => [c, 1 / g.left]);
     const lp = lpOf(g);
     let m = -Infinity;
     for (let c = 0; c < N; c++) if (lp[c] > m) m = lp[c];
@@ -110,9 +141,9 @@ function makeEngine(D, B) {
     for (let i = 0; i < N; i++) if (lp[i] >= v) r++;
     return r;
   }
-  function autoPlay(ev, auto) {
+  function autoPlay(ev, auto, climber) {
     // the whole game with automatic answers auto[q]
-    const g = newGame(ev);
+    const g = newGame(ev, climber);
     for (;;) { const q = nextQuestion(g); if (q < 0) break; answer(g, q, auto[q]); }
     return g;
   }
