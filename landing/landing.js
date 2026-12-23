@@ -150,7 +150,7 @@
   const face = k => svg(art.spr[k].idle, "65 15 270 270"), body = document.body, begin = $("begin");
   $("two").innerHTML = Object.entries(KINDS).map(([k, [n, line, who]]) =>
     `<button type="button" data-kind="${k}" aria-pressed="false"><i>${face(who)}</i><b>${n}</b><em>${line}</em></button>`).join("");
-  $("fan").innerHTML = art.kinds.orangutan.map(k => `<button type="button" data-who="${k}" aria-pressed="false"><i>${face(k)}</i>${art.names[k]}</button>`).join("");
+  $("fan").innerHTML = art.kinds.orangutan.map(k => `<button type="button" data-who="${k}" aria-pressed="false"><i>${face(k)}</i><span>${art.names[k]}</span></button>`).join("");
   const [gibbon, orangutan] = $("two").children, faces = [...$("fan").children];
   let phase = "open", pan = 0;
   const press = (list, on) => { for (const b of list) b.setAttribute("aria-pressed", b === on); };
@@ -162,6 +162,7 @@
   function twigs() {
     if (phase === "open") return;
     const b = box(begin), y = box($("yes")), n = box($("no")), h = box($("pick-title")), w = box($("who-title")), g = box(gibbon), o = box(orangutan);
+    $("ready").style.setProperty("--lift", `${$("who").offsetTop - $("ready").offsetTop}px`); // a gibbon has no second row, so the buttons move up
     const link = (id, a, c, tone, on) => {
       if (!on) { grown.delete(id); return ""; }
       const fresh = !grown.has(id); grown.add(id);
