@@ -52,7 +52,7 @@
   let ou = null, pose = "", quick = false;
   const setPose = p => { if (p !== pose) { pose = p; for (const e of ou.children) e.classList.toggle("on", e.dataset.p === p); } };
   // A gibbon rules compounds out for good; an orangutan weighs every answer. The app reads the same choice.
-  const KINDS = {gibbon: ["Gibbon", "(Faster)", "lar"], orangutan: ["Orangutan", "(Smarter)", "valentino"]};
+  const KINDS = {orangutan: ["Orangutan", "(Smarter, Recommended)", "valentino"], gibbon: ["Gibbon", "(Faster)", "lar"]}; // left to right
   const store = (key, value) => { try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { /* storage is optional */ } return null; };
   function dress(key) {
     ou = document.createElement("div"); ou.className = "ou";
@@ -129,16 +129,23 @@
     wings[1].append(el); await go(el, aside(), -25, 750);
     el.remove();
   }
+  // The page scrolls only once someone has picked a climber. Skip still jumps to the end.
+  const lock = on => document.documentElement.classList.toggle("locked", on), locked = () => document.documentElement.classList.contains("locked");
+  lock(true);
   // One change at a time: a quick second choice waits its turn, and only the latest one counts.
   let wanted = null, shown = null, moving = false;
   async function callClimber(key) {
-    wanted = key; store("spectree-climber", key); store("spectree-kind", art.kinds.gibbon.includes(key) ? "gibbon" : "orangutan");
-    document.body.classList.add("chosen");
+    wanted = key;
+    if (key) {
+      store("spectree-climber", key); store("spectree-kind", art.kinds.gibbon.includes(key) ? "gibbon" : "orangutan");
+      document.body.classList.add("chosen"); lock(false);
+    }
     if (moving) return;
     moving = true;
     while (shown !== wanted) {
       const old = ou, was = shown, first = !was; shown = wanted;
       if (first) old.remove(); else for (const e of old.children) e.classList.toggle("on", e.dataset.p === "idle");
+      if (!wanted) { main.append(dress(was)); draw(); await leave(old, was); continue; } // back to the opening: nobody on stage
       const next = dress(shown);
       next.style.transform = "translate(25px)"; wings[0].append(next); draw();
       await Promise.all([first ? null : leave(old, was), enter(next, shown)]);
@@ -151,8 +158,8 @@
   $("two").innerHTML = Object.entries(KINDS).map(([k, [n, line, who]]) =>
     `<button type="button" data-kind="${k}" aria-pressed="false"><i>${face(who)}</i><b>${n}</b><em>${line}</em></button>`).join("");
   $("fan").innerHTML = art.kinds.orangutan.map(k => `<button type="button" data-who="${k}" aria-pressed="false"><i>${face(k)}</i><span>${art.names[k]}</span></button>`).join("");
-  const [gibbon, orangutan] = $("two").children, faces = [...$("fan").children];
-  let phase = "open", pan = 0;
+  const [orangutan, gibbon] = $("two").children, faces = [...$("fan").children];
+  let phase = "open", pan = 0, trunkEdge = 0;
   const press = (list, on) => { for (const b of list) b.setAttribute("aria-pressed", b === on); };
   const box = el => { // layout position inside the tree, whatever transforms are running
     let x = 0, y = 0; for (let e = el; e && e !== $("ask"); e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
@@ -175,9 +182,10 @@
       + link("who", o, w, "live", fan) + faces.map(f => link(f.dataset.who, w, box(f), "live thin", fan)).join("");
   }
   const setPhase = p => { phase = p; body.dataset.phase = p; };
+  let folding = false;
   setPhase("open");
   begin.onclick = () => {
-    if (phase !== "open") return;
+    if (phase !== "open" || folding) return;
     const label = begin.firstElementChild, was = label.getBoundingClientRect(), intro = $("intro"), at = intro.getBoundingClientRect();
     Object.assign(intro.style, {position: "fixed", left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px`});
     document.body.append(intro); // fades where it stood while the hero is laid out again
@@ -189,7 +197,27 @@
     tween(1100, u => { pan = ease(u); draw(); });
     // Yes is already the answer: the branches grow, and its own branch goes straight on to the climbers.
     setTimeout(() => { body.classList.add("forked"); twigs(); }, still.matches ? 0 : 850);
-    setTimeout(() => { setPhase("pick"); twigs(); gibbon.focus({preventScroll: true}); }, still.matches ? 0 : 1500);
+    setTimeout(() => { setPhase("pick"); twigs(); orangutan.focus({preventScroll: true}); }, still.matches ? 0 : 1500);
+  };
+  // No folds the tree away from its tips to its root, then puts the opening back as it was.
+  $("no").onclick = async () => {
+    if (phase !== "pick" || folding) return;
+    folding = true; for (const i of infos) i.open(false);
+    body.classList.add("folding"); callClimber(null); go(0); lock(true);
+    await tween(750, () => {});
+    const label = begin.firstElementChild, was = label.getBoundingClientRect(), intro = $("intro");
+    body.classList.remove("folding", "forked", "fanned", "choosing", "chosen", "solo");
+    $("twigs").innerHTML = ""; grown.clear(); press([orangutan, gibbon, ...faces], null);
+    intro.style.cssText = ""; $("hero").prepend(intro);
+    setPhase("open"); begin.removeAttribute("tabindex"); begin.focus({preventScroll: true});
+    if (!still.matches) {
+      const now = label.getBoundingClientRect(), timing = {duration: 900, easing: "cubic-bezier(.3,.1,.2,1)"};
+      label.animate([{transform: `translate(${was.left - now.left}px,${was.top - now.top}px) scale(${was.width / now.width})`}, {transform: "none"}], timing);
+      begin.animate([{background: "transparent", color: "#fff7e6"}, {background: "transparent", color: "#fff7e6", offset: .6}, {}], timing); // the button forms around the words as they land
+      intro.animate([{opacity: 0}, {opacity: 1}], {duration: 600, delay: 600, fill: "backwards"});
+    }
+    await tween(1100, u => { pan = 1 - ease(u); draw(); });
+    folding = false;
   };
   gibbon.onclick = () => {
     press([gibbon, orangutan], gibbon); press(faces, null);
@@ -215,8 +243,11 @@
     const open = on => {
       clearTimeout(timer); if (!on) pinned = false;
       if (on) {
-        const b = button.getBoundingClientRect(), r = tip.getBoundingClientRect();
-        tip.style.setProperty("--x", `${b.x + b.width / 2 - r.x}px`); tip.style.setProperty("--y", `${b.y + b.height / 2 - r.y}px`);
+        // Beside the tree on a computer, as wide as the gap before the trunk allows. On a phone it goes above the tree.
+        const set = (name, px) => tip.style.setProperty(name, `${px.toFixed(1)}px`), b = button.getBoundingClientRect();
+        set("--room", Math.max(230, Math.min(340, trunkEdge - row.getBoundingClientRect().right - 30))); set("--over", row.offsetTop + 8);
+        const r = tip.getBoundingClientRect();
+        set("--x", b.x + b.width / 2 - r.x); set("--y", b.y + b.height / 2 - r.y); set("--stem", Math.max(0, r.x - b.right));
         for (const other of infos) if (other.button !== button) other.open(false);
       }
       row.classList.toggle("told", on); button.setAttribute("aria-expanded", on);
@@ -224,7 +255,7 @@
     button.onclick = () => { const on = !pinned; open(on); pinned = on; };
     for (const el of [button, tip]) {
       el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") open(true); });
-      el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !pinned) { clearTimeout(timer); timer = setTimeout(open, 250, false); } });
+      el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !pinned) { clearTimeout(timer); timer = setTimeout(open, 400, false); } });
     }
     document.addEventListener("pointerdown", e => { if (!button.contains(e.target) && !tip.contains(e.target)) open(false); });
     return {button, tip, open};
@@ -281,13 +312,14 @@
     if (!phone) c = Math.min(3040 - half, c);
     // The trunk makes room for the choices on the forest floor, then returns for the climb.
     const low = Math.max(0, 1 - t / .6), trunk = phone ? w * (.32 + .18 * low) : w * (.5 + .18 * pan * low), x = trunk - 700 * s;
+    trunkEdge = trunk - 58 * s;
     for (const l of layers) {
       const k = l.dataset.k, f = still.matches ? 1 : k === "far" ? art.FF : k === "fore" ? art.FG : 1;
       l.style.transform = `translate(${x}px,${h / 2 - c * f * s}px) scale(${s})`;
     }
     $("scene").style.background = t > 2.5 ? "#e6f3fb" : "#17302f";
     ou.style.top = `${y}px`; ou.style.opacity = shown || t > .3 ? 1 : 0;
-    document.body.classList.toggle("quiet", phase !== "open" && !shown && t < .25);
+    document.body.classList.toggle("quiet", phase !== "open" && !folding && !shown && t < .25);
     shadows.place({w, h, s, x, top: c - half, phone, live: t < .9});
 
     if (lastY !== null && Math.abs(y - lastY) > .5) {
@@ -314,24 +346,44 @@
   }
   let queued = false;
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; t = where(); draw(); }); } };
-  const go = (level, jump) => scrollTo({top: range() * (1 - level / LAST), behavior: jump || still.matches ? "instant" : "smooth"});
+  const go = (level, jump) => scrollTo({top: range() * (1 - level / LAST), behavior: jump || locked() || still.matches ? "instant" : "smooth"});
 
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-go]");
     if (b) { e.preventDefault(); go(+b.dataset.go); }
   });
-  // The page starts at the bottom, so a first scroll down points back to the cue.
+  // A scroll that goes nowhere points to what comes next.
   addEventListener("wheel", e => {
-    if (e.deltaY > 0 && t < .01) { const cue = phase === "open" ? begin : $("up"); cue.classList.remove("nudge"); void cue.offsetWidth; cue.classList.add("nudge"); }
+    if (t < .01 && (locked() || e.deltaY > 0)) {
+      const cue = phase === "open" ? begin : !locked() ? $("up") : body.classList.contains("fanned") ? $("who-title") : $("pick-title"); cue.classList.remove("nudge"); void cue.offsetWidth; cue.classList.add("nudge");
+    }
   }, {passive: true});
   addEventListener("scroll", queue, {passive: true});
   let size = innerHeight + "x" + innerWidth;
   addEventListener("resize", () => {
     const next = innerHeight + "x" + innerWidth;
-    if (next !== size) { size = next; const keep = t; go(keep, true); t = keep; draw(); twigs(); }
+    if (next !== size) { size = next; for (const i of infos) i.open(false); const keep = t; go(keep, true); t = keep; draw(); twigs(); }
   });
   history.scrollRestoration = "manual";
   go(0, true); t = 0; draw(); setPose("idle");
+
+  // "Learn more" leaves this page. Coming back picks up at the same choices instead of replaying the opening.
+  const LEFT = "spectree-left-off";
+  document.querySelector(".more").addEventListener("click", () => {
+    const on = faces.find(f => f.getAttribute("aria-pressed") === "true");
+    try { sessionStorage.setItem(LEFT, on ? on.dataset.who : "choosing"); } catch (e) { /* storage is optional */ }
+  });
+  const leftOff = () => { try { const v = sessionStorage.getItem(LEFT); sessionStorage.removeItem(LEFT); return v; } catch (e) { return null; } };
+  addEventListener("pageshow", e => { if (e.persisted) { leftOff(); for (const i of infos) i.open(false); } }); // the browser kept the page as it was
+  const at = leftOff();
+  if (at) {
+    body.classList.add("instant", "forked", "fanned"); $("intro").style.position = "fixed"; body.append($("intro"));
+    setPhase("pick"); begin.tabIndex = -1; pan = 1; press([gibbon, orangutan], orangutan);
+    const on = faces.find(f => f.dataset.who === at);
+    if (on) { press(faces, on); body.classList.add("chosen"); lock(false); ou.remove(); wanted = shown = at; main.append(dress(at)); } else body.classList.add("choosing");
+    draw(); twigs(); twigs(); // the second pass drops the growing effect
+    setTimeout(() => body.classList.remove("instant"), 100);
+  }
   addEventListener("load", () => { if (t < .02) { go(0, true); queue(); } });
   if (document.fonts) document.fonts.ready.then(twigs);
 }

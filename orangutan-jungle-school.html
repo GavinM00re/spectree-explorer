@@ -6,13 +6,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="SpecTree’s climbers are named after orangutans from the series Orangutan Jungle School. Learn about the real school and how to support it.">
 <meta name="theme-color" content="#1f4a4a">
-<link rel="stylesheet" href="landing/about.css?v=db09c857">
+<link rel="stylesheet" href="landing/about.css?v=f934ae7d">
 </head>
 <body>
 <main>
   <a class="back" href="./">← Back to SpecTree</a>
   <h1>Orangutan Jungle School</h1>
-  <div class="faces" id="faces" aria-hidden="true"></div>
+  <div class="faces" id="faces"></div>
+  <p class="credit" id="credit" hidden></p>
   <p>Orangutan Jungle School is a television series about orphaned orangutans learning to live in the wild again. It is filmed in Kalimantan, Indonesia, at the Nyaru Menteng rescue and rehabilitation center, which is run by the Borneo Orangutan Survival (BOS) Foundation. There, human surrogate mothers teach the young orangutans the skills they need before a possible return to the forest.</p>
   <p>SpecTree’s five orangutans, Valentino, Beni, Alba, Cinta and Meryl, are original drawings named after orangutans from the series.</p>
   <p class="note"><b>SpecTree is not affiliated with Orangutan Jungle School or the BOS Foundation.</b> Neither of them made, sponsored or endorsed this project.</p>
@@ -22,8 +23,34 @@
 </main>
 <script src="v7_map/climb-art.js?v=026d064c"></script>
 <script>
-  const art = window.SpecTreeClimbArt;
-  document.getElementById("faces").innerHTML = art.kinds.orangutan.map(k => `<svg viewBox="65 15 270 270">${art.spr[k].idle}</svg>`).join("");
+  // The real photo on the back of each coin. Add only photos SpecTree has permission to show, for example:
+  //   beni: { src: "landing/photos/beni.jpg", credit: "© BOS Foundation" }
+  // A coin without a photo stays on its drawing.
+  const PHOTOS = {};
+  const FLIP = 700, HOLD = 2000, STEP = 350; // ms: one flip, time on the photo, delay from one coin to the next
+  const art = window.SpecTreeClimbArt, faces = document.getElementById("faces");
+  const name = k => k[0].toUpperCase() + k.slice(1);
+  faces.innerHTML = art.kinds.orangutan.map(k => {
+    const front = `<svg viewBox="65 15 270 270" aria-hidden="true">${art.spr[k].idle}</svg>`, photo = PHOTOS[k];
+    const coin = photo
+      ? `<button class="coin" type="button" aria-pressed="false" aria-label="Show the real photo of ${name(k)}"><span class="disc">${front}<img alt=""></span></button>`
+      : `<span class="coin"><span class="disc">${front}</span></span>`;
+    return `<figure>${coin}<figcaption>${name(k)}</figcaption></figure>`;
+  }).join("");
+
+  const credits = [...new Set(Object.values(PHOTOS).map(p => p.credit).filter(Boolean))], credit = document.getElementById("credit");
+  credit.textContent = "Photos: " + credits.join(", ");
+  credit.hidden = !credits.length;
+
+  const coins = [...faces.querySelectorAll("button")];
+  art.kinds.orangutan.filter(k => PHOTOS[k]).forEach((k, i) => { coins[i].querySelector("img").src = PHOTOS[k].src; });
+  if (!matchMedia("(hover: hover)").matches) // touch screens: tap to flip, tap again to flip back
+    for (const c of coins) c.addEventListener("click", () => c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") !== "true"));
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    Promise.all(coins.map(c => c.querySelector("img").decode().catch(() => {}))).then(() => coins.forEach((c, i) => {
+      setTimeout(() => c.classList.add("shown"), 600 + i * STEP);
+      setTimeout(() => c.classList.remove("shown"), 600 + i * STEP + FLIP + HOLD);
+    }));
 </script>
 </body>
 </html>

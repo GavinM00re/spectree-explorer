@@ -9,7 +9,7 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
 <meta name="description" content="SpecTree identifies molecules from their spectra, one question at a time. Climb from the forest floor to the clouds and see how.">
 <meta name="theme-color" content="#1f4a4a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23153636'/%3E%3Cpath d='M8 23V9h16M8 16h11M19 16v7' fill='none' stroke='%237ee1b5' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="landing/landing.css?v=24ff9620">
+<link rel="stylesheet" href="landing/landing.css?v=ee4fc402">
 </head>
 <body>
 <div id="scene" aria-hidden="true"></div>
@@ -28,7 +28,7 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
     <div class="ask" id="ask">
       <svg id="twigs" aria-hidden="true"></svg>
       <button class="begin" id="begin" type="button"><span>Start the climb</span></button>
-      <div class="yn"><span id="yes">Yes</span><span id="no" aria-hidden="true">No</span></div>
+      <div class="yn"><span id="yes">Yes</span><button id="no" type="button" aria-label="No, go back to the start">No</button></div>
       <div class="pick" id="pick">
         <h2 id="pick-title">Pick your climber</h2><button class="info" type="button" aria-label="What is the difference?" aria-expanded="false" aria-controls="pick-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.01"/></svg></button>
         <div class="tip" id="pick-tip"><p>The <b>gibbon</b> rules compounds out for good after every answer, so it finishes sooner, but one misleading answer can send it down the wrong branch. The <b>orangutan</b> uses Bayesian probability: each answer raises or lowers every compound’s odds, so it asks more questions but can recover from a misleading one.</p></div>
@@ -83,6 +83,6 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
 <noscript><p class="nojs">This page needs JavaScript. <a href="v7_map/">Open SpecTree</a></p></noscript>
 <script src="v7_map/climb-art.js?v=026d064c"></script>
 <script src="landing/shadows.js?v=4ae89f0d"></script>
-<script src="landing/landing.js?v=97c494bc"></script>
+<script src="landing/landing.js?v=748bf30d"></script>
 </body>
 </html>
