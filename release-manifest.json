@@ -581,8 +581,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 4645,
-      "sha256": "2e52dfae0eea3010e5557a2495f1430a06db567fee09b5d450ae56b01d5972c8"
+      "bytes": 5077,
+      "sha256": "9ee4c1c676f745d2b3e7226a2825359931e99986b975a1192b4429626cfcd4ba"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -601,13 +601,13 @@
     },
     {
       "path": "landing/landing.css",
-      "bytes": 10197,
-      "sha256": "6a1c43dd5051844993001e72cc414c6643cf2d7972e58d4f71b69524cded0595"
+      "bytes": 12578,
+      "sha256": "274004648044b6a6636958395f3837341a060eaae86c8e302cb6129974bc3573"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 14433,
-      "sha256": "180aa37df2c30576807fed8fe7574d2b8c4ac814daee627288af1cd00ebcfe01"
+      "bytes": 20663,
+      "sha256": "d7eef5edbd013bc35d3ecea086f51397c0c25a1b5ab1c5c7564fbed9d6285598"
     },
     {
       "path": "landing/nunito-latin-wght-normal.woff2",
@@ -615,9 +615,14 @@
       "sha256": "ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793"
     },
     {
+      "path": "landing/shadows.js",
+      "bytes": 8184,
+      "sha256": "f103ffa5a67728f0903fef64e1b01c23d97b3c0bc1c5265e012d0183a6b63679"
+    },
+    {
       "path": "README.md",
-      "bytes": 6849,
-      "sha256": "781d4b31597118bb920def264110fcfff44e50e401443e509c4ef9ab4759d1ec"
+      "bytes": 6877,
+      "sha256": "4b44124b71a02ba2f099bb34c14baa2ffbcee80a36151f469d4b48bc08c66184"
     },
     {
       "path": "scripts/verify-release.cjs",

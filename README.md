@@ -8,7 +8,7 @@ SpecTree turns spectral evidence into a sequence of questions. Each answer chang
 
 ## Start with the guided example
 
-Open the website and scroll up: the landing page explains the method as the orangutan climbs. Choose **Guided Climb** at the top, or **Try a guided climb** at the bottom. The example supplies caffeine's stored answers, so you can follow along with **Next**. Watch the climber rise as the candidates narrow, then see the resulting molecular structure. No account or API key is needed.
+Open the website, press **Start the climb** and pick a gibbon or an orangutan. Then press **Try a guided climb**, or scroll up: the landing page explains the method as your climber goes up the tree. The example supplies caffeine's stored answers, so you can follow along with **Next**. Watch the climber rise as the candidates narrow, then see the resulting molecular structure. No account or API key is needed.
 
 For local use, install Node.js, open a terminal in this folder, and run:
 
