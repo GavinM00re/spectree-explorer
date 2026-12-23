@@ -581,8 +581,18 @@
     },
     {
       "path": "index.html",
-      "bytes": 346,
-      "sha256": "b53d2c907ba392f9f42cced606a90c20c1557cef0ba08aa7af642672e92df184"
+      "bytes": 5871,
+      "sha256": "00e12681fd76309b183ff196859094d921475143c31c2c9b0628188beba72345"
+    },
+    {
+      "path": "landing.css",
+      "bytes": 5682,
+      "sha256": "a4c1fa328742051a9b262a0dee7a8bbf4e933187a2bb9295150eb387debb6538"
+    },
+    {
+      "path": "landing.js",
+      "bytes": 4835,
+      "sha256": "a3b9e42a1e03544070fe245054525fb1c71ed8efdd3806e272e32e5eb10bf2f3"
     },
     {
       "path": "README.md",
