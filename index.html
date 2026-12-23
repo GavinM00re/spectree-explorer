@@ -17,18 +17,26 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
 <header class="top">
   <a class="mark" href="#" data-go="0">SpecTree</a>
   <p class="count"><b id="left">105,328</b> <span id="left-label">compounds still fit</span></p>
-  <a class="skip" href="#" data-go="5">Start</a>
+  <a class="skip" href="#" data-go="5">Skip</a>
 </header>
 
 <nav class="rail" id="rail" aria-label="Levels of the climb"></nav>
 
 <main id="main">
-  <section class="stop hero" data-side="left">
-    <h1>Decision Trees for Organic Spectroscopy</h1>
-    <p>SpecTree is a user-friendly machine learning model intended to assist chemists (not replace) in their role of chemical structure elucidation.</p>
-    <fieldset class="kinds" id="kinds"><legend>First, pick who climbs</legend></fieldset>
-    <div class="cast" id="cast" role="radiogroup" aria-label="Pick your climber" hidden></div>
-    <div class="row"><a class="go" href="v7_map/identification.html?mode=guided&amp;cid=2519">Try a guided climb</a><button class="up" id="up" type="button" data-go="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M12 7v13"/></svg>Scroll up to climb</button></div>
+  <section class="stop hero" id="hero" data-side="left">
+    <div id="intro">
+      <h1>Decision Trees for Organic Spectroscopy</h1>
+      <p>SpecTree is a user-friendly machine learning model intended to assist chemists (not replace) in their role of chemical structure elucidation.</p>
+    </div>
+    <div class="ask" id="ask">
+      <svg id="twigs" aria-hidden="true"></svg>
+      <button class="begin" id="begin" type="button"><span>Start the climb</span></button>
+      <div class="yn"><button id="yes" type="button">Yes</button><button id="no" type="button" disabled>No</button></div>
+      <h2 id="pick-title">Pick your climber</h2>
+      <div class="two" id="two" role="group" aria-labelledby="pick-title"></div>
+      <div class="fan" id="fan" role="group" aria-label="Pick an orangutan"></div>
+      <div class="row" id="ready"><a class="go" href="v7_map/identification.html?mode=guided&amp;cid=2519">Try a guided climb</a><button class="up" id="up" type="button" data-go="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M12 7v13"/></svg>Scroll up to climb</button></div>
+    </div>
   </section>
 
   <section class="stop" data-side="right">
@@ -70,6 +78,7 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
 <div id="track"></div>
 <noscript><p class="nojs">This page needs JavaScript. <a href="v7_map/">Open SpecTree</a></p></noscript>
 <script src="v7_map/climb-art.js"></script>
+<script src="landing/shadows.js"></script>
 <script src="landing/landing.js"></script>
 </body>
 </html>

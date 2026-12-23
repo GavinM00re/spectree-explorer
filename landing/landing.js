@@ -38,7 +38,9 @@
 
   $("scene").innerHTML = ["sky", "far", "main", "fore"].map(k => `<div class="layer" data-k="${k}">${svg(art[k] + (k === "main" ? `<path d="M-900 2990H2300V3700H-900Z" fill="#17302f"/>` : ""), "0 0 1400 3000")}</div>`).join("");
   const layers = [...document.querySelectorAll(".layer")], main = layers[2];
-  const ou = document.createElement("div"); ou.id = "ou"; main.append(ou);
+  // The wings are clipped along the edges of the trunk, so a climber inside one looks as if it is behind the tree.
+  const wings = ["left", "right"].map(side => { const w = document.createElement("div"); w.className = `wing ${side}`; main.append(w); return w; });
+  const shade = document.createElement("div"); shade.className = "layer"; shade.dataset.k = "shade"; main.before(shade); layers.push(shade);
 
   // Signs sit above the scene so that they can be read and clicked; they track the tree in screen space.
   const signs = FINDS.map(f => {
@@ -51,31 +53,124 @@
   const stops = [...document.querySelectorAll(".stop")];
   stops.forEach((s, i) => { if (signs[i]) s.after(signs[i]); });
 
-  let pose = "";
+  let ou = null, pose = "", quick = false;
   const setPose = p => { if (p !== pose) { pose = p; for (const e of ou.children) e.classList.toggle("on", e.dataset.p === p); } };
   // A gibbon rules compounds out for good; an orangutan weighs every answer. The app reads the same choice.
   const KINDS = {gibbon: ["Gibbon", "Fast. Never looks back, so it is wrong more often.", "lar"], orangutan: ["Orangutan", "Slower but smarter. It reconsiders.", "valentino"]};
   const store = (key, value) => { try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { /* storage is optional */ } return null; };
-  let quick = false;
-  function setClimber(key) {
-    quick = art.kinds.gibbon.includes(key);
+  function dress(key) {
+    ou = document.createElement("div"); ou.className = "ou";
     ou.innerHTML = Object.entries(art.spr[key]).map(([p, s]) => svg(s, "-40 -70 480 530").replace("<svg", `<svg data-p="${p}"`)).join("");
-    const p = pose; pose = ""; setPose(p || "idle");
-    store("spectree-climber", key);
+    quick = art.kinds.gibbon.includes(key); pose = ""; setPose("idle");
+    return ou;
   }
-  const saved = store("spectree-climber"), picked = KINDS[store("spectree-kind")] ? store("spectree-kind") : null;
-  const face = k => svg(art.spr[k].idle, "65 15 270 270");
-  $("kinds").insertAdjacentHTML("beforeend", Object.entries(KINDS).map(([k, [n, line, who]]) =>
-    `<label><input type="radio" name="kind" value="${k}"${k === picked ? " checked" : ""}><span><i>${face(who)}</i><b>${n}</b><em>${line}</em></span></label>`).join(""));
-  function setKind(kind, who) {
-    $("cast").hidden = art.kinds[kind].length < 2;  // nothing to pick when there is only one
-    $("cast").innerHTML = art.kinds[kind].map(k => `<label><input type="radio" name="climber" value="${k}"${k === who ? " checked" : ""}><i>${face(k)}</i>${art.names[k]}</label>`).join("");
-    setClimber(who);
+  { // Nobody is on stage at first. Someone who scrolls up without choosing still gets a climber.
+    const saved = store("spectree-climber");
+    main.append(dress(art.spr[saved] ? saved : "valentino"));
   }
-  $("kinds").onchange = e => { store("spectree-kind", e.target.value); setKind(e.target.value, KINDS[e.target.value][2]); draw(); };
-  $("cast").onchange = e => setClimber(e.target.value);
-  if (picked) setKind(picked, art.kinds[picked].includes(saved) ? saved : KINDS[picked][2]);
-  else setClimber("valentino");
+
+  const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(2 - 2 * u, 2) / 2;
+  const tween = (ms, step) => new Promise(done => {
+    if (still.matches) { step(1); done(); return; }
+    const from = performance.now();
+    requestAnimationFrame(function frame(now) {
+      const u = Math.min(1, Math.max(0, now - from) / ms);
+      step(u); if (u < 1) requestAnimationFrame(frame); else done();
+    });
+  });
+  // Walk sideways with a waddle, in scene units from the middle of the trunk.
+  const walk = (el, a, b, ms) => tween(ms, u => {
+    const step = u < 1 ? Math.sin(u * ms / 75) : 0;
+    el.style.transform = `translate(${(a + (b - a) * ease(u)).toFixed(1)}px,${(-Math.abs(step) * 7).toFixed(1)}px) rotate(${(step * 4).toFixed(1)}deg)`;
+  });
+  const aside = () => innerWidth <= 760 ? 160 : 195;
+  async function enter(el, fast) {
+    wings[0].append(el); await walk(el, 25, -aside(), fast ? 620 : 950);
+    main.append(el); await walk(el, -aside(), 0, fast ? 420 : 650);
+    if (el !== ou || t > .05 || still.matches) return;
+    setPose("celebrate"); setTimeout(() => { if (el === ou && pose === "celebrate" && t < .25) setPose("idle"); }, 900);
+  }
+  async function leave(el) {
+    await walk(el, 0, aside(), 600);
+    wings[1].append(el); await walk(el, aside(), -25, 750);
+    el.remove();
+  }
+  // One change at a time: a quick second choice waits its turn, and only the latest one counts.
+  let wanted = null, shown = null, moving = false;
+  async function callClimber(key) {
+    wanted = key; store("spectree-climber", key); store("spectree-kind", art.kinds.gibbon.includes(key) ? "gibbon" : "orangutan");
+    document.body.classList.add("chosen");
+    if (moving) return;
+    moving = true;
+    while (shown !== wanted) {
+      const old = ou, first = !shown; shown = wanted;
+      if (first) old.remove(); else for (const e of old.children) e.classList.toggle("on", e.dataset.p === "idle");
+      const next = dress(shown);
+      next.style.transform = "translate(25px)"; wings[0].append(next); draw();
+      await Promise.all([first ? null : leave(old), enter(next, quick)]);
+    }
+    moving = false;
+  }
+
+  // The opening: Start the climb, Yes or No, then the climbers, drawn as a small decision tree.
+  const face = k => svg(art.spr[k].idle, "65 15 270 270"), body = document.body, begin = $("begin");
+  $("two").innerHTML = Object.entries(KINDS).map(([k, [n, line, who]]) =>
+    `<button type="button" data-kind="${k}" aria-pressed="false"><i>${face(who)}</i><b>${n}</b><em>${line}</em></button>`).join("");
+  $("fan").innerHTML = art.kinds.orangutan.map(k => `<button type="button" data-who="${k}" aria-pressed="false"><i>${face(k)}</i>${art.names[k]}</button>`).join("");
+  const [gibbon, orangutan] = $("two").children, faces = [...$("fan").children];
+  let phase = "open", pan = 0;
+  const press = (list, on) => { for (const b of list) b.setAttribute("aria-pressed", b === on); };
+  const box = el => { // layout position inside the tree, whatever transforms are running
+    let x = 0, y = 0; for (let e = el; e && e !== $("ask"); e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+    return {x: x + el.offsetWidth / 2, top: y, bottom: y + el.offsetHeight, mid: y + el.offsetHeight / 2};
+  };
+  const grown = new Set();
+  function twigs() {
+    if (phase === "open") return;
+    const b = box(begin), y = box($("yes")), n = box($("no")), h = box($("pick-title")), g = box(gibbon), o = box(orangutan);
+    const link = (id, a, c, tone, on) => {
+      if (!on) { grown.delete(id); return ""; }
+      const fresh = !grown.has(id); grown.add(id);
+      const m = (a.bottom + c.top) / 2;
+      return `<path class="${tone}${fresh ? " grow" : ""}" pathLength="1" d="M${a.x} ${a.bottom + 3}C${a.x} ${m} ${c.x} ${m} ${c.x} ${c.top - 3}"/>`;
+    };
+    const picking = phase === "pick", fan = body.classList.contains("fanned");
+    $("twigs").innerHTML = link("no", b, n, "dead", true) + link("yes", b, y, "live", true) + link("pick", y, h, "live", picking)
+      + link("gibbon", h, g, "live", picking) + link("orangutan", h, o, "live", picking)
+      + faces.map(f => link(f.dataset.who, o, box(f), "live thin", fan)).join("");
+  }
+  const setPhase = p => { phase = p; body.dataset.phase = p; };
+  setPhase("open");
+  begin.onclick = () => {
+    if (phase !== "open") return;
+    const label = begin.firstElementChild, was = label.getBoundingClientRect(), intro = $("intro"), at = intro.getBoundingClientRect();
+    Object.assign(intro.style, {position: "fixed", left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px`});
+    document.body.append(intro); // fades where it stood while the hero is laid out again
+    setPhase("split"); begin.tabIndex = -1;
+    const now = label.getBoundingClientRect();
+    if (!still.matches) {
+      label.animate([{transform: `translate(${was.left - now.left}px,${was.top - now.top}px) scale(${was.width / now.width})`}, {transform: "none"}], {duration: 900, easing: "cubic-bezier(.3,.1,.2,1)"});
+    }
+    tween(1100, u => { pan = ease(u); draw(); });
+    setTimeout(() => { body.classList.add("forked"); twigs(); $("yes").focus({preventScroll: true}); }, still.matches ? 0 : 850);
+  };
+  $("yes").onclick = () => { if (phase === "split") { setPhase("pick"); twigs(); gibbon.focus({preventScroll: true}); } };
+  gibbon.onclick = () => {
+    press([gibbon, orangutan], gibbon); press(faces, null);
+    body.classList.remove("fanned", "choosing"); body.classList.add("solo"); twigs(); callClimber(KINDS.gibbon[2]);
+  };
+  orangutan.onclick = () => {
+    press([gibbon, orangutan], orangutan); body.classList.remove("solo");
+    if (body.classList.contains("fanned")) return;
+    body.classList.add("fanned", "choosing"); twigs();
+    const from = box(orangutan);
+    faces.forEach((f, i) => {
+      const to = box(f);
+      if (!still.matches) f.animate([{transform: `translate(${from.x - to.x}px,${from.mid - to.mid}px) scale(.3)`, opacity: 0}, {transform: "none", opacity: 1}], {duration: 520, delay: i * 70, fill: "backwards", easing: "cubic-bezier(.3,1.5,.5,1)"});
+    });
+    faces[0].focus({preventScroll: true});
+  };
+  $("fan").onclick = e => { const b = e.target.closest("button"); if (b) { press(faces, b); body.classList.remove("choosing"); callClimber(b.dataset.who); } };
 
   $("rail").innerHTML = LEVELS.map((n, i) => `<button type="button" data-go="${i}" aria-label="${n}"><span>${n}</span></button>`).join("");
   const rail = [...$("rail").children];
@@ -107,6 +202,7 @@
       Object.entries(P).filter(([k]) => /^[NO]/.test(k)).map(([k, [x, y]]) => `<circle cx="${x}" cy="${y}" r="13" fill="#fff7e6"/><text x="${x}" y="${y + 7}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="20" fill="${k[0] === "N" ? "#1b6ca8" : "#c2440c"}">${k[0]}</text>`).join("");
   }
 
+  const shadows = window.SpecTreeShadows(shade, main, still, art);
   const root = document.documentElement, range = () => root.scrollHeight - innerHeight;
   const where = () => Math.max(0, Math.min(LAST, LAST * (1 - scrollY / Math.max(1, range()))));
   let t = 0, lastY = null, travelled = 0, rest = null;
@@ -125,13 +221,16 @@
     const base = along(PATH, t), y = base + (quick ? 0 : along(DROP, t)), half = h / 2 / s;
     let c = base + 110 + (h * .5 - h * (phone ? (h < 720 ? .22 : .3) : .58)) / s;
     if (!phone) c = Math.min(3040 - half, c);
-    const trunk = phone ? w * .32 : w * .5, x = trunk - 700 * s;
+    // The trunk makes room for the choices on the forest floor, then returns for the climb.
+    const low = Math.max(0, 1 - t / .6), trunk = phone ? w * (.32 + .18 * low) : w * (.5 + .18 * pan * low), x = trunk - 700 * s;
     for (const l of layers) {
       const k = l.dataset.k, f = still.matches ? 1 : k === "far" ? art.FF : k === "fore" ? art.FG : 1;
       l.style.transform = `translate(${x}px,${h / 2 - c * f * s}px) scale(${s})`;
     }
     $("scene").style.background = t > 2.5 ? "#e6f3fb" : "#17302f";
-    ou.style.top = `${y}px`;
+    ou.style.top = `${y}px`; ou.style.opacity = shown || t > .3 ? 1 : 0;
+    document.body.classList.toggle("quiet", phase !== "open" && !shown && t < .25);
+    shadows.place({w, h, s, x, top: c - half, phone, live: t < .9});
 
     if (lastY !== null && Math.abs(y - lastY) > .5) {
       travelled += Math.abs(y - lastY);
@@ -171,15 +270,16 @@
   });
   // The page starts at the bottom, so a first scroll down points back to the cue.
   addEventListener("wheel", e => {
-    if (e.deltaY > 0 && t < .01) { $("up").classList.remove("nudge"); void $("up").offsetWidth; $("up").classList.add("nudge"); }
+    if (e.deltaY > 0 && t < .01) { const cue = phase === "open" ? begin : $("up"); cue.classList.remove("nudge"); void cue.offsetWidth; cue.classList.add("nudge"); }
   }, {passive: true});
   addEventListener("scroll", queue, {passive: true});
   let size = innerHeight + "x" + innerWidth;
   addEventListener("resize", () => {
     const next = innerHeight + "x" + innerWidth;
-    if (next !== size) { size = next; const keep = t; go(keep, true); t = keep; draw(); }
+    if (next !== size) { size = next; const keep = t; go(keep, true); t = keep; draw(); twigs(); }
   });
   history.scrollRestoration = "manual";
   go(0, true); t = 0; draw(); setPose("idle");
   addEventListener("load", () => { if (t < .02) { go(0, true); queue(); } });
+  if (document.fonts) document.fonts.ready.then(twigs);
 }
