@@ -249,12 +249,25 @@
   };
   $("fan").onclick = e => { const b = e.target.closest("button"); if (b) { press(faces, b); body.classList.remove("choosing"); callClimber(b.dataset.who); } };
 
-  // Info buttons grow into a short explanation. Hovering shows it; a click or tap keeps it open.
-  const infos = [...document.querySelectorAll(".info")].map(button => {
-    const tip = $(button.getAttribute("aria-controls")), row = button.parentNode;
-    let pinned = false, timer = 0;
+  // A button with a short explanation. Hovering shows it; a click or tap keeps it open.
+  function explains(button, tip, show) {
+    let pinned = false, timer = 0, shown = false;
     const open = on => {
       clearTimeout(timer); if (!on) pinned = false;
+      if (on !== shown) { shown = on; show(on); button.setAttribute("aria-expanded", on); }
+    };
+    button.onclick = () => { const on = !pinned; open(on); pinned = on; };
+    for (const el of [button, tip]) {
+      // The mouse itself has to move: a button that slides under a resting cursor must not open.
+      el.addEventListener("pointermove", e => { if (e.pointerType === "mouse") open(true); });
+      el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !pinned) { clearTimeout(timer); timer = setTimeout(open, 400, false); } });
+    }
+    document.addEventListener("pointerdown", e => { if (!button.contains(e.target) && !tip.contains(e.target)) open(false); });
+    return {button, tip, open};
+  }
+  const infos = [...document.querySelectorAll(".info")].map(button => {
+    const tip = $(button.getAttribute("aria-controls")), row = button.parentNode;
+    return explains(button, tip, on => {
       if (on) {
         // Beside the tree on a computer, as wide as the gap before the trunk allows; the upper, longer one may overlap the trunk, above the climber. On a phone it goes above the tree.
         const set = (name, px) => tip.style.setProperty(name, `${px.toFixed(1)}px`), b = button.getBoundingClientRect();
@@ -263,15 +276,8 @@
         set("--x", b.x + b.width / 2 - r.x); set("--y", b.y + b.height / 2 - r.y); set("--stem", Math.max(0, r.x - b.right));
         for (const other of infos) if (other.button !== button) other.open(false);
       }
-      row.classList.toggle("told", on); button.setAttribute("aria-expanded", on);
-    };
-    button.onclick = () => { const on = !pinned; open(on); pinned = on; };
-    for (const el of [button, tip]) {
-      el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") open(true); });
-      el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !pinned) { clearTimeout(timer); timer = setTimeout(open, 400, false); } });
-    }
-    document.addEventListener("pointerdown", e => { if (!button.contains(e.target) && !tip.contains(e.target)) open(false); });
-    return {button, tip, open};
+      row.classList.toggle("told", on);
+    });
   });
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") for (const {button, tip, open} of infos) { if (tip.contains(document.activeElement)) button.focus(); open(false); }
@@ -322,7 +328,7 @@
   }
   function draw() {
     const w = innerWidth, h = innerHeight, phone = w <= 760;
-    const s = Math.max(h / (phone ? 1000 : 760), w / 1400);
+    const s = Math.max(h / (phone ? 1000 : 760), w / 1400) * (phone ? 1 - .3 * dig : 1); // a phone steps back underground, to fit the roots
     const base = along(PATH, t), y = grounded ? FLOOR : base + (quick ? 0 : along(DROP, t)) + lag, half = h / 2 / s;
     let c = base + 110 + (h * .5 - h * (phone ? (h < 720 ? .22 : .3) : .58)) / s;
     if (!phone) c = Math.min(3040 - half, c);
@@ -368,18 +374,17 @@
 
   // About the Project moves the view underground. The page itself does not scroll, so the climb stays locked.
   const under = () => body.classList.contains("under"), project = $("project");
-  const tell = on => { body.classList.toggle("told-project", on); project.setAttribute("aria-expanded", on); };
+  const about = explains(project, $("project-card"), on => body.classList.toggle("told-project", on));
   async function moveTo(depth) {
     if (digging || dig === depth || (depth && phase !== "open")) return;
     digging = true; const from = dig;
-    if (depth) body.classList.add("under"); else tell(false);
+    if (depth) body.classList.add("under"); else about.open(false);
     await tween(1300, u => { dig = from + (depth - from) * ease(u); draw(); });
     if (!depth) body.classList.remove("under");
     digging = false; (depth ? project : $("dig")).focus({preventScroll: true});
   }
   $("dig").onclick = () => moveTo(1);
   $("surface").onclick = () => moveTo(0);
-  project.onclick = () => tell(!body.classList.contains("told-project"));
   document.addEventListener("keydown", e => { if (e.key === "Escape" && under()) moveTo(0); });
 
   document.addEventListener("click", e => {
