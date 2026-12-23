@@ -556,8 +556,8 @@
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "bytes": 2969,
-      "sha256": "279e1b0fa3f441a14de0dd14c0054ba0e97895d0a500685b5a220f3578cd6357"
+      "bytes": 3153,
+      "sha256": "b250108feb10a0e185866d7fbe0ae1e30fb6ab95b972545ce86059bde9af7698"
     },
     {
       "path": "docs/DATA.md",
@@ -576,18 +576,48 @@
     },
     {
       "path": "docs/THIRD_PARTY.md",
-      "bytes": 962,
-      "sha256": "53405cf2c0e62a015bb2b4cf30abb711153d1e8aedbc4b7109f705d9f255c9dc"
+      "bytes": 1224,
+      "sha256": "a85f5c321b9b3392c2a61bc37aad26ff7ec658f82e8b9e025162218686feb575"
     },
     {
       "path": "index.html",
-      "bytes": 346,
-      "sha256": "b53d2c907ba392f9f42cced606a90c20c1557cef0ba08aa7af642672e92df184"
+      "bytes": 4362,
+      "sha256": "933643b1a0cc4785766a65d8c92e1fe3699ec4be83f89aa14cf9d69f8cab708f"
+    },
+    {
+      "path": "landing/FREDOKA-LICENSE",
+      "bytes": 4387,
+      "sha256": "9bbd4f5f107895d5a213579b73821fadd05105241cf4360e86050199fcfd6034"
+    },
+    {
+      "path": "landing/NUNITO-LICENSE",
+      "bytes": 4491,
+      "sha256": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015"
+    },
+    {
+      "path": "landing/fredoka-latin-wght-normal.woff2",
+      "bytes": 29732,
+      "sha256": "99d6c78e043710d4f83ed90716779798b7b04eb690f73e0ad0e8f32d1f0e98c2"
+    },
+    {
+      "path": "landing/landing.css",
+      "bytes": 8422,
+      "sha256": "9d0738db2bead9e30ea20f068405de9765f0ca0645fd2f064b09e389a1b71fd9"
+    },
+    {
+      "path": "landing/landing.js",
+      "bytes": 13201,
+      "sha256": "4d18537b2054b59e5100da16245d59845b292124b60a4c397b8e102b5835ea16"
+    },
+    {
+      "path": "landing/nunito-latin-wght-normal.woff2",
+      "bytes": 39128,
+      "sha256": "ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793"
     },
     {
       "path": "README.md",
-      "bytes": 5927,
-      "sha256": "4ce0183997582cf9d196f0c83714d46c0ccfbcd6c25b07cafd32fe2d08eefd07"
+      "bytes": 6052,
+      "sha256": "de8b5bc7061517f933c2cd5f51a6de3ef833b5d43e31bb35bcff9bf1828c1c67"
     },
     {
       "path": "scripts/verify-release.cjs",
