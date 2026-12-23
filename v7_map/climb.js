@@ -12,7 +12,34 @@
   const bandOf = h => { for (let i = 4; i >= 0; i--) if (h >= CUT[i]) return i; return 0; };
   const svg = (inner, viewBox) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" aria-hidden="true" focusable="false">${inner}</svg>`;
 
-  function mount(root) {
+  const ABOUT = {
+    gibbon: {name: "Gibbon", line: "Fast. Trusts every answer and never looks back, so it is wrong more often.", face: "lar"},
+    orangutan: {name: "Orangutan", line: "Slower but smarter. Weighs every answer and reconsiders the earlier ones.", face: "valentino"}
+  };
+  const store = (key, value) => { try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (error) { /* storage is optional */ } return null; };
+  // The kind of climber the visitor has picked, or null if they have not picked one yet.
+  const kind = () => { const saved = store("spectree-kind"); return ABOUT[saved] ? saved : null; };
+
+  // Asks for a gibbon or an orangutan before the first climb.
+  function choose(done) {
+    const art = window.SpecTreeClimbArt, box = document.createElement("div");
+    box.className = "climb-choose";
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "climb-choose-title");
+    box.innerHTML = `<div><h2 id="climb-choose-title">Who should climb?</h2><p>They read the same answers in different ways.</p><div class="climb-kinds">` +
+      Object.entries(ABOUT).map(([key, a]) => `<button type="button" data-kind="${key}">${art ? svg(art.spr[a.face].idle, "0 -10 400 470") : ""}<strong>${a.name}</strong><span>${a.line}</span></button>`).join("") + `</div></div>`;
+    const behind = [...document.body.children];
+    behind.forEach(element => { element.inert = true; });
+    document.body.append(box);
+    box.onclick = event => {
+      const button = event.target.closest("[data-kind]");
+      if (!button) return;
+      behind.forEach(element => { element.inert = false; });
+      box.remove(); store("spectree-kind", button.dataset.kind); done(button.dataset.kind);
+    };
+    box.querySelector("button").focus();
+  }
+
+  function mount(root, {onKind} = {}) {
     const art = window.SpecTreeClimbArt;
     if (!root || !art) return null;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -31,7 +58,9 @@
     const ou = root.querySelector(".climb-ou"), say = root.querySelector(".climb-say"), dot = root.querySelector(".climb-dot");
     const [bandText, heightText, leftText] = root.querySelector(".climb-hud").children;
     const picker = root.querySelector("select");
-    let s = .5, curY = YS[0], pose = "idle", timer = null, moveId = 0, sayTimer = null;
+    let s = .5, curY = YS[0], pose = "idle", timer = null, moveId = 0, sayTimer = null, species = "orangutan";
+    const kindOf = key => art.kinds.gibbon.includes(key) ? "gibbon" : "orangutan";
+    const time = () => species === "gibbon" ? MOVE * .55 : MOVE;
 
     function setPose(next) {
       pose = next;
@@ -47,8 +76,10 @@
         ou.insertBefore(holder.firstChild, say);
       }
       picker.value = key;
+      species = kindOf(key);
+      root.classList.toggle("quick", species === "gibbon");
       setPose(pose);
-      try { localStorage.setItem("spectree-climber", key); } catch (error) { /* storage is optional */ }
+      store("spectree-climber", key);
     }
     function camera() {
       const width = root.clientWidth, height = root.clientHeight;
@@ -92,8 +123,8 @@
       if (Math.abs(dy) < 8 || reduce.matches) { setPose(endPose); if (after) after(); return; }
       say.classList.remove("show");
       if (style === "slip" && dy > 0) setPose("slip");
-      else { let step = 0; setPose("climbA"); timer = setInterval(() => setPose(++step % 2 ? "climbB" : "climbA"), 170); }
-      setTimeout(() => { if (id !== moveId) return; clearInterval(timer); setPose(endPose); if (after) after(); }, MOVE + 40);
+      else { let step = 0; setPose("climbA"); timer = setInterval(() => setPose(++step % 2 ? "climbB" : "climbA"), species === "gibbon" ? 120 : 170); }
+      setTimeout(() => { if (id !== moveId) return; clearInterval(timer); setPose(endPose); if (after) after(); }, time() + 40);
     }
     // update({height, neff, phase, via, name}): phase is "ask", "top" (confident stop) or "stuck" (any other stop);
     // via is "start", "answer" or "back".
@@ -107,18 +138,31 @@
       leftText.textContent = next.neff < 1.5 ? "1 compound still fits" : `About ${Math.round(next.neff).toLocaleString("en-US")} compounds still fit`;
       dot.style.top = `${(y - TOP_Y) / (YS[0] - TOP_Y) * 100}%`;
       const endPose = top ? "celebrate" : next.phase === "stuck" ? "shrug" : next.via === "start" ? "idle" : "ask";
-      const line = top ? (String(next.name).length <= 28 ? `It’s ${next.name}!` : "I found it!") : next.phase === "stuck" ? "This is my best guess so far." : dropped ? "Whoa, that made me less sure!" : "";
+      const line = top ? (String(next.name).length <= 28 ? `${species === "gibbon" ? "I say" : "It’s"} ${next.name}!` : species === "gibbon" ? "Only one left!" : "I found it!") : next.phase === "stuck" ? "This is my best guess so far." : dropped ? "Whoa, that made me less sure!" : "";
       const finish = () => speak(line, next.phase !== "ask");
       if (next.via === "start") { speak(""); instantly(() => moveTo(y, endPose, "climb", finish)); }
       else moveTo(y, endPose, dropped ? "slip" : "climb", finish);
     }
     function think() { if (pose === "ask" || pose === "idle") setPose("think"); }
 
-    for (const [key, name] of Object.entries(art.names)) picker.add(new Option(name, key));
-    picker.onchange = () => setClimber(picker.value);
-    let saved = null;
-    try { saved = localStorage.getItem("spectree-climber"); } catch (error) { /* storage is optional */ }
-    setClimber(saved || "valentino");
+    // Switching between a gibbon and an orangutan also changes how the answers are used.
+    function setKind(next) {
+      const saved = store("spectree-climber");
+      setClimber(art.kinds[next].includes(saved) ? saved : ABOUT[next].face);
+    }
+    for (const [key, about] of Object.entries(ABOUT)) {
+      const group = document.createElement("optgroup"); group.label = `${about.name}s`;
+      art.kinds[key].forEach(name => group.append(new Option(art.names[name], name)));
+      picker.append(group);
+    }
+    picker.onchange = () => {
+      const before = species;
+      setClimber(picker.value); store("spectree-kind", species);
+      if (species !== before && onKind) onKind(species);
+    };
+    // The same as choosing that kind in the picker.
+    function pickKind(next) { if (next === species) return; setKind(next); store("spectree-kind", next); if (onKind) onKind(next); }
+    setKind(kind() || "orangutan");
     if (window.ResizeObserver) {
       const observer = new ResizeObserver(() => instantly(camera));
       observer.observe(root);
@@ -127,7 +171,7 @@
     }
     window.addEventListener("resize", camera);
     instantly(camera);
-    return {update, think, setClimber, say: text => speak(text, true)};
+    return {update, think, setClimber, setKind, pickKind, say: text => speak(text, true)};
   }
-  window.SpecTreeClimb = {mount};
+  window.SpecTreeClimb = {mount, choose, kind};
 })();

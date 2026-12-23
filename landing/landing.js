@@ -10,6 +10,7 @@
   const DROP = [[3.02, 0], [3.14, 170], [3.28, 170], [3.6, 0]];
   // Height is 1 - ln(compounds left) / ln(N), the same measure the app uses.
   const HEIGHT = [[0, 0], [1, .28], [2, .52], [2.85, .812], [3.02, .812], [3.14, .669], [3.28, .669], [3.6, .82], [4, .93], [4.8, 1], [5, 1]];
+  const SWING = [[0, 0], [1, .28], [2, .52], [3, .8], [4, .93], [4.8, 1], [5, 1]];
   const along = (points, t) => {
     if (t <= points[0][0]) return points[0][1];
     for (let i = 1; i < points.length; i++) if (t <= points[i][0]) {
@@ -52,17 +53,29 @@
 
   let pose = "";
   const setPose = p => { if (p !== pose) { pose = p; for (const e of ou.children) e.classList.toggle("on", e.dataset.p === p); } };
+  // A gibbon rules compounds out for good; an orangutan weighs every answer. The app reads the same choice.
+  const KINDS = {gibbon: ["Gibbon", "Fast. Never looks back, so it is wrong more often.", "lar"], orangutan: ["Orangutan", "Slower but smarter. It reconsiders.", "valentino"]};
+  const store = (key, value) => { try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { /* storage is optional */ } return null; };
+  let quick = false;
   function setClimber(key) {
+    quick = art.kinds.gibbon.includes(key);
     ou.innerHTML = Object.entries(art.spr[key]).map(([p, s]) => svg(s, "-40 -70 480 530").replace("<svg", `<svg data-p="${p}"`)).join("");
     const p = pose; pose = ""; setPose(p || "idle");
-    try { localStorage.setItem("spectree-climber", key); } catch (e) { /* storage is optional */ }
+    store("spectree-climber", key);
   }
-  let who = "valentino";
-  try { const s = localStorage.getItem("spectree-climber"); if (art.spr[s]) who = s; } catch (e) { /* storage is optional */ }
-  $("cast").insertAdjacentHTML("beforeend", Object.entries(art.names).map(([k, n]) =>
-    `<label><input type="radio" name="climber" value="${k}"${k === who ? " checked" : ""}><i>${svg(art.spr[k].idle, "65 15 270 270")}</i>${n}</label>`).join(""));
+  const saved = store("spectree-climber"), picked = KINDS[store("spectree-kind")] ? store("spectree-kind") : null;
+  const face = k => svg(art.spr[k].idle, "65 15 270 270");
+  $("kinds").insertAdjacentHTML("beforeend", Object.entries(KINDS).map(([k, [n, line, who]]) =>
+    `<label><input type="radio" name="kind" value="${k}"${k === picked ? " checked" : ""}><span><i>${face(who)}</i><b>${n}</b><em>${line}</em></span></label>`).join(""));
+  function setKind(kind, who) {
+    $("cast").hidden = false;
+    $("cast").innerHTML = art.kinds[kind].map(k => `<label><input type="radio" name="climber" value="${k}"${k === who ? " checked" : ""}><i>${face(k)}</i>${art.names[k]}</label>`).join("");
+    setClimber(who);
+  }
+  $("kinds").onchange = e => { store("spectree-kind", e.target.value); setKind(e.target.value, KINDS[e.target.value][2]); draw(); };
   $("cast").onchange = e => setClimber(e.target.value);
-  setClimber(who);
+  if (picked) setKind(picked, art.kinds[picked].includes(saved) ? saved : KINDS[picked][2]);
+  else setClimber("valentino");
 
   $("rail").innerHTML = LEVELS.map((n, i) => `<button type="button" data-go="${i}" aria-label="${n}"><span>${n}</span></button>`).join("");
   const rail = [...$("rail").children];
@@ -104,12 +117,12 @@
     return o;
   }
   function restPose() {
-    setPose(t > 4.75 ? "celebrate" : t < .25 ? "idle" : t > 3.08 && t < 3.34 ? "shrug" : "ask");
+    setPose(t > 4.75 ? "celebrate" : t < .25 ? "idle" : !quick && t > 3.08 && t < 3.34 ? "shrug" : "ask");
   }
   function draw() {
     const w = innerWidth, h = innerHeight, phone = w <= 760;
     const s = Math.max(h / (phone ? 1000 : 760), w / 1400);
-    const base = along(PATH, t), y = base + along(DROP, t), half = h / 2 / s;
+    const base = along(PATH, t), y = base + (quick ? 0 : along(DROP, t)), half = h / 2 / s;
     let c = base + 110 + (h * .5 - h * (phone ? (h < 720 ? .22 : .3) : .58)) / s;
     if (!phone) c = Math.min(3040 - half, c);
     const trunk = phone ? w * .32 : w * .5, x = trunk - 700 * s;
@@ -122,7 +135,7 @@
 
     if (lastY !== null && Math.abs(y - lastY) > .5) {
       travelled += Math.abs(y - lastY);
-      if (t > 3 && t < 3.16 && y > lastY) setPose("slip");
+      if (!quick && t > 3 && t < 3.16 && y > lastY) setPose("slip");
       else setPose(Math.floor((still.matches ? 0 : travelled) / 55) % 2 ? "climbB" : "climbA");
       clearTimeout(rest); rest = setTimeout(restPose, 180);
     }
@@ -141,7 +154,7 @@
       el.style.top = `${sy}px`; el.style.transform = "translateY(-50%)";
     });
 
-    const left = Math.max(1, Math.round(Math.pow(N, 1 - along(HEIGHT, t))));
+    const left = Math.max(1, Math.round(Math.pow(N, 1 - along(quick ? SWING : HEIGHT, t))));
     $("left").textContent = left.toLocaleString("en-US");
     $("left-label").textContent = left === 1 ? "compound still fits" : "compounds still fit";
     const near = Math.round(t);

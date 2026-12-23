@@ -16,7 +16,8 @@
   let guided = false;
   let selected = null, busy = false, requestId = 0, pendingBack = null, revealed = false;
   let selectedSample = null, searchTimer = null;
-  const climb = window.SpecTreeClimb ? window.SpecTreeClimb.mount($("climb")) : null;
+  const climb = window.SpecTreeClimb ? window.SpecTreeClimb.mount($("climb"), {onKind:switchClimber}) : null;
+  let climber = null;
   let climbVia = "start";
 
   function questionGuidance(q) {
@@ -70,8 +71,23 @@
     climbVia = type === "back" ? "back" : type === "finish" ? "finish" : "answer";
     worker.postMessage({type, requestId:++requestId, ...extra});
   }
+  // A gibbon and an orangutan use the same answers differently, so the first climb asks which one to send.
+  function setClimberKind(kind) {
+    climber = kind;
+    const url = new URL(location.href);
+    if (url.searchParams.has("climber")) { url.searchParams.set("climber", kind); history.replaceState(null, "", url); }
+  }
+  function switchClimber(kind) {
+    setClimberKind(kind);
+    if (!worker || !state) { if (mode) start(guided ? "guided" : mode, selectedSample); return; }
+    if (busy) { start(guided ? "guided" : mode, selectedSample); return; }
+    send("climber", {climber:kind});
+  }
   function start(chosenMode, k = null) {
     if (!meta) return;
+    if (!climber && climb) climber = window.SpecTreeClimb.kind();
+    if (!climber && climb) { window.SpecTreeClimb.choose(kind => { climber = kind; climb.setKind(kind); start(chosenMode, k); }); return; }
+    climber = climber || "orangutan";
     if (worker) worker.terminate();
     guided = chosenMode === "guided";
     mode = guided ? "synthetic" : chosenMode; state = null; sample = null; selected = null; pendingBack = null; revealed = false;
@@ -87,7 +103,8 @@
     const evidence = guided ? "all" : $("identify-evidence").value;
     $("session-evidence").textContent = `${evidence === "all" ? "IR + MS + ¹H + ¹³C NMR" : "MS + ¹H + ¹³C NMR"} · ${fmt(meta.N)} candidate compounds`;
     $("own-data-guide").hidden = mode !== "own";
-    showData(false);
+    $("synthetic-tools").hidden = guided;
+    $("data-tabs").replaceChildren();
     $("synthetic-data").hidden = mode !== "synthetic";
     $("synthetic-identity").hidden = true;
     $("synthetic-identity").replaceChildren();
@@ -119,6 +136,7 @@
     const params = new URLSearchParams({mode:guided ? "guided" : mode});
     if (mode === "synthetic" && k !== null) params.set("cid", library.id[selectedSample]);
     if (evidence !== "all") params.set("evidence", evidence);
+    params.set("climber", climber);
     history.replaceState(null, "", `identification.html?${params}`);
     setBusy(true, "Loading the model and checking its source data…");
     climbVia = "start";
@@ -145,13 +163,13 @@
       if (worker !== currentWorker) return;
       setBusy(false); error("The identification could not load. Click Restart to try again.");
     };
-    currentWorker.postMessage({type:"start", requestId:++requestId, evidence, k:selectedSample});
+    currentWorker.postMessage({type:"start", requestId:++requestId, evidence, climber, k:selectedSample});
   }
-  function showData(visible) {
-    $("identify-data").hidden = !visible;
-    $("toggle-data").setAttribute("aria-expanded", String(visible));
-    const what = mode === "own" ? "tips" : "data";
-    $("toggle-data").textContent = `${visible ? "Hide" : "Show"} ${what}`;
+  // The upper half shows one spectrum at a time and follows the technique of the current question.
+  function showSpectrum(tech) {
+    $("synthetic-spectra").querySelectorAll("[data-tech]").forEach(block => { block.hidden = block.dataset.tech !== tech; });
+    $("data-tabs").querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.show === tech)));
+    $("identify-data").scrollTop = 0;
   }
   function chooseAnswer(a) {
     if (!state || state.q < 0 || busy) return;
@@ -184,12 +202,14 @@
     $("identify-step").textContent = `${state.history.length} answer${state.history.length === 1 ? "" : "s"}`;
     if (finished) {
       $("identify-tech").textContent = "RESULT";
-      $("identify-question").textContent = "Best match in the library";
-      document.querySelector(".identify-inspector").scrollTop = 0;
+      $("identify-question").textContent = state.climber === "gibbon" ? "The gibbon’s answer" : "Best match in the library";
+      document.querySelector(".identify-lower").scrollTop = 0;
       renderResult();
     } else {
       const q = meta.questions[state.q];
       $("identify-tech").textContent = techniqueNames[q.tech] || q.tech;
+      if (sample) showSpectrum(q.tech);
+      document.querySelector(".identify-lower").scrollTop = 0;
       $("identify-step").textContent = `Question ${state.history.length + 1}`;
       $("identify-question").textContent = q.text;
       $("technique-explanation").textContent = techniqueExplanations[q.tech] || "This observation helps compare the molecules in the library.";
@@ -216,11 +236,11 @@
     if (climb && state.climb) {
       const [k] = state.top[0];
       climb.update({height:state.climb.height, neff:state.climb.neff, via:climbVia,
-        phase:!finished ? "ask" : state.stopReason === "confidence" ? "top" : "stuck",
+        phase:!finished ? "ask" : ["confidence","last_one"].includes(state.stopReason) ? "top" : "stuck",
         name:library.name[k] || `CID ${library.id[k]}`});
     }
-    $("candidate-list").innerHTML = state.top.map(([k,p]) => `<li><span>${esc(library.name[k] || `CID ${library.id[k]}`)}<small>${esc(library.formula[k])} · CID ${esc(library.id[k])}</small></span><strong>${pct(p)}</strong></li>`).join("");
-    $("ranking-count").textContent = `${fmt(meta.N)} scored`;
+    $("candidate-list").innerHTML = state.top.map(([k,p]) => `<li><span>${esc(library.name[k] || `CID ${library.id[k]}`)}<small>${esc(library.formula[k])} · CID ${esc(library.id[k])}</small></span><strong>${state.climber === "gibbon" ? "Still in" : pct(p)}</strong></li>`).join("");
+    $("ranking-count").textContent = state.climber === "gibbon" ? `${fmt(state.left)} left of ${fmt(meta.N)}` : `${fmt(meta.N)} scored`;
     $("identify-history").innerHTML = state.history.map(step => `<li><strong>${esc(meta.questions[step.q].text)}</strong><span>${esc(answerText(meta.questions[step.q], step.a))}</span></li>`).join("");
     $("history-empty").hidden = state.history.length > 0;
     $("history-count").textContent = String(state.history.length);
@@ -233,9 +253,10 @@
   function renderResult() {
     const root = $("identify-result"); root.replaceChildren();
     const [k,p] = state.top[0];
-    const description = {confidence:"One candidate now has enough support for the model to stop asking questions.",question_limit:"The model reached its 60-question limit. This is its current best match.",no_useful_question:"No remaining question is useful enough to separate the leading candidates.",requested:"Here is the current best match based on your answers so far."}[state.stopReason] || "The model has stopped asking questions.";
+    const gibbon = state.climber === "gibbon";
+    const description = gibbon ? {last_one:"Every other compound has been ruled out.",no_useful_question:`${fmt(state.left)} compounds still fit, and no question separates them. This is one of them.`,question_limit:`The gibbon reached the 60-question limit. ${fmt(state.left)} compounds still fit, and this is one of them.`,requested:`${fmt(state.left)} compounds still fit. This is one of them.`}[state.stopReason] : {confidence:"One candidate now has enough support for the model to stop asking questions.",question_limit:"The model reached its 60-question limit. This is its current best match.",no_useful_question:"No remaining question is useful enough to separate the leading candidates.",requested:"Here is the current best match based on your answers so far."}[state.stopReason] || "The model has stopped asking questions.";
     const details = document.createElement("p"); details.className = "identify-result-note"; details.textContent = description;
-    const probability = document.createElement("p"); probability.className = "identify-result-probability"; probability.textContent = `${pct(p)} model probability`;
+    const probability = document.createElement("p"); probability.className = "identify-result-probability"; probability.textContent = gibbon ? `${fmt(state.left)} compound${state.left === 1 ? "" : "s"} left` : `${pct(p)} model probability`;
     const card = document.createElement("div");
     root.append(details, probability, card);
     SpecTreeMolecule.mount(card, {k,library});
@@ -244,8 +265,12 @@
       comparison.textContent = k === selectedSample ? "The model’s best match is the compound used to create this synthetic example." : "The model’s best match differs from the compound used to create this synthetic example. You can reveal the source below.";
       root.append(comparison);
     }
-    const note = document.createElement("p"); note.className = "identify-result-note"; note.textContent = "Model probabilities are not measured identification accuracy."; root.append(note);
+    const note = document.createElement("p"); note.className = "identify-result-note"; note.textContent = gibbon ? "The gibbon rules compounds out for good, so one misread answer can lead it to the wrong molecule." : "Model probabilities are not measured identification accuracy."; root.append(note);
     const actions = document.createElement("div"); actions.className = "identify-result-actions";
+    if (gibbon && climb) {
+      const other = document.createElement("button"); other.textContent = "Ask the orangutan, with the same answers";
+      other.className = "ask-orangutan"; other.onclick = () => climb.pickKind("orangutan"); card.before(other);
+    }
     if (state.history.length) {
       const back = document.createElement("button"); back.textContent = "← Revise last answer"; back.onclick = goBack; actions.append(back);
     }
@@ -264,10 +289,10 @@
   function revealSample() {
     if (!sample) return;
     revealed = !revealed;
-    if (revealed) showData(true);
     $("synthetic-identity").hidden = !revealed;
     $("reveal-synthetic").textContent = revealed ? "Hide source compound" : "Reveal source compound";
     if (revealed) {
+      $("identify-data").scrollTop = 0;
       SpecTreeMolecule.mount($("synthetic-identity"), {k:selectedSample,library});
       if (state?.q < 0) {
         const match = document.createElement("p"); match.className = "identify-result-note";
@@ -278,21 +303,21 @@
   }
 
   function stickPlot(values, {min,max,reversed = false,color,label,title}) {
-    const width = 600, height = 180, left = 40, right = 20, top = 22, bottom = 35;
+    const width = 440, height = 210, left = 16, right = 16, top = 24, bottom = 40;
     const x = value => left + (reversed ? (max-value)/(max-min) : (value-min)/(max-min)) * (width-left-right);
     const y = value => height-bottom - Math.max(0,Math.min(1,value))*(height-top-bottom);
     let markup = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}"><title>${esc(title)}</title><path d="M${left} ${top}V${height-bottom}H${width-right}" fill="none" stroke="#b9cbd4"/>`;
     for (let i=0; i<=6; i++) {
       const value = min + i*(max-min)/6, px = x(value);
-      markup += `<path d="M${px} ${top}V${height-bottom}" stroke="#e7eef2"/><text x="${px}" y="${height-bottom+17}" text-anchor="middle" fill="#7a909d" font-size="10">${Number(value.toFixed(max<=20?1:0))}</text>`;
+      markup += `<path d="M${px} ${top}V${height-bottom}" stroke="#e7eef2"/><text x="${px}" y="${height-bottom+17}" text-anchor="middle" fill="#7a909d" font-size="12">${Number(value.toFixed(max<=20?1:0))}</text>`;
     }
     values.forEach(([value,intensity]) => { if (value>=min && value<=max) markup += `<path d="M${x(value)} ${y(0)}V${y(intensity)}" stroke="${color}" stroke-width="1.8"/>`; });
     const labeled=[];
     [...values].sort((a,b)=>b[1]-a[1]).forEach(([value,intensity]) => {
-      const px=x(value); if(value<min || value>max || labeled.length>=12 || labeled.some(at=>Math.abs(at-px)<28))return;
-      labeled.push(px); markup += `<text x="${px}" y="${Math.max(12,y(intensity)-5)}" text-anchor="middle" fill="#4b6978" font-size="10">${Number(value.toFixed(max<=20?2:1))}</text>`;
+      const px=x(value); if(value<min || value>max || labeled.length>=9 || labeled.some(at=>Math.abs(at-px)<36))return;
+      labeled.push(px); markup += `<text x="${px}" y="${Math.max(12,y(intensity)-5)}" text-anchor="middle" fill="#4b6978" font-size="12">${Number(value.toFixed(max<=20?2:1))}</text>`;
     });
-    return `${markup}<text x="${width-right}" y="${height-4}" text-anchor="end" fill="#7a909d" font-size="10">${esc(label)}</text></svg>`;
+    return `${markup}<text x="${width-right}" y="${height-4}" text-anchor="end" fill="#7a909d" font-size="12">${esc(label)}</text></svg>`;
   }
   function dataTable(headers, rows) {
     return `<div class="spectrum-table-wrap"><table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -303,12 +328,14 @@
     const maxIntegral = Math.max(1,...h.map(p=>p.n));
     const maxH = Math.max(14,...h.map(p=>p.d))+0.5, minH=Math.min(-.5,...h.map(p=>p.d));
     const minC=Math.min(0,...c),maxC=Math.max(220,...c)+5;
-    let html = `<section class="spectrum-block"><h3>EI mass spectrum</h3><p>Stored m/z peaks · relative intensity</p>${stickPlot(ms.map(([x,y])=>[x,y/100]),{min:0,max:Math.ceil((maxMass+10)/10)*10,color:"#4b8ddb",label:"m/z",title:"Synthetic mass spectrum"})}<details><summary>View all ${ms.length} peaks</summary>${dataTable(["m/z","Relative intensity (%)"],ms)}</details></section>`;
-    html += `<section class="spectrum-block"><h3>¹H NMR</h3><p>Signal centers; height shows relative integral. Multiplicity and coupling are listed below.</p>${stickPlot(h.map(p=>[p.d,p.n/maxIntegral]),{min:minH,max:maxH,reversed:true,color:"#d56e70",label:"δ (ppm)",title:"Synthetic proton NMR signal centers"})}<details open><summary>View ${h.length} signals and multiplicities</summary>${dataTable(["δ (ppm)","Integral (H)","Multiplicity","J (Hz)"],h.map(p=>[p.d,p.n,p.m,Array.isArray(p.J)?p.J.join(", "):p.J??""]))}</details></section>`;
-    html += `<section class="spectrum-block"><h3>¹³C NMR</h3><p>Stored proton-decoupled peak positions; equal display heights.</p>${stickPlot(c.map(x=>[x,.8]),{min:minC,max:maxC,reversed:true,color:"#a77dde",label:"δ (ppm)",title:"Synthetic carbon NMR peak positions"})}<details><summary>View all ${c.length} carbon peaks</summary>${dataTable(["δ (ppm)"],c.map(x=>[x]))}</details></section>`;
+    let html = `<section class="spectrum-block" data-tech="MS"><h3>EI mass spectrum</h3>${stickPlot(ms.map(([x,y])=>[x,y/100]),{min:0,max:Math.ceil((maxMass+10)/10)*10,color:"#4b8ddb",label:"m/z",title:"Synthetic mass spectrum"})}<details><summary>View all ${ms.length} peaks</summary>${dataTable(["m/z","Relative intensity (%)"],ms)}</details></section>`;
+    html += `<section class="spectrum-block" data-tech="1H"><h3>¹H NMR</h3><p>Signal centers; height shows how many H.</p>${stickPlot(h.map(p=>[p.d,p.n/maxIntegral]),{min:minH,max:maxH,reversed:true,color:"#d56e70",label:"δ (ppm)",title:"Synthetic proton NMR signal centers"})}<details><summary>View ${h.length} signals and multiplicities</summary>${dataTable(["δ (ppm)","Integral (H)","Multiplicity","J (Hz)"],h.map(p=>[p.d,p.n,p.m,Array.isArray(p.J)?p.J.join(", "):p.J??""]))}</details></section>`;
+    html += `<section class="spectrum-block" data-tech="13C"><h3>¹³C NMR</h3><p>Peak positions; all drawn at equal height.</p>${stickPlot(c.map(x=>[x,.8]),{min:minC,max:maxC,reversed:true,color:"#a77dde",label:"δ (ppm)",title:"Synthetic carbon NMR peak positions"})}<details><summary>View all ${c.length} carbon peaks</summary>${dataTable(["δ (ppm)"],c.map(x=>[x]))}</details></section>`;
     const ir = meta.questions.filter(q=>q.tech === "IR");
-    html += `<section class="spectrum-block"><h3>IR band readings</h3><p>Categorical simulated observations, not a measured or continuous FTIR spectrum.${state?.evidence === "nmr_ms" ? " IR is excluded from this identification." : ""}</p><details open><summary>View all ${ir.length} IR readings</summary><div class="spectrum-table-wrap"><table class="ir-table"><tbody>${ir.map(q=>`<tr><td>${esc(q.text)}</td><td class="ir-reading">${esc(q.options[sample.a[q.index]])}</td></tr>`).join("")}</tbody></table></div></details></section>`;
+    html += `<section class="spectrum-block" data-tech="IR"><h3>IR band readings</h3><p>Simulated band readings, not a continuous spectrum.${state?.evidence === "nmr_ms" ? " IR is excluded from this identification." : ""}</p><details open><summary>View all ${ir.length} IR readings</summary><div class="spectrum-table-wrap"><table class="ir-table"><tbody>${ir.map(q=>`<tr><td>${esc(q.text)}</td><td class="ir-reading">${esc(q.options[sample.a[q.index]])}</td></tr>`).join("")}</tbody></table></div></details></section>`;
     $("synthetic-spectra").innerHTML = html;
+    $("data-tabs").innerHTML = [["MS","Mass"],["IR","IR"],["1H","¹H NMR"],["13C","¹³C NMR"]].map(([tech,name]) => `<button type="button" data-show="${tech}" aria-pressed="false">${name}</button>`).join("");
+    showSpectrum("MS");
   }
 
   $("start-guided").onclick = () => start("guided");
@@ -323,10 +350,7 @@
   };
   $("identify-next").onclick = () => { if (selected !== null && state) send("answer",{q:state.q,a:selected}); };
   $("identify-back").onclick = goBack;
-  $("toggle-data").onclick = () => {
-    const visible = $("identify-data").hidden;
-    showData(visible);
-  };
+  $("data-tabs").onclick = event => { const button = event.target.closest("[data-show]"); if (button) showSpectrum(button.dataset.show); };
   $("identify-finish").onclick = () => send("finish");
   $("show-reading").onchange = renderHint;
   $("use-reading").onclick = () => { if(sample && state?.q>=0)chooseAnswer(sample.a[state.q]); };
@@ -357,6 +381,7 @@
       $("setup-status").textContent="";
       $("start-guided").disabled=false;$("start-own").disabled=false;$("start-synthetic").disabled=false;
       const params=new URLSearchParams(location.search), requestedMode=params.get("mode");
+      if (["gibbon","orangutan"].includes(params.get("climber"))) { climber=params.get("climber"); if (climb) climb.setKind(climber); }
       if (params.get("evidence") === "nmr_ms") $("identify-evidence").value = "nmr_ms";
       if(requestedMode==="guided"){
         const cid=params.get("cid") || "2519", k=library.id.findIndex(id=>String(id)===cid);
