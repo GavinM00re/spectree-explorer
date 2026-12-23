@@ -80,15 +80,53 @@
     el.style.transform = `translate(${(a + (b - a) * ease(u)).toFixed(1)}px,${(-Math.abs(step) * 7).toFixed(1)}px) rotate(${(step * 4).toFixed(1)}deg)`;
   });
   const aside = () => innerWidth <= 760 ? 160 : 195;
-  async function enter(el, fast) {
-    wings[0].append(el); await walk(el, 25, -aside(), fast ? 620 : 950);
-    main.append(el); await walk(el, -aside(), 0, fast ? 420 : 650);
+  const place = (el, x, y, rest = "") => { el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) ${rest}`; };
+  // Beni rolls: one full turn about the middle of his body, 70 units above his feet.
+  const roll = async (el, a, b, ms) => {
+    el.classList.add("airborne");
+    await tween(ms, u => {
+      const e = ease(u), turn = Math.sign(b - a) * 360 * e;
+      place(el, a + (b - a) * e, -70 - 6 * Math.abs(Math.sin(turn * Math.PI / 360)), `rotate(${turn.toFixed(1)}deg) translateY(70px)`);
+    });
+    place(el, b, 0); el.classList.remove("airborne");
+  };
+  // Cinta leaps, lands hard and squashes.
+  const leap = async (el, a, b, ms, high) => {
+    setPose("celebrate"); el.classList.add("airborne");
+    await tween(ms, u => place(el, a + (b - a) * u, -4 * high * u * (1 - u), `rotate(${(Math.sign(b - a) * 9 * Math.sin(Math.PI * u)).toFixed(1)}deg)`));
+    el.classList.remove("airborne"); setPose("idle");
+    await tween(240, u => { const k = Math.sin(Math.PI * u); place(el, b, 0, `scale(${(1 + .16 * k).toFixed(3)},${(1 - .24 * k).toFixed(3)})`); });
+  };
+  // Valentino's face slides across his head, so he seems to look to one side and then the other.
+  async function lookAround(el) {
+    const skin = el.querySelector("[data-p=idle] path[fill='#4E3A34']"), face = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    let next = skin; skin.before(face);
+    while (next) { const after = next.nextSibling; face.append(next); next = after; }
+    const look = (from, to, ms) => tween(ms, u => { const at = from + (to - from) * ease(u); face.setAttribute("transform", `translate(${(at * 26).toFixed(1)} 0)`); place(el, -aside(), 0, `rotate(${(at * 3).toFixed(1)}deg)`); });
+    for (const [from, to, ms] of [[0, -1, 260], [-1, -1, 420], [-1, 1, 420], [1, 1, 420], [1, 0, 220]]) if (wanted === shown) await look(from, to, ms);
+    face.removeAttribute("transform");
+    if (wanted === shown) { setPose("shrug"); await tween(520, () => {}); setPose("idle"); }
+  }
+  // Everyone comes out from behind the left of the trunk and ends up in front of it, each in their own way.
+  const PACE = {lar: .65, meryl: 1.5};
+  async function enter(el, key) {
+    const pace = PACE[key] || 1, out = -aside();
+    wings[0].append(el);
+    if (key === "beni") await roll(el, 25, out, 900);
+    else if (key === "cinta") await leap(el, 25, out, 430, 120);
+    else await walk(el, 25, out, 950 * pace);
+    if (key === "valentino") await lookAround(el);
+    main.append(el);
+    if (key === "beni") await roll(el, out, 0, 800);
+    else if (key === "cinta") await leap(el, out, 0, 400, 90);
+    else await walk(el, out, 0, 650 * pace);
     if (el !== ou || t > .05 || still.matches) return;
     setPose("celebrate"); setTimeout(() => { if (el === ou && pose === "celebrate" && t < .25) setPose("idle"); }, 900);
   }
-  async function leave(el) {
-    await walk(el, 0, aside(), 600);
-    wings[1].append(el); await walk(el, aside(), -25, 750);
+  async function leave(el, key) {
+    const go = key === "beni" ? roll : walk;
+    await go(el, 0, aside(), 600);
+    wings[1].append(el); await go(el, aside(), -25, 750);
     el.remove();
   }
   // One change at a time: a quick second choice waits its turn, and only the latest one counts.
@@ -99,11 +137,11 @@
     if (moving) return;
     moving = true;
     while (shown !== wanted) {
-      const old = ou, first = !shown; shown = wanted;
+      const old = ou, was = shown, first = !was; shown = wanted;
       if (first) old.remove(); else for (const e of old.children) e.classList.toggle("on", e.dataset.p === "idle");
       const next = dress(shown);
       next.style.transform = "translate(25px)"; wings[0].append(next); draw();
-      await Promise.all([first ? null : leave(old), enter(next, quick)]);
+      await Promise.all([first ? null : leave(old, was), enter(next, shown)]);
     }
     moving = false;
   }
@@ -123,7 +161,7 @@
   const grown = new Set();
   function twigs() {
     if (phase === "open") return;
-    const b = box(begin), y = box($("yes")), n = box($("no")), h = box($("pick-title")), g = box(gibbon), o = box(orangutan);
+    const b = box(begin), y = box($("yes")), n = box($("no")), h = box($("pick-title")), w = box($("who-title")), g = box(gibbon), o = box(orangutan);
     const link = (id, a, c, tone, on) => {
       if (!on) { grown.delete(id); return ""; }
       const fresh = !grown.has(id); grown.add(id);
@@ -133,7 +171,7 @@
     const picking = phase === "pick", fan = body.classList.contains("fanned");
     $("twigs").innerHTML = link("no", b, n, "dead", true) + link("yes", b, y, "live", true) + link("pick", y, h, "live", picking)
       + link("gibbon", h, g, "live", picking) + link("orangutan", h, o, "live", picking)
-      + faces.map(f => link(f.dataset.who, o, box(f), "live thin", fan)).join("");
+      + link("who", o, w, "live", fan) + faces.map(f => link(f.dataset.who, w, box(f), "live thin", fan)).join("");
   }
   const setPhase = p => { phase = p; body.dataset.phase = p; };
   setPhase("open");
@@ -148,9 +186,10 @@
       label.animate([{transform: `translate(${was.left - now.left}px,${was.top - now.top}px) scale(${was.width / now.width})`}, {transform: "none"}], {duration: 900, easing: "cubic-bezier(.3,.1,.2,1)"});
     }
     tween(1100, u => { pan = ease(u); draw(); });
-    setTimeout(() => { body.classList.add("forked"); twigs(); $("yes").focus({preventScroll: true}); }, still.matches ? 0 : 850);
+    // Yes is already the answer: the branches grow, and its own branch goes straight on to the climbers.
+    setTimeout(() => { body.classList.add("forked"); twigs(); }, still.matches ? 0 : 850);
+    setTimeout(() => { setPhase("pick"); twigs(); gibbon.focus({preventScroll: true}); }, still.matches ? 0 : 1500);
   };
-  $("yes").onclick = () => { if (phase === "split") { setPhase("pick"); twigs(); gibbon.focus({preventScroll: true}); } };
   gibbon.onclick = () => {
     press([gibbon, orangutan], gibbon); press(faces, null);
     body.classList.remove("fanned", "choosing"); body.classList.add("solo"); twigs(); callClimber(KINDS.gibbon[2]);
@@ -167,6 +206,31 @@
     faces[0].focus({preventScroll: true});
   };
   $("fan").onclick = e => { const b = e.target.closest("button"); if (b) { press(faces, b); body.classList.remove("choosing"); callClimber(b.dataset.who); } };
+
+  // Info buttons grow into a short explanation. Hovering shows it; a click or tap keeps it open.
+  const infos = [...document.querySelectorAll(".info")].map(button => {
+    const tip = $(button.getAttribute("aria-controls")), row = button.parentNode;
+    let pinned = false, timer = 0;
+    const open = on => {
+      clearTimeout(timer); if (!on) pinned = false;
+      if (on) {
+        const b = button.getBoundingClientRect(), r = tip.getBoundingClientRect();
+        tip.style.setProperty("--x", `${b.x + b.width / 2 - r.x}px`); tip.style.setProperty("--y", `${b.y + b.height / 2 - r.y}px`);
+        for (const other of infos) if (other.button !== button) other.open(false);
+      }
+      row.classList.toggle("told", on); button.setAttribute("aria-expanded", on);
+    };
+    button.onclick = () => { const on = !pinned; open(on); pinned = on; };
+    for (const el of [button, tip]) {
+      el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") open(true); });
+      el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !pinned) { clearTimeout(timer); timer = setTimeout(open, 250, false); } });
+    }
+    document.addEventListener("pointerdown", e => { if (!button.contains(e.target) && !tip.contains(e.target)) open(false); });
+    return {button, tip, open};
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") for (const {button, tip, open} of infos) { if (tip.contains(document.activeElement)) button.focus(); open(false); }
+  });
 
   // Caffeine's stored readings from the library (simulated).
   const ms = [[28, 13], [55, 7], [80, 15], [109, 100], [110, 63], [122, 22], [136, 41], [137, 89], [138, 70], [165, 52], [166, 70], [167, 46], [179, 28], [194, 51]];

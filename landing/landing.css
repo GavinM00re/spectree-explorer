@@ -12,6 +12,7 @@ h1,h2,.mark,.go,.up,.slip b{font-family:Fredoka,"Arial Rounded MT Bold","Trebuch
 .ou{position:absolute;transform-origin:50% 92%;transition:opacity .25s;left:616px;top:0;width:201.6px;height:222.6px}
 .ou>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:none}
 .ou>svg.on{display:block}
+.airborne>svg>ellipse:first-child{opacity:0}
 
 .top{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;align-items:center;gap:18px;padding:16px 28px;pointer-events:none}
 .top>*{pointer-events:auto}
@@ -66,21 +67,34 @@ body:not([data-phase=open]) #intro{opacity:0;visibility:hidden}
 #twigs .thin{stroke-width:4}
 #twigs .grow{animation:grow .5s ease-out backwards}
 @keyframes grow{from{stroke-dashoffset:1}}
-.yn,#pick-title,.two,.fan,#ready{display:none}
+.yn,.pick,.two,.fan,#ready{display:none}
 body:not([data-phase=open]) .hero{top:max(8vh,66px);width:34em;font-size:clamp(11px,min(1.75vh,1.25vw),17px);transform:translateY(var(--dy,0px))}
 body:not([data-phase=open]) .ask{display:grid;justify-items:center}
 body:not([data-phase=open]) .begin{padding:0;background:none;color:var(--cream);font-size:3.5em;line-height:1.1;cursor:default}
 body:not([data-phase=open]) :is(.yn,.two,.fan,#ready){display:flex}
-body:not([data-phase=open]) #pick-title{display:block}
-.yn,#pick-title,.two,.fan,#ready{visibility:hidden;opacity:0;transition:opacity .35s .25s}
-.forked .yn,[data-phase=pick] :is(#pick-title,.two),.fanned .fan,.chosen #ready{visibility:inherit;opacity:1}
+body:not([data-phase=open]) .pick{display:block}
+.yn,.pick,.two,.fan,#ready{visibility:hidden;opacity:0;transition:opacity .35s .25s}
+.forked .yn,[data-phase=pick] :is(#pick,.two),.fanned :is(#who,.fan),.chosen #ready{visibility:inherit;opacity:1}
 .yn{width:62%;justify-content:space-between;margin-top:3em}
-.yn button{min-width:4.6em;padding:.3em .9em;border:0;border-radius:99px;font:600 1.6em/1.2 Fredoka,sans-serif}
-#yes{background:var(--orange);color:#2a1503;cursor:pointer}
-#yes:hover{background:#ffa64d}
-[data-phase=pick] #yes{background:#7ed08a;color:var(--ink);cursor:default}
+.yn span{min-width:4.6em;padding:.3em .9em;text-align:center;border-radius:99px;font:600 1.6em/1.2 Fredoka,sans-serif}
+#yes{background:#7ed08a;color:var(--ink)}
 #no{background:#4c6664;color:#a9bab8;cursor:not-allowed}
-.hero #pick-title{margin:.75em 0 0;font-size:2.2em;line-height:1.1}
+.pick{position:relative;width:100%;text-align:center;color:var(--cream)}
+#pick{margin-top:1.65em}
+#who{margin-top:1.5em}
+.hero .pick h2{display:inline-block;margin:0;font-size:2.2em;line-height:1.1}
+.hero #who h2{font-size:1.7em}
+.info{position:absolute;top:50%;width:32px;height:32px;margin:-16px 0 0 .4em;padding:4px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
+.info::after{content:"";position:absolute;inset:-6px}
+.info svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.info:hover,.told .info{color:#ffc27d}
+/* The box grows out of its button */
+.tip{position:absolute;z-index:2;left:0;right:0;bottom:calc(100% + 8px);padding:1em 1.2em;border-radius:1.2em;background:var(--cream);color:var(--ink);text-align:left;font-size:max(15px,1em);line-height:1.4;visibility:hidden;clip-path:circle(0 at var(--x,60%) var(--y,110%));transition:clip-path .4s cubic-bezier(.4,0,.2,1),visibility .4s}
+.told .tip{visibility:visible;clip-path:circle(150% at var(--x,60%) var(--y,110%))}
+.hero .tip p{margin:0}
+.tip b{font-weight:800}
+.more{display:inline-block;margin-top:.6em;padding:.45em 1.2em;border-radius:99px;background:var(--orange);color:#2a1503;font:600 1.05em/1.3 Fredoka,sans-serif;text-decoration:none}
+.more:hover{background:#ffa64d}
 .two{width:100%;gap:1.4em;margin-top:2.2em}
 .two button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.25em;padding:.8em;border:3px solid transparent;border-radius:1.2em;background:#28605a;color:var(--cream);font:inherit;text-align:center;cursor:pointer}
 .two button:not([aria-pressed=true]):hover{background:#32756c}
@@ -89,7 +103,7 @@ body:not([data-phase=open]) #pick-title{display:block}
 .two b{font:600 1.45em/1.1 Fredoka,sans-serif}
 .two em{font-size:max(12px,.86em);line-height:1.25}
 .two [aria-pressed=true]{border-color:var(--orange);background:var(--cream);color:var(--ink)}
-.fan{width:100%;justify-content:space-between;align-items:flex-start;height:6.6em;margin-top:1.6em}
+.fan{width:100%;justify-content:space-between;align-items:flex-start;height:6.6em;margin-top:1.3em}
 .fan button{padding:0;border:0;background:none;color:var(--cream);font:inherit;font-size:max(12px,.95em);line-height:1.3;cursor:pointer}
 .fan button:nth-child(2),.fan button:nth-child(4){margin-top:.7em}
 .fan button:nth-child(3){margin-top:1em}
@@ -99,7 +113,7 @@ body:not([data-phase=open]) #pick-title{display:block}
 .hero #ready{margin-top:1.2em;flex-wrap:nowrap;justify-content:center;transition:opacity .35s .25s,transform .35s}
 .hero #ready :is(.go,.up){min-height:44px;padding-block:0;font-size:max(15px,1.15em);white-space:nowrap}
 .choosing #ready{visibility:hidden;opacity:0}
-.solo #ready{transform:translateY(-8.2em)}
+.solo #ready{transform:translateY(-11.2em)}
 a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 
 .spectra{display:grid;gap:10px;margin-bottom:12px}
@@ -139,7 +153,7 @@ body{font-size:16px}
 .stop.hero{padding:0 8px 4px}
 .stop h2{font-size:26px;margin-bottom:6px}.stop p{margin-bottom:10px}
 #intro h1{font-size:34px;margin-bottom:8px}#intro p{font-size:16px;margin-bottom:14px}.begin{font-size:21px;padding:10px 24px}
-body:not([data-phase=open]) .hero{top:40vh;bottom:auto;left:14px;right:14px;width:auto;padding:0;font-size:clamp(10px,1.68vh,16px)}.hero .yn{margin-top:2.1em}.hero .two{gap:.8em;margin-top:1.6em}.two button{padding:.45em;gap:.1em}.two i{width:3em;height:3em}.two b{font-size:1.3em}
+body:not([data-phase=open]) .hero{top:40vh;bottom:auto;left:14px;right:14px;width:auto;padding:0;font-size:clamp(10px,1.68vh,16px)}body:not([data-phase=open]) .begin{font-size:2.8em}.hero .yn{margin-top:1.8em}.hero #pick{margin-top:1.3em}.hero #who{margin-top:1.1em}.hero .fan{height:6.1em}.hero #ready{margin-top:.9em}.solo #ready{transform:translateY(-10.4em)}.hero .two{gap:.8em;margin-top:1.6em}.two button{padding:.45em;gap:.1em}.two i{width:3em;height:3em}.two b{font-size:1.3em}
 [data-phase=open] .stop.hero{bottom:9vh}
 .row{gap:8px}.go{padding:8px 18px}.up{font-size:16px;padding:0 14px 0 8px}
 .spectra{gap:6px}.spectra svg{width:120px;height:46px}.spectra div{grid-template-columns:minmax(0,1fr) 120px}.spectra p{font-size:14px;line-height:1.2}
