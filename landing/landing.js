@@ -133,7 +133,14 @@
   const lock = on => document.documentElement.classList.toggle("locked", on), locked = () => document.documentElement.classList.contains("locked");
   lock(true);
   // One change at a time: a quick second choice waits its turn, and only the latest one counts.
-  let wanted = null, shown = null, moving = false;
+  // Swaps happen on the forest floor: the page scrolls down first, and a climber left behind by a new scroll catches up after.
+  let wanted = null, shown = null, moving = false, grounded = false, lag = 0;
+  const FLOOR = along(PATH, 0);
+  const comeDown = () => new Promise(done => {
+    const limit = performance.now() + 1500;
+    go(0);
+    (function wait() { if (t < .005 || performance.now() > limit) done(); else requestAnimationFrame(wait); })();
+  });
   async function callClimber(key) {
     wanted = key;
     if (key) {
@@ -143,6 +150,9 @@
     if (moving) return;
     moving = true;
     while (shown !== wanted) {
+      if (t > 0) { grounded = false; await comeDown(); }
+      if (shown === wanted) break;
+      grounded = true; draw();
       const old = ou, was = shown, first = !was; shown = wanted;
       if (first) old.remove(); else for (const e of old.children) e.classList.toggle("on", e.dataset.p === "idle");
       if (!wanted) { main.append(dress(was)); draw(); await leave(old, was); continue; } // back to the opening: nobody on stage
@@ -150,7 +160,9 @@
       next.style.transform = "translate(25px)"; wings[0].append(next); draw();
       await Promise.all([first ? null : leave(old, was), enter(next, shown)]);
     }
-    moving = false;
+    moving = grounded = false;
+    const behind = FLOOR - along(PATH, t) - (quick ? 0 : along(DROP, t));
+    if (behind > 1) await tween(600, u => { lag = behind * (1 - ease(u)); draw(); });
   }
 
   // The opening: Start the climb, Yes or No, then the climbers, drawn as a small decision tree.
@@ -307,7 +319,7 @@
   function draw() {
     const w = innerWidth, h = innerHeight, phone = w <= 760;
     const s = Math.max(h / (phone ? 1000 : 760), w / 1400);
-    const base = along(PATH, t), y = base + (quick ? 0 : along(DROP, t)), half = h / 2 / s;
+    const base = along(PATH, t), y = grounded ? FLOOR : base + (quick ? 0 : along(DROP, t)) + lag, half = h / 2 / s;
     let c = base + 110 + (h * .5 - h * (phone ? (h < 720 ? .22 : .3) : .58)) / s;
     if (!phone) c = Math.min(3040 - half, c);
     // The trunk makes room for the choices on the forest floor, then returns for the climb.
