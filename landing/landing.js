@@ -152,7 +152,7 @@
     `<button type="button" data-kind="${k}" aria-pressed="false"><i>${face(who)}</i><b>${n}</b><em>${line}</em></button>`).join("");
   $("fan").innerHTML = art.kinds.orangutan.map(k => `<button type="button" data-who="${k}" aria-pressed="false"><i>${face(k)}</i><span>${art.names[k]}</span></button>`).join("");
   const [gibbon, orangutan] = $("two").children, faces = [...$("fan").children];
-  let phase = "open", pan = 0;
+  let phase = "open", pan = 0, trunkEdge = 0;
   const press = (list, on) => { for (const b of list) b.setAttribute("aria-pressed", b === on); };
   const box = el => { // layout position inside the tree, whatever transforms are running
     let x = 0, y = 0; for (let e = el; e && e !== $("ask"); e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
@@ -215,8 +215,11 @@
     const open = on => {
       clearTimeout(timer); if (!on) pinned = false;
       if (on) {
-        const b = button.getBoundingClientRect(), r = tip.getBoundingClientRect();
-        tip.style.setProperty("--x", `${b.x + b.width / 2 - r.x}px`); tip.style.setProperty("--y", `${b.y + b.height / 2 - r.y}px`);
+        // Beside the tree on a computer, as wide as the gap before the trunk allows. On a phone it goes above the tree.
+        const set = (name, px) => tip.style.setProperty(name, `${px.toFixed(1)}px`), b = button.getBoundingClientRect();
+        set("--room", Math.max(230, Math.min(340, trunkEdge - row.getBoundingClientRect().right - 30))); set("--over", row.offsetTop + 8);
+        const r = tip.getBoundingClientRect();
+        set("--x", b.x + b.width / 2 - r.x); set("--y", b.y + b.height / 2 - r.y); set("--stem", Math.max(0, r.x - b.right));
         for (const other of infos) if (other.button !== button) other.open(false);
       }
       row.classList.toggle("told", on); button.setAttribute("aria-expanded", on);
@@ -224,7 +227,7 @@
     button.onclick = () => { const on = !pinned; open(on); pinned = on; };
     for (const el of [button, tip]) {
       el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") open(true); });
-      el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !pinned) { clearTimeout(timer); timer = setTimeout(open, 250, false); } });
+      el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !pinned) { clearTimeout(timer); timer = setTimeout(open, 400, false); } });
     }
     document.addEventListener("pointerdown", e => { if (!button.contains(e.target) && !tip.contains(e.target)) open(false); });
     return {button, tip, open};
@@ -281,6 +284,7 @@
     if (!phone) c = Math.min(3040 - half, c);
     // The trunk makes room for the choices on the forest floor, then returns for the climb.
     const low = Math.max(0, 1 - t / .6), trunk = phone ? w * (.32 + .18 * low) : w * (.5 + .18 * pan * low), x = trunk - 700 * s;
+    trunkEdge = trunk - 58 * s;
     for (const l of layers) {
       const k = l.dataset.k, f = still.matches ? 1 : k === "far" ? art.FF : k === "fore" ? art.FG : 1;
       l.style.transform = `translate(${x}px,${h / 2 - c * f * s}px) scale(${s})`;
@@ -328,7 +332,7 @@
   let size = innerHeight + "x" + innerWidth;
   addEventListener("resize", () => {
     const next = innerHeight + "x" + innerWidth;
-    if (next !== size) { size = next; const keep = t; go(keep, true); t = keep; draw(); twigs(); }
+    if (next !== size) { size = next; for (const i of infos) i.open(false); const keep = t; go(keep, true); t = keep; draw(); twigs(); }
   });
   history.scrollRestoration = "manual";
   go(0, true); t = 0; draw(); setPose("idle");

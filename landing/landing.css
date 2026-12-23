@@ -88,9 +88,11 @@ body:not([data-phase=open]) .pick{display:block}
 .info::after{content:"";position:absolute;inset:-6px}
 .info svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .info:hover,.told .info{color:#ffc27d}
-/* The box grows out of its button */
-.tip{position:absolute;z-index:2;left:0;right:0;bottom:calc(100% + 8px);padding:1em 1.2em;border-radius:1.2em;background:var(--cream);color:var(--ink);text-align:left;font-size:max(15px,1em);line-height:1.4;visibility:hidden;clip-path:circle(0 at var(--x,60%) var(--y,110%));transition:clip-path .4s cubic-bezier(.4,0,.2,1),visibility .4s}
-.told .tip{visibility:visible;clip-path:circle(150% at var(--x,60%) var(--y,110%))}
+/* The box grows out of its button along a branch of its own, into the space between the tree of choices and the trunk */
+.tip{position:absolute;z-index:2;left:calc(100% + 16px);top:50%;width:var(--room,260px);transform:translateY(-50%);padding:1em 1.2em;border-radius:1.2em;background:var(--cream);color:var(--ink);text-align:left;font-size:max(15px,1em);line-height:1.4;visibility:hidden;clip-path:circle(0 at var(--x,60%) var(--y,110%));transition:clip-path .5s cubic-bezier(.4,0,.2,1),visibility .5s}
+#who .tip{top:auto;bottom:-1em;transform:none}
+.tip::before{content:"";position:absolute;right:100%;top:calc(var(--y,50%) - 2px);width:var(--stem,0px);height:4px;border-radius:4px 0 0 4px;background:#7ed08a}
+.told .tip{visibility:visible;clip-path:circle(260% at var(--x,60%) var(--y,110%))}
 .hero .tip p{margin:0}
 .tip b{font-weight:800}
 .more{display:inline-block;margin-top:.6em;padding:.45em 1.2em;border-radius:99px;background:var(--orange);color:#2a1503;font:600 1.05em/1.3 Fredoka,sans-serif;text-decoration:none}
@@ -151,12 +153,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-off
 @media(max-width:1000px) and (min-width:761px){.stop[data-side=right]{right:20px}.stop[data-side=left]{left:20px}.stop{width:36vw;padding:18px}.stop h2{font-size:27px}.spectra svg{width:96px}.spectra div{grid-template-columns:minmax(0,1fr) 96px}.found{display:block}}
 @media(max-width:760px){
 body{font-size:16px}
+:is(#pick,#who) .tip{left:0;top:auto;bottom:calc(100% + var(--over,8px));width:auto;right:0;padding:.7em 1em;font-size:14px;line-height:1.35;transform:none}.tip::before{display:none}
 .top{padding:10px 14px;gap:10px}.mark{font-size:21px}.skip{padding:9px 14px;font-size:14px}
 .stop,.stop[data-side]{left:10px;right:10px;top:auto;bottom:10px;width:auto;padding:16px 18px;border-radius:22px;transform:translateY(var(--dy,0px))}
 .stop.hero{padding:0 8px 4px}
 .stop h2{font-size:26px;margin-bottom:6px}.stop p{margin-bottom:10px}
 #intro h1{font-size:34px;margin-bottom:8px}#intro p{font-size:16px;margin-bottom:14px}.begin{font-size:21px;padding:10px 24px}
-body:not([data-phase=open]) .hero{top:40vh;bottom:auto;left:14px;right:14px;width:auto;padding:0;font-size:clamp(10px,1.68vh,16px)}body:not([data-phase=open]) .begin{font-size:2.8em}.hero .yn{margin-top:1.8em}.hero #pick{margin-top:1.3em}.hero #who{margin-top:1.1em}.hero .fan{height:6.1em}.hero #ready{margin-top:.9em}.hero .two{gap:.8em;margin-top:1.6em}.two button{padding:.45em;gap:.1em}.two i{width:3em;height:3em}.two b{font-size:1.3em}
+body:not([data-phase=open]) .hero{top:40vh;bottom:auto;left:14px;right:14px;width:auto;padding:0;font-size:clamp(10px,1.68vh,16px)}body:not([data-phase=open]) .begin{font-size:2.8em}.hero .yn{margin-top:1.8em}.hero #pick{margin-top:1.3em}.hero #who{margin-top:1.1em}.hero .fan{height:max(6.1em,74px)}.fan span{margin-top:0}.hero #ready{margin-top:.9em}.hero .two{gap:.8em;margin-top:1.6em}.two button{padding:.45em;gap:.1em}.two i{width:3em;height:3em}.two b{font-size:1.3em}
 [data-phase=open] .stop.hero{bottom:9vh}
 .row{gap:8px}.go{padding:8px 18px}.up{font-size:16px;padding:0 14px 0 8px}
 .spectra{gap:6px}.spectra svg{width:120px;height:46px}.spectra div{grid-template-columns:minmax(0,1fr) 120px}.spectra p{font-size:14px;line-height:1.2}
