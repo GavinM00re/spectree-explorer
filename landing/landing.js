@@ -243,9 +243,9 @@
     const open = on => {
       clearTimeout(timer); if (!on) pinned = false;
       if (on) {
-        // Beside the tree on a computer, as wide as the gap before the trunk allows. On a phone it goes above the tree.
+        // Beside the tree on a computer, as wide as the gap before the trunk allows; the upper, longer one may overlap the trunk, above the climber. On a phone it goes above the tree.
         const set = (name, px) => tip.style.setProperty(name, `${px.toFixed(1)}px`), b = button.getBoundingClientRect();
-        set("--room", Math.max(230, Math.min(340, trunkEdge - row.getBoundingClientRect().right - 30))); set("--over", row.offsetTop + 8);
+        set("--room", Math.max(row.id === "pick" ? 330 : 230, Math.min(340, trunkEdge - row.getBoundingClientRect().right - 30))); set("--over", row.offsetTop + 8);
         const r = tip.getBoundingClientRect();
         set("--x", b.x + b.width / 2 - r.x); set("--y", b.y + b.height / 2 - r.y); set("--stem", Math.max(0, r.x - b.right));
         for (const other of infos) if (other.button !== button) other.open(false);
