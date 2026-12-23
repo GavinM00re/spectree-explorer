@@ -601,8 +601,8 @@
     },
     {
       "path": "landing/about.css",
-      "bytes": 1322,
-      "sha256": "db09c857f734e8679e05ca7e598f225e70b0fbe1623b1887bea664d3df1c9f9d"
+      "bytes": 2448,
+      "sha256": "f934ae7d66c811ff916cd380b47d409527031c7fab47283021feea2aa8f17304"
     },
     {
       "path": "landing/landing.css",
@@ -631,8 +631,8 @@
     },
     {
       "path": "orangutan-jungle-school.html",
-      "bytes": 2037,
-      "sha256": "5c1655e5bb6a81aa395df4de9e342aac48d0fdb3f8c5612e7c71976ab4974f4b"
+      "bytes": 3877,
+      "sha256": "d6a94b872cffc2bdeb3600e7e662f343c9cf67fc986cbfbaf1a7642eb5507b82"
     },
     {
       "path": "scripts/stamp-release.cjs",
