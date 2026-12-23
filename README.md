@@ -41,7 +41,7 @@ The first climb asks who should climb. Both read the same questions and answers.
 
 On 336 random library compounds with the stored simulated readings, the gibbon averaged 11.3 questions and named the right compound 58% of the time. The orangutan averaged 21.5 questions and was right 97% of the time. Real spectra may behave differently.
 
-The climber's height is `1 - ln(Neff) / ln(N)`, where `Neff` is the effective number of candidates (the exponential of the entropy of the model's probabilities) and `N` is the library size. The climber slips when an answer makes the model less sure, climbs down on Back, and reaches the clouds only when the model stops with confidence. The climbers are original drawings named after students of the Orangutan Jungle School.
+The climber's height is `1 - ln(Neff) / ln(N)`, where `Neff` is the effective number of candidates (the exponential of the entropy of the model's probabilities) and `N` is the library size. The climber slips when an answer makes the model less sure, climbs down on Back, and reaches the clouds only when the model stops with confidence. The climbers are original drawings named after students of the Orangutan Jungle School. The real photos in `landing/photos/` are © BOS Foundation and are not covered by any permission to reuse this repository.
 
 Own-data mode accepts your observations through questions. It does not import raw instrument files. The built-in measurements are simulated noisy test readings; their identity can be revealed while practicing.
 

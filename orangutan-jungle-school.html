@@ -23,10 +23,9 @@
 </main>
 <script src="v7_map/climb-art.js?v=026d064c"></script>
 <script>
-  // The real photo on the back of each coin. Add only photos SpecTree has permission to show, for example:
-  //   beni: { src: "landing/photos/beni.jpg", credit: "© BOS Foundation" }
-  // A coin without a photo stays on its drawing.
-  const PHOTOS = {};
+  // The real photo on the back of each coin, shown with permission. A coin without an entry here stays on its drawing.
+  const CREDIT = "© BOS Foundation";
+  const PHOTOS = Object.fromEntries(["valentino", "beni", "alba", "cinta", "meryl"].map(k => [k, {src: `landing/photos/${k}.jpg`, credit: CREDIT}]));
   const FLIP = 700, HOLD = 2000, STEP = 350; // ms: one flip, time on the photo, delay from one coin to the next
   const art = window.SpecTreeClimbArt, faces = document.getElementById("faces");
   const name = k => k[0].toUpperCase() + k.slice(1);
