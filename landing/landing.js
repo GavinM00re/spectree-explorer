@@ -123,7 +123,7 @@
   const grown = new Set();
   function twigs() {
     if (phase === "open") return;
-    const b = box(begin), y = box($("yes")), n = box($("no")), h = box($("pick-title")), g = box(gibbon), o = box(orangutan);
+    const b = box(begin), y = box($("yes")), n = box($("no")), h = box($("pick-title")), w = box($("who-title")), g = box(gibbon), o = box(orangutan);
     const link = (id, a, c, tone, on) => {
       if (!on) { grown.delete(id); return ""; }
       const fresh = !grown.has(id); grown.add(id);
@@ -133,7 +133,7 @@
     const picking = phase === "pick", fan = body.classList.contains("fanned");
     $("twigs").innerHTML = link("no", b, n, "dead", true) + link("yes", b, y, "live", true) + link("pick", y, h, "live", picking)
       + link("gibbon", h, g, "live", picking) + link("orangutan", h, o, "live", picking)
-      + faces.map(f => link(f.dataset.who, o, box(f), "live thin", fan)).join("");
+      + link("who", o, w, "live", fan) + faces.map(f => link(f.dataset.who, w, box(f), "live thin", fan)).join("");
   }
   const setPhase = p => { phase = p; body.dataset.phase = p; };
   setPhase("open");
@@ -148,9 +148,10 @@
       label.animate([{transform: `translate(${was.left - now.left}px,${was.top - now.top}px) scale(${was.width / now.width})`}, {transform: "none"}], {duration: 900, easing: "cubic-bezier(.3,.1,.2,1)"});
     }
     tween(1100, u => { pan = ease(u); draw(); });
-    setTimeout(() => { body.classList.add("forked"); twigs(); $("yes").focus({preventScroll: true}); }, still.matches ? 0 : 850);
+    // Yes is already the answer: the branches grow, and its own branch goes straight on to the climbers.
+    setTimeout(() => { body.classList.add("forked"); twigs(); }, still.matches ? 0 : 850);
+    setTimeout(() => { setPhase("pick"); twigs(); gibbon.focus({preventScroll: true}); }, still.matches ? 0 : 1500);
   };
-  $("yes").onclick = () => { if (phase === "split") { setPhase("pick"); twigs(); gibbon.focus({preventScroll: true}); } };
   gibbon.onclick = () => {
     press([gibbon, orangutan], gibbon); press(faces, null);
     body.classList.remove("fanned", "choosing"); body.classList.add("solo"); twigs(); callClimber(KINDS.gibbon[2]);
@@ -167,6 +168,31 @@
     faces[0].focus({preventScroll: true});
   };
   $("fan").onclick = e => { const b = e.target.closest("button"); if (b) { press(faces, b); body.classList.remove("choosing"); callClimber(b.dataset.who); } };
+
+  // Info buttons grow into a short explanation. Hovering shows it; a click or tap keeps it open.
+  const infos = [...document.querySelectorAll(".info")].map(button => {
+    const tip = $(button.getAttribute("aria-controls")), row = button.parentNode;
+    let pinned = false, timer = 0;
+    const open = on => {
+      clearTimeout(timer); if (!on) pinned = false;
+      if (on) {
+        const b = button.getBoundingClientRect(), r = tip.getBoundingClientRect();
+        tip.style.setProperty("--x", `${b.x + b.width / 2 - r.x}px`); tip.style.setProperty("--y", `${b.y + b.height / 2 - r.y}px`);
+        for (const other of infos) if (other.button !== button) other.open(false);
+      }
+      row.classList.toggle("told", on); button.setAttribute("aria-expanded", on);
+    };
+    button.onclick = () => { const on = !pinned; open(on); pinned = on; };
+    for (const el of [button, tip]) {
+      el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") open(true); });
+      el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !pinned) { clearTimeout(timer); timer = setTimeout(open, 250, false); } });
+    }
+    document.addEventListener("pointerdown", e => { if (!button.contains(e.target) && !tip.contains(e.target)) open(false); });
+    return {button, tip, open};
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") for (const {button, tip, open} of infos) { if (tip.contains(document.activeElement)) button.focus(); open(false); }
+  });
 
   // Caffeine's stored readings from the library (simulated).
   const ms = [[28, 13], [55, 7], [80, 15], [109, 100], [110, 63], [122, 22], [136, 41], [137, 89], [138, 70], [165, 52], [166, 70], [167, 46], [179, 28], [194, 51]];

@@ -39,7 +39,7 @@ function verify(directory) {
         const href=match[1].split(/[?#]/)[0];
         if(!href||/^(?:https?:|data:|mailto:)/.test(href))continue;
         const target=path.resolve(path.dirname(path.join(root,file.path)),decodeURIComponent(href));
-        assert(target.startsWith(root+path.sep),`Link outside release: ${href}`);
+        assert(target===root||target.startsWith(root+path.sep),`Link outside release: ${href}`);
         assert(fs.existsSync(target),`Broken link in ${file.path}: ${href}`);
         if(fs.statSync(target).isDirectory())assert(fs.existsSync(path.join(target,'index.html')),`Directory has no index: ${href}`);
       }

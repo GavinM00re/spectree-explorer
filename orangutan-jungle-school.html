@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>About Orangutan Jungle School · SpecTree</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SpecTree’s climbers are named after orangutans from the series Orangutan Jungle School. Learn about the real school and how to support it.">
+<meta name="theme-color" content="#1f4a4a">
+<link rel="stylesheet" href="landing/about.css?v=db09c857">
+</head>
+<body>
+<main>
+  <a class="back" href="./">← Back to SpecTree</a>
+  <h1>Orangutan Jungle School</h1>
+  <div class="faces" id="faces" aria-hidden="true"></div>
+  <p>Orangutan Jungle School is a television series about orphaned orangutans learning to live in the wild again. It is filmed in Kalimantan, Indonesia, at the Nyaru Menteng rescue and rehabilitation center, which is run by the Borneo Orangutan Survival (BOS) Foundation. There, human surrogate mothers teach the young orangutans the skills they need before a possible return to the forest.</p>
+  <p>SpecTree’s five orangutans, Valentino, Beni, Alba, Cinta and Meryl, are original drawings named after orangutans from the series.</p>
+  <p class="note"><b>SpecTree is not affiliated with Orangutan Jungle School or the BOS Foundation.</b> Neither of them made, sponsored or endorsed this project.</p>
+  <h2>Help the real orangutans</h2>
+  <p>Donations go directly to the BOS Foundation through its own website. SpecTree does not collect or receive any money.</p>
+  <p class="ways"><a class="donate" href="https://www.orangutan.or.id/donate" target="_blank" rel="noopener">Donate to the BOS Foundation</a><a href="https://orangutanjungleschool.com/story/" target="_blank" rel="noopener">Visit the series website</a></p>
+</main>
+<script src="v7_map/climb-art.js?v=026d064c"></script>
+<script>
+  const art = window.SpecTreeClimbArt;
+  document.getElementById("faces").innerHTML = art.kinds.orangutan.map(k => `<svg viewBox="65 15 270 270">${art.spr[k].idle}</svg>`).join("");
+</script>
+</body>
+</html>

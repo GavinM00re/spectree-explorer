@@ -9,7 +9,7 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
 <meta name="description" content="SpecTree identifies molecules from their spectra, one question at a time. Climb from the forest floor to the clouds and see how.">
 <meta name="theme-color" content="#1f4a4a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23153636'/%3E%3Cpath d='M8 23V9h16M8 16h11M19 16v7' fill='none' stroke='%237ee1b5' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="landing/landing.css?v=539d09d3">
+<link rel="stylesheet" href="landing/landing.css?v=285ed259">
 </head>
 <body>
 <div id="scene" aria-hidden="true"></div>
@@ -28,10 +28,17 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
     <div class="ask" id="ask">
       <svg id="twigs" aria-hidden="true"></svg>
       <button class="begin" id="begin" type="button"><span>Start the climb</span></button>
-      <div class="yn"><button id="yes" type="button">Yes</button><button id="no" type="button" disabled>No</button></div>
-      <h2 id="pick-title">Pick your climber</h2>
+      <div class="yn"><span id="yes">Yes</span><span id="no" aria-hidden="true">No</span></div>
+      <div class="pick" id="pick">
+        <h2 id="pick-title">Pick your climber</h2><button class="info" type="button" aria-label="What is the difference?" aria-expanded="false" aria-controls="pick-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.01"/></svg></button>
+        <div class="tip" id="pick-tip"><p>The <b>gibbon</b> rules compounds out for good after every answer, so it finishes sooner, but one misleading answer can send it down the wrong branch. The <b>orangutan</b> uses Bayesian probability: each answer raises or lowers every compound’s odds, so it asks more questions but can recover from a misleading one.</p></div>
+      </div>
       <div class="two" id="two" role="group" aria-labelledby="pick-title"></div>
-      <div class="fan" id="fan" role="group" aria-label="Pick an orangutan"></div>
+      <div class="pick" id="who">
+        <h2 id="who-title">Pick your orangutan</h2><button class="info" type="button" aria-label="Who are they?" aria-expanded="false" aria-controls="who-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.01"/></svg></button>
+        <div class="tip" id="who-tip"><p>These five are named after orangutans from the series <i>Orangutan Jungle School</i>. Your pick changes only the drawing, not how the model performs.</p><a class="more" href="orangutan-jungle-school.html">Learn more</a></div>
+      </div>
+      <div class="fan" id="fan" role="group" aria-labelledby="who-title"></div>
       <div class="row" id="ready"><a class="go" href="v7_map/identification.html?mode=guided&amp;cid=2519">Try a guided climb</a><button class="up" id="up" type="button" data-go="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M12 7v13"/></svg>Scroll up to climb</button></div>
     </div>
   </section>
@@ -76,6 +83,6 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
 <noscript><p class="nojs">This page needs JavaScript. <a href="v7_map/">Open SpecTree</a></p></noscript>
 <script src="v7_map/climb-art.js?v=026d064c"></script>
 <script src="landing/shadows.js?v=4ae89f0d"></script>
-<script src="landing/landing.js?v=dc2e554f"></script>
+<script src="landing/landing.js?v=59dc1f8a"></script>
 </body>
 </html>

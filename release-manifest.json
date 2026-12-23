@@ -581,8 +581,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 4941,
-      "sha256": "91d83ef816000254ff285073c432eaf12180e3208ae857b02806aef2639d6d89"
+      "bytes": 6165,
+      "sha256": "ffc9231ad694b0c6848eeacc4d0fd5b0baad38bf881e11bf5ad84d32b477f53a"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -600,14 +600,19 @@
       "sha256": "99d6c78e043710d4f83ed90716779798b7b04eb690f73e0ad0e8f32d1f0e98c2"
     },
     {
+      "path": "landing/about.css",
+      "bytes": 1322,
+      "sha256": "db09c857f734e8679e05ca7e598f225e70b0fbe1623b1887bea664d3df1c9f9d"
+    },
+    {
       "path": "landing/landing.css",
-      "bytes": 11317,
-      "sha256": "539d09d38b88c0071627b24c3c2e7c6db530cd4cd81aecf98e76ebf786aa10a2"
+      "bytes": 12647,
+      "sha256": "285ed2593626178c32d59ebde3f2f4d2b9fb582cf233c8bfc8594177640079c0"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 19620,
-      "sha256": "dc2e554f5adcb920afe50bf5274eb98ef93d681ee1845d6d0ac0f2de3c30f0e4"
+      "bytes": 21251,
+      "sha256": "59dc1f8a6b557e189896d79add891ba3c806e009da7b99cc2dbbbaf389d46815"
     },
     {
       "path": "landing/nunito-latin-wght-normal.woff2",
@@ -621,8 +626,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 6877,
-      "sha256": "4b44124b71a02ba2f099bb34c14baa2ffbcee80a36151f469d4b48bc08c66184"
+      "bytes": 7176,
+      "sha256": "33e50462d343c720e6a5f988cab5aa24e4a18433382ec21db44d675462012c3b"
+    },
+    {
+      "path": "orangutan-jungle-school.html",
+      "bytes": 2037,
+      "sha256": "5c1655e5bb6a81aa395df4de9e342aac48d0fdb3f8c5612e7c71976ab4974f4b"
     },
     {
       "path": "scripts/stamp-release.cjs",
@@ -631,8 +641,8 @@
     },
     {
       "path": "scripts/verify-release.cjs",
-      "bytes": 5581,
-      "sha256": "5e00a99dcae255296d45b169ee64fd91f53115af4c0f680cd9de27a08c157589"
+      "bytes": 5596,
+      "sha256": "b0e99ff9b4b319792c7aa6f7b9825bf4fa96647ef824233956d1a3b79da1f854"
     },
     {
       "path": "serve.cjs",
