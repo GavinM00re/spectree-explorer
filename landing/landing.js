@@ -52,7 +52,7 @@
   let ou = null, pose = "", quick = false;
   const setPose = p => { if (p !== pose) { pose = p; for (const e of ou.children) e.classList.toggle("on", e.dataset.p === p); } };
   // A gibbon rules compounds out for good; an orangutan weighs every answer. The app reads the same choice.
-  const KINDS = {gibbon: ["Gibbon", "Fast. Never looks back, so it is wrong more often.", "lar"], orangutan: ["Orangutan", "Slower but smarter. It reconsiders.", "valentino"]};
+  const KINDS = {gibbon: ["Gibbon", "(Faster)", "lar"], orangutan: ["Orangutan", "(Smarter)", "valentino"]};
   const store = (key, value) => { try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { /* storage is optional */ } return null; };
   function dress(key) {
     ou = document.createElement("div"); ou.className = "ou";

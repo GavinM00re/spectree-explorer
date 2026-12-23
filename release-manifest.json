@@ -601,13 +601,13 @@
     },
     {
       "path": "landing/landing.css",
-      "bytes": 11366,
-      "sha256": "03402600134cea43ec350273cf55f2dd9f8b2169eb457cf136c837f6b8c20367"
+      "bytes": 11317,
+      "sha256": "539d09d38b88c0071627b24c3c2e7c6db530cd4cd81aecf98e76ebf786aa10a2"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 19688,
-      "sha256": "e997956ec2b52b0df551422024965b867c6d0aab2cc77cce0a4265d49d9e1a1e"
+      "bytes": 19620,
+      "sha256": "dc2e554f5adcb920afe50bf5274eb98ef93d681ee1845d6d0ac0f2de3c30f0e4"
     },
     {
       "path": "landing/nunito-latin-wght-normal.woff2",

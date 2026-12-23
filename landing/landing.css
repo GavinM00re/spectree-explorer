@@ -82,12 +82,12 @@ body:not([data-phase=open]) #pick-title{display:block}
 #no{background:#4c6664;color:#a9bab8;cursor:not-allowed}
 .hero #pick-title{margin:.75em 0 0;font-size:2.2em;line-height:1.1}
 .two{width:100%;gap:1.4em;margin-top:2.2em}
-.two button{flex:1 1 0;min-width:0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.1em .7em;padding:.6em .8em;border:3px solid transparent;border-radius:1.2em;background:#28605a;color:var(--cream);font:inherit;text-align:left;cursor:pointer}
+.two button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.25em;padding:.8em;border:3px solid transparent;border-radius:1.2em;background:#28605a;color:var(--cream);font:inherit;text-align:center;cursor:pointer}
 .two button:not([aria-pressed=true]):hover{background:#32756c}
-.two i{width:3.4em;height:3.4em;border-radius:50%;overflow:hidden;background:#9cc9e8}
+.two i{width:5em;height:5em;border-radius:50%;overflow:hidden;background:#9cc9e8}
 .two i svg,.fan i svg{display:block;width:100%;height:100%}
 .two b{font:600 1.45em/1.1 Fredoka,sans-serif}
-.two em{grid-column:1/-1;font-style:normal;font-size:max(12px,.86em);line-height:1.25}
+.two em{font-size:max(12px,.86em);line-height:1.25}
 .two [aria-pressed=true]{border-color:var(--orange);background:var(--cream);color:var(--ink)}
 .fan{width:100%;justify-content:space-between;align-items:flex-start;height:6.6em;margin-top:1.6em}
 .fan button{padding:0;border:0;background:none;color:var(--cream);font:inherit;font-size:max(12px,.95em);line-height:1.3;cursor:pointer}
@@ -139,7 +139,7 @@ body{font-size:16px}
 .stop.hero{padding:0 8px 4px}
 .stop h2{font-size:26px;margin-bottom:6px}.stop p{margin-bottom:10px}
 #intro h1{font-size:34px;margin-bottom:8px}#intro p{font-size:16px;margin-bottom:14px}.begin{font-size:21px;padding:10px 24px}
-body:not([data-phase=open]) .hero{top:41vh;bottom:auto;left:14px;right:14px;width:auto;padding:0;font-size:clamp(10px,1.68vh,16px)}.hero .yn{margin-top:2.4em}.hero .two{gap:.8em;margin-top:1.8em}.two button{padding:.6em}.two i{width:2.9em;height:2.9em}.two b{font-size:1.3em}
+body:not([data-phase=open]) .hero{top:40vh;bottom:auto;left:14px;right:14px;width:auto;padding:0;font-size:clamp(10px,1.68vh,16px)}.hero .yn{margin-top:2.1em}.hero .two{gap:.8em;margin-top:1.6em}.two button{padding:.45em;gap:.1em}.two i{width:3em;height:3em}.two b{font-size:1.3em}
 [data-phase=open] .stop.hero{bottom:9vh}
 .row{gap:8px}.go{padding:8px 18px}.up{font-size:16px;padding:0 14px 0 8px}
 .spectra{gap:6px}.spectra svg{width:120px;height:46px}.spectra div{grid-template-columns:minmax(0,1fr) 120px}.spectra p{font-size:14px;line-height:1.2}
