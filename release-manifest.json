@@ -606,8 +606,8 @@
     },
     {
       "path": "landing/landing.js",
-      "bytes": 20663,
-      "sha256": "d7eef5edbd013bc35d3ecea086f51397c0c25a1b5ab1c5c7564fbed9d6285598"
+      "bytes": 20668,
+      "sha256": "1bf2f5a70dfa901fb1d31eb661172f79070fbb821ebf8d6c43167e00df2232e2"
     },
     {
       "path": "landing/nunito-latin-wght-normal.woff2",
@@ -616,8 +616,8 @@
     },
     {
       "path": "landing/shadows.js",
-      "bytes": 10975,
-      "sha256": "799f48e3036bff5630f8194031da3cc03467e7bf9bd10abaeaef37e4c89b6b8b"
+      "bytes": 6203,
+      "sha256": "4ae89f0d1111b39003eb5f181aff64e7025d1df58032e5d2a095d7271eda9925"
     },
     {
       "path": "README.md",

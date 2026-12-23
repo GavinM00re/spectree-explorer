@@ -202,7 +202,7 @@
       Object.entries(P).filter(([k]) => /^[NO]/.test(k)).map(([k, [x, y]]) => `<circle cx="${x}" cy="${y}" r="13" fill="#fff7e6"/><text x="${x}" y="${y + 7}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="20" fill="${k[0] === "N" ? "#1b6ca8" : "#c2440c"}">${k[0]}</text>`).join("");
   }
 
-  const shadows = window.SpecTreeShadows(shade, main, still);
+  const shadows = window.SpecTreeShadows(shade, main, still, art);
   const root = document.documentElement, range = () => root.scrollHeight - innerHeight;
   const where = () => Math.max(0, Math.min(LAST, LAST * (1 - scrollY / Math.max(1, range()))));
   let t = 0, lastY = null, travelled = 0, rest = null;
