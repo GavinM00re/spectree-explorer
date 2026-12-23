@@ -197,6 +197,7 @@
   let folding = false;
   setPhase("open");
   begin.onclick = () => {
+    if (body.classList.contains("under")) return;
     if (phase !== "open" || folding) return;
     const label = begin.firstElementChild, was = label.getBoundingClientRect(), intro = $("intro"), at = intro.getBoundingClientRect();
     Object.assign(intro.style, {position: "fixed", left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px`});
@@ -248,12 +249,25 @@
   };
   $("fan").onclick = e => { const b = e.target.closest("button"); if (b) { press(faces, b); body.classList.remove("choosing"); callClimber(b.dataset.who); } };
 
-  // Info buttons grow into a short explanation. Hovering shows it; a click or tap keeps it open.
-  const infos = [...document.querySelectorAll(".info")].map(button => {
-    const tip = $(button.getAttribute("aria-controls")), row = button.parentNode;
-    let pinned = false, timer = 0;
+  // A button with a short explanation. Hovering shows it; a click or tap keeps it open.
+  function explains(button, tip, show) {
+    let pinned = false, timer = 0, shown = false;
     const open = on => {
       clearTimeout(timer); if (!on) pinned = false;
+      if (on !== shown) { shown = on; show(on); button.setAttribute("aria-expanded", on); }
+    };
+    button.onclick = () => { const on = !pinned; open(on); pinned = on; };
+    for (const el of [button, tip]) {
+      // The mouse itself has to move: a button that slides under a resting cursor must not open.
+      el.addEventListener("pointermove", e => { if (e.pointerType === "mouse") open(true); });
+      el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !pinned) { clearTimeout(timer); timer = setTimeout(open, 400, false); } });
+    }
+    document.addEventListener("pointerdown", e => { if (!button.contains(e.target) && !tip.contains(e.target)) open(false); });
+    return {button, tip, open};
+  }
+  const infos = [...document.querySelectorAll(".info")].map(button => {
+    const tip = $(button.getAttribute("aria-controls")), row = button.parentNode;
+    return explains(button, tip, on => {
       if (on) {
         // Beside the tree on a computer, as wide as the gap before the trunk allows; the upper, longer one may overlap the trunk, above the climber. On a phone it goes above the tree.
         const set = (name, px) => tip.style.setProperty(name, `${px.toFixed(1)}px`), b = button.getBoundingClientRect();
@@ -262,15 +276,8 @@
         set("--x", b.x + b.width / 2 - r.x); set("--y", b.y + b.height / 2 - r.y); set("--stem", Math.max(0, r.x - b.right));
         for (const other of infos) if (other.button !== button) other.open(false);
       }
-      row.classList.toggle("told", on); button.setAttribute("aria-expanded", on);
-    };
-    button.onclick = () => { const on = !pinned; open(on); pinned = on; };
-    for (const el of [button, tip]) {
-      el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") open(true); });
-      el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !pinned) { clearTimeout(timer); timer = setTimeout(open, 400, false); } });
-    }
-    document.addEventListener("pointerdown", e => { if (!button.contains(e.target) && !tip.contains(e.target)) open(false); });
-    return {button, tip, open};
+      row.classList.toggle("told", on);
+    });
   });
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") for (const {button, tip, open} of infos) { if (tip.contains(document.activeElement)) button.focus(); open(false); }
@@ -306,6 +313,9 @@
   const shadows = window.SpecTreeShadows(shade, main, still, art);
   const root = document.documentElement, range = () => root.scrollHeight - innerHeight;
   const where = () => Math.max(0, Math.min(LAST, LAST * (1 - scrollY / Math.max(1, range()))));
+  const soil = document.createElement("div"); soil.className = "layer"; soil.dataset.k = "soil"; main.after(soil); layers.push(soil);
+  const roots = window.SpecTreeRoots(soil, $("under"));
+  let dig = 0, digging = false; // 0 on the surface, 1 among the roots
   let t = 0, lastY = null, travelled = 0, rest = null;
 
   function show(el, distance, full, gone) {
@@ -318,10 +328,11 @@
   }
   function draw() {
     const w = innerWidth, h = innerHeight, phone = w <= 760;
-    const s = Math.max(h / (phone ? 1000 : 760), w / 1400);
+    const near = Math.max(h / (phone ? 1000 : 760), w / 1400), back = phone ? .3 : 0, s = near * (1 - back * dig); // a phone steps back underground, to fit the roots
     const base = along(PATH, t), y = grounded ? FLOOR : base + (quick ? 0 : along(DROP, t)) + lag, half = h / 2 / s;
     let c = base + 110 + (h * .5 - h * (phone ? (h < 720 ? .22 : .3) : .58)) / s;
     if (!phone) c = Math.min(3040 - half, c);
+    c += (roots.middle(half) - c) * dig;
     // The trunk makes room for the choices on the forest floor, then returns for the climb.
     const low = Math.max(0, 1 - t / .6), trunk = phone ? w * (.32 + .18 * low) : w * (.5 + .18 * pan * low), x = trunk - 700 * s;
     trunkEdge = trunk - 58 * s;
@@ -332,7 +343,8 @@
     $("scene").style.background = t > 2.5 ? "#e6f3fb" : "#17302f";
     ou.style.top = `${y}px`; ou.style.opacity = shown || t > .3 ? 1 : 0;
     document.body.classList.toggle("quiet", phase !== "open" && !folding && !shown && t < .25);
-    shadows.place({w, h, s, x, top: c - half, phone, live: t < .9});
+    shadows.place({w, h, s, x, top: c - half, phone, live: t < .9 && !dig});
+    roots.place({w, h, s, deep: near * (1 - back), x, c, phone, dig});
 
     if (lastY !== null && Math.abs(y - lastY) > .5) {
       travelled += Math.abs(y - lastY);
@@ -360,12 +372,29 @@
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; t = where(); draw(); }); } };
   const go = (level, jump) => scrollTo({top: range() * (1 - level / LAST), behavior: jump || locked() || still.matches ? "instant" : "smooth"});
 
+  // About the Project moves the view underground. The page itself does not scroll, so the climb stays locked.
+  const under = () => body.classList.contains("under"), project = $("project");
+  const about = explains(project, $("project-card"), on => body.classList.toggle("told-project", on));
+  async function moveTo(depth) {
+    if (digging || dig === depth || (depth && phase !== "open")) return;
+    digging = true; const from = dig;
+    if (depth) body.classList.add("under"); else about.open(false);
+    await tween(1300, u => { dig = from + (depth - from) * ease(u); draw(); });
+    if (!depth) body.classList.remove("under");
+    digging = false; (depth ? project : $("dig")).focus({preventScroll: true});
+  }
+  $("dig").onclick = () => moveTo(1);
+  $("surface").onclick = () => moveTo(0);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && under()) moveTo(0); });
+
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-go]");
+    if (b && under()) { e.preventDefault(); moveTo(0); return; }
     if (b) { e.preventDefault(); go(+b.dataset.go); }
   });
   // A scroll that goes nowhere points to what comes next.
   addEventListener("wheel", e => {
+    if (under()) { if (e.deltaY < 0) moveTo(0); return; }
     if (t < .01 && (locked() || e.deltaY > 0)) {
       const cue = phase === "open" ? begin : !locked() ? $("up") : body.classList.contains("fanned") ? $("who-title") : $("pick-title"); cue.classList.remove("nudge"); void cue.offsetWidth; cue.classList.add("nudge");
     }
@@ -379,16 +408,17 @@
   history.scrollRestoration = "manual";
   go(0, true); t = 0; draw(); setPose("idle");
 
-  // "Learn more" leaves this page. Coming back picks up at the same choices instead of replaying the opening.
+  // "Learn more" and "About BOSF" leave this page. Coming back picks up at the same place instead of replaying the opening.
   const LEFT = "spectree-left-off";
   document.querySelector(".more").addEventListener("click", () => {
     const on = faces.find(f => f.getAttribute("aria-pressed") === "true");
     try { sessionStorage.setItem(LEFT, on ? on.dataset.who : "choosing"); } catch (e) { /* storage is optional */ }
   });
+  $("bosf").addEventListener("click", () => { try { sessionStorage.setItem(LEFT, "roots"); } catch (e) { /* storage is optional */ } });
   const leftOff = () => { try { const v = sessionStorage.getItem(LEFT); sessionStorage.removeItem(LEFT); return v; } catch (e) { return null; } };
   addEventListener("pageshow", e => { if (e.persisted) { leftOff(); for (const i of infos) i.open(false); } }); // the browser kept the page as it was
   const at = leftOff();
-  if (at) {
+  if (at === "roots") { body.classList.add("under"); dig = 1; draw(); } else if (at) {
     body.classList.add("instant", "forked", "fanned"); $("intro").style.position = "fixed"; body.append($("intro"));
     setPhase("pick"); begin.tabIndex = -1; pan = 1; press([gibbon, orangutan], orangutan);
     const on = faces.find(f => f.dataset.who === at);

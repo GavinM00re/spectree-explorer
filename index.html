@@ -9,7 +9,7 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
 <meta name="description" content="SpecTree identifies molecules from their spectra, one question at a time. Climb from the forest floor to the clouds and see how.">
 <meta name="theme-color" content="#1f4a4a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23153636'/%3E%3Cpath d='M8 23V9h16M8 16h11M19 16v7' fill='none' stroke='%237ee1b5' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="landing/landing.css?v=36986d02">
+<link rel="stylesheet" href="landing/landing.css?v=c8da44fa">
 </head>
 <body>
 <div id="scene" aria-hidden="true"></div>
@@ -28,6 +28,7 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
     <div class="ask" id="ask">
       <svg id="twigs" aria-hidden="true"></svg>
       <button class="begin" id="begin" type="button"><span>Start the climb</span></button>
+      <button class="dig" id="dig" type="button">About the Project</button>
       <div class="yn"><span id="yes">Yes</span><button id="no" type="button" aria-label="No, go back to the start">No</button></div>
       <div class="pick" id="pick">
         <h2 id="pick-title">Pick your climber</h2><button class="info" type="button" aria-label="What is the difference?" aria-expanded="false" aria-controls="pick-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.01"/></svg></button>
@@ -78,11 +79,21 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
     </div>
     <p class="fine">Built by Gavin Moore. <a href="https://github.com/GavinM00re/spectree-explorer">Source on GitHub</a></p>
   </section>
+  <section class="under" id="under" aria-label="About SpecTree">
+    <button class="node" id="project" type="button" aria-expanded="false" aria-controls="project-card">About the Project</button>
+    <a class="node" id="bosf" href="orangutan-jungle-school.html">About BOSF</a>
+    <div class="card" id="project-card">
+      <p>SpecTree is a decision tree machine learning model intended to assist chemists (not replace) in chemical structure elucidation. It asks about a molecule’s mass, infrared, proton and carbon spectra, one question at a time, and compares the answers with 105,328 compounds.</p>
+      <p>Built by Gavin Moore. <a href="https://github.com/GavinM00re/spectree-explorer">Source on GitHub</a></p>
+    </div>
+    <button class="up surface" id="surface" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M12 7v13"/></svg>Back to the surface</button>
+  </section>
 </main>
 <div id="track"></div>
 <noscript><p class="nojs">This page needs JavaScript. <a href="v7_map/">Open SpecTree</a></p></noscript>
 <script src="v7_map/climb-art.js?v=e0ff4cd3"></script>
 <script src="landing/shadows.js?v=4ae89f0d"></script>
-<script src="landing/landing.js?v=d298261e"></script>
+<script src="landing/roots.js?v=e538f606"></script>
+<script src="landing/landing.js?v=edf6379f"></script>
 </body>
 </html>
