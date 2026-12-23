@@ -129,13 +129,16 @@
     wings[1].append(el); await go(el, aside(), -25, 750);
     el.remove();
   }
+  // The page scrolls only once someone has picked a climber. Skip still jumps to the end.
+  const lock = on => document.documentElement.classList.toggle("locked", on), locked = () => document.documentElement.classList.contains("locked");
+  lock(true);
   // One change at a time: a quick second choice waits its turn, and only the latest one counts.
   let wanted = null, shown = null, moving = false;
   async function callClimber(key) {
     wanted = key;
     if (key) {
       store("spectree-climber", key); store("spectree-kind", art.kinds.gibbon.includes(key) ? "gibbon" : "orangutan");
-      document.body.classList.add("chosen");
+      document.body.classList.add("chosen"); lock(false);
     }
     if (moving) return;
     moving = true;
@@ -200,7 +203,7 @@
   $("no").onclick = async () => {
     if (phase !== "pick" || folding) return;
     folding = true; for (const i of infos) i.open(false);
-    body.classList.add("folding"); callClimber(null);
+    body.classList.add("folding"); callClimber(null); go(0); lock(true);
     await tween(750, () => {});
     const label = begin.firstElementChild, was = label.getBoundingClientRect(), intro = $("intro");
     body.classList.remove("folding", "forked", "fanned", "choosing", "chosen", "solo");
@@ -343,15 +346,17 @@
   }
   let queued = false;
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; t = where(); draw(); }); } };
-  const go = (level, jump) => scrollTo({top: range() * (1 - level / LAST), behavior: jump || still.matches ? "instant" : "smooth"});
+  const go = (level, jump) => scrollTo({top: range() * (1 - level / LAST), behavior: jump || locked() || still.matches ? "instant" : "smooth"});
 
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-go]");
     if (b) { e.preventDefault(); go(+b.dataset.go); }
   });
-  // The page starts at the bottom, so a first scroll down points back to the cue.
+  // A scroll that goes nowhere points to what comes next.
   addEventListener("wheel", e => {
-    if (e.deltaY > 0 && t < .01) { const cue = phase === "open" ? begin : $("up"); cue.classList.remove("nudge"); void cue.offsetWidth; cue.classList.add("nudge"); }
+    if (t < .01 && (locked() || e.deltaY > 0)) {
+      const cue = phase === "open" ? begin : !locked() ? $("up") : body.classList.contains("fanned") ? $("who-title") : $("pick-title"); cue.classList.remove("nudge"); void cue.offsetWidth; cue.classList.add("nudge");
+    }
   }, {passive: true});
   addEventListener("scroll", queue, {passive: true});
   let size = innerHeight + "x" + innerWidth;
@@ -375,7 +380,7 @@
     body.classList.add("instant", "forked", "fanned"); $("intro").style.position = "fixed"; body.append($("intro"));
     setPhase("pick"); begin.tabIndex = -1; pan = 1; press([gibbon, orangutan], orangutan);
     const on = faces.find(f => f.dataset.who === at);
-    if (on) { press(faces, on); body.classList.add("chosen"); ou.remove(); wanted = shown = at; main.append(dress(at)); } else body.classList.add("choosing");
+    if (on) { press(faces, on); body.classList.add("chosen"); lock(false); ou.remove(); wanted = shown = at; main.append(dress(at)); } else body.classList.add("choosing");
     draw(); twigs(); twigs(); // the second pass drops the growing effect
     setTimeout(() => body.classList.remove("instant"), 100);
   }
