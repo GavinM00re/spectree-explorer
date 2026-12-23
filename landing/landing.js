@@ -336,6 +336,24 @@
   });
   history.scrollRestoration = "manual";
   go(0, true); t = 0; draw(); setPose("idle");
+
+  // "Learn more" leaves this page. Coming back picks up at the same choices instead of replaying the opening.
+  const LEFT = "spectree-left-off";
+  document.querySelector(".more").addEventListener("click", () => {
+    const on = faces.find(f => f.getAttribute("aria-pressed") === "true");
+    try { sessionStorage.setItem(LEFT, on ? on.dataset.who : "choosing"); } catch (e) { /* storage is optional */ }
+  });
+  const leftOff = () => { try { const v = sessionStorage.getItem(LEFT); sessionStorage.removeItem(LEFT); return v; } catch (e) { return null; } };
+  addEventListener("pageshow", e => { if (e.persisted) { leftOff(); for (const i of infos) i.open(false); } }); // the browser kept the page as it was
+  const at = leftOff();
+  if (at) {
+    body.classList.add("instant", "forked", "fanned"); $("intro").style.position = "fixed"; body.append($("intro"));
+    setPhase("pick"); begin.tabIndex = -1; pan = 1; press([gibbon, orangutan], orangutan);
+    const on = faces.find(f => f.dataset.who === at);
+    if (on) { press(faces, on); body.classList.add("chosen"); ou.remove(); wanted = shown = at; main.append(dress(at)); } else body.classList.add("choosing");
+    draw(); twigs(); twigs(); // the second pass drops the growing effect
+    setTimeout(() => body.classList.remove("instant"), 100);
+  }
   addEventListener("load", () => { if (t < .02) { go(0, true); queue(); } });
   if (document.fonts) document.fonts.ready.then(twigs);
 }

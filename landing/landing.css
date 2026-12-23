@@ -50,6 +50,7 @@ h1,h2,.mark,.go,.up,.slip b{font-family:Fredoka,"Arial Rounded MT Bold","Trebuch
 body:not([data-phase=open]) [data-k=shade]{opacity:.6}
 
 /* The opening: a headline, then a small decision tree */
+.instant *{transition:none!important;animation:none!important}
 .top{transition:opacity .4s,visibility .4s}
 .quiet .top{opacity:0;visibility:hidden}
 #intro{z-index:3;color:var(--cream);transition:opacity .45s,visibility .45s}
