@@ -42,8 +42,8 @@ h1,h2,.mark,.go,.up,.slip b{font-family:Fredoka,"Arial Rounded MT Bold","Trebuch
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 /* Edges of the trunk, in scene units */
 .wing{position:absolute;inset:0;width:1400px;height:3000px}
-.wing.left{clip-path:path("M-3000 -600H668V470L645 3000V3300H-3000Z")}
-.wing.right{clip-path:path("M4400 -600H732V470L755 3000V3300H4400Z")}
+.wing.left{clip-path:path("M-3000 -600H668V470L646.4 2835C645.5 2915 605 2972 520 3000V3300H-3000Z")}
+.wing.right{clip-path:path("M4400 -600H732V470L753.6 2835C754.5 2915 795 2972 880 3000V3300H4400Z")}
 .layer>svg:is(.ape,.bit){inset:0 auto auto 0;width:1px;height:1px;transform-origin:0 0}
 .ape{color:#0f3134}
 .ape g{pointer-events:auto;cursor:pointer}
