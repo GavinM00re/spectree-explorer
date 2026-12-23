@@ -328,7 +328,7 @@
   }
   function draw() {
     const w = innerWidth, h = innerHeight, phone = w <= 760;
-    const s = Math.max(h / (phone ? 1000 : 760), w / 1400) * (phone ? 1 - .3 * dig : 1); // a phone steps back underground, to fit the roots
+    const near = Math.max(h / (phone ? 1000 : 760), w / 1400), back = phone ? .3 : 0, s = near * (1 - back * dig); // a phone steps back underground, to fit the roots
     const base = along(PATH, t), y = grounded ? FLOOR : base + (quick ? 0 : along(DROP, t)) + lag, half = h / 2 / s;
     let c = base + 110 + (h * .5 - h * (phone ? (h < 720 ? .22 : .3) : .58)) / s;
     if (!phone) c = Math.min(3040 - half, c);
@@ -344,7 +344,7 @@
     ou.style.top = `${y}px`; ou.style.opacity = shown || t > .3 ? 1 : 0;
     document.body.classList.toggle("quiet", phase !== "open" && !folding && !shown && t < .25);
     shadows.place({w, h, s, x, top: c - half, phone, live: t < .9 && !dig});
-    roots.place({w, h, s, x, c, phone, dig});
+    roots.place({w, h, s, deep: near * (1 - back), x, c, phone, dig});
 
     if (lastY !== null && Math.abs(y - lastY) > .5) {
       travelled += Math.abs(y - lastY);
