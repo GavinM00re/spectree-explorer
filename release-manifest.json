@@ -606,8 +606,8 @@
     },
     {
       "path": "landing/landing.js",
-      "bytes": 14369,
-      "sha256": "585903f57bdcf2a9ff7f8606ade0b43c236fda43c70ab08edab2af487b4638fb"
+      "bytes": 14433,
+      "sha256": "180aa37df2c30576807fed8fe7574d2b8c4ac814daee627288af1cd00ebcfe01"
     },
     {
       "path": "landing/nunito-latin-wght-normal.woff2",
@@ -676,8 +676,8 @@
     },
     {
       "path": "v7_map/climb-art.js",
-      "bytes": 378126,
-      "sha256": "9456058310f5c679b873487c059d8d6bd942f415e7a9406c4e75079b14bb3d6d"
+      "bytes": 391237,
+      "sha256": "9c43aa35f5d8ac443d59cd1dad034d63a46d4b043d0abc4f04e70783e8c0a465"
     },
     {
       "path": "v7_map/climb.css",
