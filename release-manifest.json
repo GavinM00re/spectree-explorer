@@ -581,8 +581,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 4362,
-      "sha256": "933643b1a0cc4785766a65d8c92e1fe3699ec4be83f89aa14cf9d69f8cab708f"
+      "bytes": 4368,
+      "sha256": "6fcc363e635b41bd2bc16c0e434e81e011db407102b38742c0a885e22657f580"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -721,8 +721,8 @@
     },
     {
       "path": "v7_map/index.html",
-      "bytes": 1650,
-      "sha256": "a34b637b7d273e29e56d6e93632ea4c80f63d77d5adbc54ffac349e243984896"
+      "bytes": 1657,
+      "sha256": "d3078ebcffff907a8b7c6b86d0d52d203bd12ddb8626fce8f6fd28ffd3537337"
     },
     {
       "path": "v7_map/mode-nav.css",
