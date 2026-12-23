@@ -676,8 +676,8 @@
     },
     {
       "path": "v7_map/climb-art.js",
-      "bytes": 391237,
-      "sha256": "9c43aa35f5d8ac443d59cd1dad034d63a46d4b043d0abc4f04e70783e8c0a465"
+      "bytes": 391231,
+      "sha256": "026d064c2c741c79791c1cb1702fdc0a7a6d4203063bf2219d024bffb5d4832c"
     },
     {
       "path": "v7_map/climb.css",
