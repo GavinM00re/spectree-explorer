@@ -326,6 +326,7 @@
   function restPose() {
     setPose(t > 4.75 ? "celebrate" : t < .25 ? "idle" : !quick && t > 3.08 && t < 3.34 ? "shrug" : "ask");
   }
+  const whole = px => Math.round(px * devicePixelRatio) / devicePixelRatio;
   function draw() {
     const w = innerWidth, h = innerHeight, phone = w <= 760;
     const near = Math.max(h / (phone ? 1000 : 760), w / 1400), back = phone ? .3 : 0, s = near * (1 - back * dig); // a phone steps back underground, to fit the roots
@@ -338,7 +339,8 @@
     trunkEdge = trunk - 58 * s;
     for (const l of layers) {
       const k = l.dataset.k, f = still.matches ? 1 : k === "far" ? art.FF : k === "fore" ? art.FG : 1;
-      l.style.transform = `translate(${x}px,${h / 2 - c * f * s}px) scale(${s})`;
+      // Whole screen pixels keep the sliding drawings sharp.
+      l.style.transform = `translate(${whole(x)}px,${whole(h / 2 - c * f * s)}px) scale(${s})`;
     }
     $("scene").style.background = t > 2.5 ? "#e6f3fb" : "#17302f";
     ou.style.top = `${y}px`; ou.style.opacity = shown || t > .3 ? 1 : 0;
