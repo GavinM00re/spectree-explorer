@@ -23,21 +23,32 @@ body.climbing .topbar,body.climbing .identify-footer,body.climbing .skip-link{di
 body.climbing .identify-main{max-width:none;padding:0}
 body.climbing .identify-grid{display:block}
 body.climbing .identify-grid>.climb{position:fixed;inset:0;height:auto;border:0;border-radius:0;z-index:0}
-body.climbing .identify-inspector{position:fixed;z-index:2;right:16px;top:16px;bottom:16px;width:min(400px,34vw);max-height:none;overflow-y:auto;scrollbar-gutter:auto;scrollbar-width:thin;border-radius:12px}
+body.climbing{--panel:min(480px,38vw)}
+/* Right-hand panel split 50/50: the data on top, the question and answer choices below. */
+body.climbing .identify-inspector{position:fixed;z-index:2;right:16px;top:calc(50% + 6px);bottom:16px;width:var(--panel);max-height:none;overflow-y:auto;scrollbar-gutter:auto;scrollbar-width:thin;border-radius:12px}
 body.climbing .identify-question-card,body.climbing .identify-ranking,body.climbing .identify-history{box-shadow:0 4px 0 rgba(15,46,48,.2)}
 body.climbing .identify-session-heading{position:fixed;z-index:4;left:12px;bottom:12px;margin:0}
 body.climbing .identify-session-heading>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body.climbing .identify-actions{flex-direction:row}
 body.climbing .identify-actions button{background:rgba(255,247,230,.96);border:0;border-radius:99px;color:#17383a;font-weight:600;box-shadow:0 3px 0 rgba(15,46,48,.2)}
-body.climbing .identify-data{position:fixed;z-index:3;left:16px;top:16px;bottom:62px;right:calc(min(400px,34vw) + 32px);overflow:auto;padding:12px;border-radius:14px;background:#f4f7f8;box-shadow:0 6px 24px rgba(15,46,48,.35)}
+body.climbing .identify-grid:has(#identify-data[hidden]) .identify-inspector{top:16px}
+/* In the split panel the spectra come first; the example controls follow below them. */
+body.climbing .synthetic-data{display:flex;flex-direction:column;padding:16px 18px}
+body.climbing #synthetic-spectra{order:-1}
+body.climbing #synthetic-spectra>.spectrum-block:first-child{border-top:0;padding-top:0;margin-top:0}
+body.climbing .synthetic-heading{border-top:1px solid #e6ecef;padding-top:10px;margin-top:6px}
+body.climbing .synthetic-heading h2{font-size:17px}
+body.climbing .identify-data{position:fixed;z-index:3;right:16px;top:16px;bottom:calc(50% + 6px);width:var(--panel);overflow:auto;overscroll-behavior:contain;padding:12px;border-radius:14px;background:#f4f7f8;box-shadow:0 6px 24px rgba(15,46,48,.35)}
 body.climbing .identify-error{position:fixed;z-index:5;left:50%;top:12px;transform:translateX(-50%);max-width:min(560px,90vw)}
 body.climbing .climb-pick{right:auto;left:10px;top:auto;bottom:58px}
-body.climbing .climb-meter{right:calc(min(400px,34vw) + 28px);top:16px;bottom:16px}
+body.climbing .climb-meter{right:calc(var(--panel) + 28px);top:16px;bottom:16px}
 @media(max-width:760px){
-body.climbing .identify-inspector{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:56dvh}
+body.climbing .identify-inspector{left:8px;right:8px;top:calc(50dvh + 4px);bottom:8px;width:auto;max-height:none}
+body.climbing .identify-grid:has(#identify-data[hidden]) .identify-inspector{top:auto;max-height:56dvh}
 body.climbing .identify-session-heading{left:auto;right:8px;top:8px;bottom:auto}
-body.climbing .identify-actions{flex-direction:column}
-body.climbing .identify-data{left:8px;right:8px;top:120px;bottom:8px}
+body.climbing .identify-actions{flex-direction:row;gap:4px}
+body.climbing .identify-actions button{padding:5px 9px;font-size:12px}
+body.climbing .identify-data{left:8px;right:8px;top:8px;bottom:calc(50dvh + 4px);width:auto;padding-top:48px}
 body.climbing .climb-pick{left:10px;top:78px;bottom:auto}
 body.climbing .climb-meter{display:none}
 body.climbing .climb-hud{max-width:56%}

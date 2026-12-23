@@ -87,7 +87,7 @@
     const evidence = guided ? "all" : $("identify-evidence").value;
     $("session-evidence").textContent = `${evidence === "all" ? "IR + MS + ¹H + ¹³C NMR" : "MS + ¹H + ¹³C NMR"} · ${fmt(meta.N)} candidate compounds`;
     $("own-data-guide").hidden = mode !== "own";
-    showData(false);
+    showData(true);  // the data sits in the top half of the right-hand panel
     $("synthetic-data").hidden = mode !== "synthetic";
     $("synthetic-identity").hidden = true;
     $("synthetic-identity").replaceChildren();
@@ -139,6 +139,8 @@
       pendingBack = null;
       setBusy(false);
       render();
+      const inspector = document.querySelector(".identify-inspector");
+      if (inspector) inspector.scrollTop = 0;  // each new question starts at the top of the answer panel
       $("identify-question").focus({preventScroll:true});
     };
     currentWorker.onerror = () => {
