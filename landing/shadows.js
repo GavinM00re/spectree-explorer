@@ -1,95 +1,88 @@
 "use strict";
-// Orangutan shadows that swing on vines behind the opening screen. A click makes one lose its grip.
+// Orangutan shadows that swing past on vines behind the opening screen. A click makes one lose its grip.
 window.SpecTreeShadows = (back, front, still) => {
-  const GROUND = 2952, REACH = 195, GRAVITY = 2300;
-  // Hanging by one hand at 0,0. One flat colour, no detail.
-  const APE = `<path fill="currentColor" d="M13 2L10 -6L5 -12L2 -13L-1 -13L-4 -12L-7 -10L-11 -6L-13 -1L-13 5L-12 11L-18 18L-17 20L-23 24L-25 27L-27 31L-24 32L-31 38L-35 44L-30 46L-35 57L-36 61L-34 61L-36 64L-40 72L-40 76L-36 76L-41 83L-42 92L-36 91L-37 99L-38 107L-34 106L-36 114L-37 122L-31 120L-34 129L-34 137L-27 135L-28 142L-28 150L-25 148L-28 150L-34 155L-35 159L-33 161L-39 167L-40 171L-41 175L-35 175L-37 182L-38 190L-35 189L-39 192L-43 198L-45 202L-41 203L-45 206L-49 213L-50 217L-44 218L-47 225L-48 232L-52 232L-54 234L-55 238L-59 234L-64 233L-67 236L-69 240L-75 241L-78 242L-82 244L-83 247L-90 250L-95 255L-93 258L-99 264L-102 271L-97 272L-98 280L-98 288L-94 287L-94 295L-93 303L-87 300L-87 309L-85 317L-78 312L-73 326L-68 324L-66 332L-68 336L-67 340L-63 343L-56 345L-45 345L-34 342L-27 337L-25 335L-24 331L-25 328L-28 326L-33 324L-39 323L-40 318L-37 316L-42 310L-48 306L-44 303L-49 297L-56 293L-54 293L-60 282L-56 285L-54 285L-50 283L-47 280L-43 286L-39 289L-36 287L-32 283L-28 286L-24 288L-17 285L-14 290L-10 293L-3 289L0 294L4 296L8 294L12 290L15 292L19 294L26 291L30 295L34 297L42 292L45 298L49 301L53 298L56 294L61 306L57 311L55 314L58 316L50 319L47 321L45 324L45 325L48 327L44 333L41 341L43 341L44 346L44 350L48 355L55 359L62 360L69 361L77 361L84 358L88 354L88 350L85 347L81 344L75 341L78 336L81 338L84 339L88 324L92 328L96 328L96 312L100 313L100 297L105 297L102 290L98 282L103 280L98 274L91 270L92 268L91 267L90 267L86 263L79 260L80 257L79 256L72 254L66 253L70 250L65 247L62 246L61 230L66 233L65 227L69 233L73 231L76 228L84 235L90 232L94 236L98 237L105 232L109 236L113 237L119 226L121 228L124 228L129 215L133 217L135 218L137 202L142 204L144 205L142 188L146 189L146 173L152 175L149 158L156 160L154 152L151 144L153 140L155 136L168 123L169 119L166 116L163 115L153 124L152 123L155 108L153 104L150 103L146 105L143 117L140 106L136 105L132 106L131 110L135 124L131 131L131 138L128 141L129 144L126 147L121 154L120 158L126 158L123 162L120 169L119 172L121 173L115 178L113 182L112 185L115 187L107 190L104 192L103 196L98 195L92 197L94 195L94 194L88 190L81 187L85 184L79 179L71 176L73 175L72 175L68 169L62 164L66 164L62 157L66 157L69 156L75 153L80 148L82 142L82 137L80 132L77 128L72 125L70 118L64 111L68 108L62 103L54 100L54 98L53 97L47 95L41 95L37 91L35 90L33 90L31 91L26 95L19 93L16 94L13 96L12 101L8 102L6 103L-1 93L5 92L1 85L-4 78L-1 78L-4 63L1 64L-2 48L2 50L5 51L3 34L5 36L7 36L10 21L14 20L11 13L13 8Z"/><ellipse cx="25" cy="170" rx="105" ry="185" fill="transparent"/>`;
-  const NS = "http://www.w3.org/2000/svg";
+  const FLOOR = 2885, GRAVITY = 2300, GRIP = [150, -22], MIDDLE = [205, 270];
+  const NS = "http://www.w3.org/2000/svg", between = (a, b) => a + Math.random() * (b - a);
   const add = (parent, name, inner) => { const e = document.createElementNS(NS, "svg"); e.setAttribute("class", name); e.innerHTML = inner; parent.append(e); return e; };
-  // Place across the screen, height of the grip between the top and the ground, size, reach of the swing in scene units, seconds a swing.
-  const WIDE = [[.045, .3, .5, 60, 4.4, 1], [.41, .42, .42, 40, 3.7, -1], [.635, .22, .52, 60, 4.8, -1], [.75, .5, .56, 75, 4.2, 1], [.93, .14, .46, 50, 4, -1]];
-  const SLIM = [[.17, .42, .4, 40, 4.2, 1], [.72, .3, .38, 40, 3.6, -1]];
-  let apes = [], falling = [], bits = [], live = false, running = false, layout = null, last = 0;
+  // The climbers' round heads, ears, pear bodies and long arms in one flat colour, with each one's own hair.
+  const HANG = "M12 131L13 134L20 136L21 138L19 150L18 163L23 168L21 181L22 193L23 194L29 195L31 197L30 210L32 222L35 223L43 222L45 222L54 244L63 246L73 268L76 269L81 267L84 268L88 280L93 289L98 290L101 294L106 296L107 298L100 314L98 321L100 326L94 338L93 344L92 351L97 354L98 356L95 364L84 369L79 377L66 378L56 383L54 387L54 395L45 404L38 416L39 421L34 433L32 446L40 450L41 464L44 476L47 477L57 474L62 482L61 485L55 490L51 495L51 500L53 505L57 508L64 510L79 512L95 509L112 502L119 502L122 489L120 483L120 476L122 471L110 458L110 443L112 441L118 443L122 443L132 435L136 434L139 435L143 445L150 454L153 454L163 449L178 459L191 457L198 462L206 464L220 457L227 462L235 464L248 449L255 450L258 449L268 437L276 434L281 435L284 434L296 440L303 440L305 442L302 451L301 459L290 467L287 473L287 476L292 481L295 488L294 492L296 496L302 503L317 510L334 514L351 513L358 511L362 508L365 503L365 498L362 493L356 487L355 485L360 474L366 473L368 471L375 447L377 445L381 445L382 443L381 436L373 417L374 415L378 411L378 408L368 399L355 392L353 388L352 386L340 380L329 376L326 370L323 367L312 365L311 363L311 355L312 353L315 353L323 358L336 351L343 355L351 357L365 354L371 358L378 359L393 349L395 349L400 353L406 354L407 353L416 332L417 331L422 331L424 329L428 305L430 303L435 303L437 300L431 275L433 273L438 272L440 269L435 257L428 247L430 242L430 240L421 217L425 211L415 197L416 188L414 178L422 158L422 154L420 151L415 149L407 151L404 144L399 142L395 143L391 148L382 146L379 147L377 150L376 154L379 177L376 189L377 201L374 219L378 225L375 237L374 249L375 251L379 253L380 255L374 265L370 280L362 284L354 279L336 277L334 275L335 269L331 265L321 263L310 262L306 257L292 249L286 241L288 235L287 233L279 228L278 226L280 224L292 217L299 210L302 199L300 189L297 184L292 179L285 175L277 172L272 167L272 153L269 143L265 134L258 124L246 113L230 105L211 102L194 103L176 110L162 120L151 134L147 142L144 152L137 157L133 165L134 175L141 184L140 192L141 199L144 206L149 214L148 217L147 219L144 219L132 210L123 206L122 204L123 201L122 199L117 194L103 185L103 182L105 179L104 176L96 168L87 161L87 155L81 134L82 132L86 131L87 129L86 106L88 104L94 105L97 103L98 79L100 78L106 76L114 55L116 54L122 55L126 54L135 32L138 32L144 36L148 35L156 12L158 10L162 10L163 8L164 -3L168 -10L171 -18L171 -30L168 -38L164 -43L159 -47L153 -49L145 -48L139 -43L133 -37L129 -26L119 -23L114 -19L113 -15L114 -10L113 -8L98 1L93 6L91 11L80 17L75 20L70 26L69 32L58 38L49 46L49 49L51 54L51 56L40 70L36 77L36 81L28 91L24 96L22 103L25 107L25 109L17 120Z";
+  const FALL = "M-33 198L-32 200L-26 203L-24 205L-28 217L-29 230L-25 236L-26 249L-26 261L-24 263L-19 264L-17 265L-15 279L-12 291L-8 292L-1 289L1 289L16 305L27 305L34 312L41 317L55 313L62 320L70 323L87 314L97 318L100 325L94 338L91 353L82 355L79 356L71 364L58 364L48 368L45 373L45 380L36 390L28 402L29 407L23 418L19 431L20 433L24 435L25 437L21 450L20 461L10 472L6 481L6 487L9 491L16 493L25 493L40 488L55 479L61 482L66 481L74 458L76 457L82 458L85 455L79 434L80 431L82 430L90 430L105 422L117 431L121 432L125 432L128 435L136 433L138 434L143 445L150 454L153 454L163 449L178 459L191 457L198 462L206 464L220 457L227 462L231 464L235 464L247 449L250 448L255 450L259 449L272 433L274 432L279 435L283 434L286 427L290 424L292 425L298 430L306 433L318 425L320 425L322 426L329 444L334 445L335 447L333 464L334 471L343 472L349 480L352 483L356 484L360 483L371 489L381 492L394 493L399 491L403 488L404 482L401 473L394 466L381 455L383 450L388 449L390 446L384 420L385 418L390 415L391 411L384 402L374 392L373 386L362 378L351 371L349 364L346 362L339 360L324 360L322 359L318 353L318 349L317 343L310 325L311 322L316 320L318 316L321 314L328 317L336 318L351 313L357 317L364 318L380 307L387 311L394 312L405 293L407 292L412 292L415 291L424 268L426 267L431 268L434 266L434 240L436 238L442 237L444 234L436 210L436 208L438 206L438 203L430 180L431 177L435 175L435 172L422 150L423 147L427 145L428 142L424 136L416 127L416 119L414 110L422 88L421 85L419 82L414 81L407 83L404 76L399 74L394 76L391 80L382 78L378 80L376 83L379 109L376 120L377 132L374 140L372 152L373 154L377 156L378 158L374 171L373 184L376 186L382 186L384 189L381 206L380 213L382 217L375 226L371 231L368 239L366 240L356 240L344 245L339 240L332 237L315 241L311 233L305 230L296 230L287 233L279 228L278 226L279 224L292 217L300 208L302 197L299 187L291 178L285 175L277 172L272 167L271 152L268 140L263 130L254 120L244 112L233 106L220 103L208 102L197 103L185 106L175 110L166 116L159 123L152 131L148 140L144 152L138 155L135 159L133 166L134 173L136 178L141 183L140 192L141 200L144 206L149 214L146 223L135 228L129 232L114 233L107 235L100 240L91 237L82 237L70 244L65 238L57 235L45 240L43 240L29 223L29 221L32 218L33 216L26 194L28 191L34 190L36 188L31 163L35 157L33 133L34 120L31 109L34 84L33 81L30 79L26 78L20 80L16 76L12 74L6 76L3 83L-6 81L-10 83L-12 86L-12 90L-4 110L-6 120L-5 130L-11 141L-11 146L-19 156L-22 162L-24 169L-21 173L-20 176L-28 186Z";
+  const HAIR = [
+    "M176 104Q168 74 146 62M192 98Q190 64 176 44M208 97Q210 62 226 42M224 100Q234 74 256 66", // Valentino
+    "M196 98Q194 78 184 66M212 98Q216 78 226 68", // Beni
+    "M172 106Q160 82 142 78M188 99Q182 72 168 58M205 97V54M222 99Q228 72 242 58M238 106Q250 84 266 80", // Alba
+    "M150 124Q178 78 250 92M160 112Q196 70 262 104M176 102Q220 76 272 122", // Cinta
+    "M207 100Q203 80 210 64" // Meryl
+  ];
+  const ape = (shape, who) => `<path fill="currentColor" d="${shape}"/><path fill="none" stroke="currentColor" stroke-width="${who === 3 ? 20 : who === 4 ? 22 : 7}" stroke-linecap="round" stroke-linejoin="round" d="${HAIR[who]}"/>`;
+  // Where along the visible height each one holds on, and how much vine hangs below, so that no two in a row match.
+  const HOLD = [[.3, 330], [.85, 90], [.05, 520], [.6, 210], [.4, 60], [.95, 160], [.18, 420]];
+  let view = null, pass = null, wait = 1.2, turn = Math.floor(Math.random() * 35), side = 1, falling = [], bits = [], running = false, last = 0;
 
-  function build(list) {
-    apes.forEach(a => a.el.remove());
-    apes = list.map(([fx, fy, k, wide, period, flip], i) => {
-      const el = add(back, "ape", `<path class="vine" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><g class="body">${APE}</g>`);
-      const a = {el, fx, fy, k, wide, swing: 0, period, flip, phase: i * 1.9, angle: 0, spin: 0, drop: 0, held: true};
-      a.body = el.querySelector(".body"); a.vine = el.querySelector(".vine");
-      a.body.addEventListener("click", () => letGo(a));
-      return a;
-    });
+  // One pass: a long vine swings in from one side, crosses, and leaves on the other.
+  function begin() {
+    const who = turn % HAIR.length, [height, tail] = HOLD[turn % HOLD.length]; turn++; side = -side;
+    const k = view.phone ? between(.28, .33) : between(.36, .45), left = -view.x / view.s, right = (view.w - view.x) / view.s;
+    const half = (right - left) / 2 + 420 * k + 40, radius = half * (view.phone ? 2.1 : 1.75);
+    const y = view.top + (view.phone ? 40 : 10) + height * (FLOOR - 40 - view.top - 500 * k - (view.phone ? 40 : 10));
+    const el = add(back, "ape", `<path fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" d="M0 0V${radius}q12 ${tail * .5} -4 ${tail}"/><g class="body"><g transform="scale(${k * side} ${k}) translate(${-GRIP[0]} ${-GRIP[1]})">${ape(HANG, who)}<ellipse cx="205" cy="220" rx="190" ry="270" fill="transparent"/></g></g>`);
+    pass = {el, who, k, side, radius, x: (left + right) / 2, y: y - radius, reach: Math.asin(half / radius), time: 0, length: view.phone ? 3.6 : 4.8, angle: 0, speed: 0, held: true, body: el.querySelector(".body")};
+    const p = pass; p.body.addEventListener("click", () => letGo(p));
+    if (still.matches) { p.angle = -side * p.reach * .4; paint(p); }
   }
-  function place(view) {
-    if (!layout || layout.phone !== view.phone) build(view.phone ? SLIM : WIDE);
-    // Keep each vine where it was first hung, so that the shadows pan with the forest.
-    if (!layout || layout.w !== view.w || layout.h !== view.h) {
-      layout = view;
-      for (const a of apes) {
-        a.x = (a.fx * view.w - view.x) / view.s; a.y = view.top - 160;
-        a.length = 160 + a.fy * (GROUND - view.top - 360 * a.k); a.swing = a.wide / a.length;
-        a.vine.setAttribute("d", `M0 0Q14 ${a.length * .5} 0 ${a.length}q-8 40 5 90`);
-        paint(a);
-      }
-    }
-    live = view.live; back.style.visibility = live ? "visible" : "hidden";
-    if (live && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+  function paint(p) {
+    p.el.style.transform = `translate(${p.x}px,${p.y}px) rotate(${p.angle}rad)`;
+    p.body.setAttribute("transform", `translate(0 ${p.radius}) rotate(${(p.speed * 16).toFixed(2)})`); // the body trails the vine a little
   }
-  function paint(a) {
-    a.el.style.transform = `translate(${a.x}px,${a.y}px) rotate(${a.angle}rad)`;
-    a.body.setAttribute("transform", `translate(0 ${a.length - a.drop}) rotate(${(a.angle * 28).toFixed(2)}) scale(${a.k * a.flip} ${a.k})`);
-  }
-  function letGo(a) {
-    if (!a.held) return;
-    a.held = false; a.body.style.display = "none";
-    setTimeout(() => { a.body.style.display = ""; a.drop = a.length + 200; a.back = true; }, 6000); // another one slides down the vine
+  function letGo(p) {
+    if (!p.held) return;
+    p.held = false; p.body.remove(); // the vine swings on without it
     if (still.matches) return;
-    const reach = a.length + REACH * a.k, turn = a.angle * 1.49;
-    const el = add(front, "ape", `<g>${APE}</g>`);
-    falling.push({el, g: el.firstElementChild, k: a.k, flip: a.flip, x: a.x - Math.sin(a.angle) * reach, y: a.y + Math.cos(a.angle) * reach,
-      vx: -a.spin * reach * .8, vy: -150, r: turn, vr: (a.spin >= 0 ? 1 : -1) * (6.5 + Math.random() * 2.5), down: 0});
+    const mx = (MIDDLE[0] - GRIP[0]) * p.k * p.side, my = (MIDDLE[1] - GRIP[1]) * p.k, r = p.angle, reach = p.radius + my;
+    const el = add(back, "ape", `<g transform="scale(${p.k * p.side} ${p.k}) translate(${-MIDDLE[0]} ${-MIDDLE[1]})">${ape(FALL, p.who)}</g>`);
+    falling.push({el, k: p.k, x: p.x + mx * Math.cos(r) - reach * Math.sin(r), y: p.y + mx * Math.sin(r) + reach * Math.cos(r),
+      vx: -p.speed * reach * .55, vy: -170, r, vr: (p.speed > 0 ? -1 : 1) * between(6, 9), crashed: false});
   }
   function crash(f) {
     const greens = ["#58c472", "#2f9e58", "#8cc63f", "#f5a623"];
-    for (let i = 0; i < 9; i++) {
-      const size = .35 + Math.random() * .35, up = -Math.PI / 2 + (i - 4) * .24 + (Math.random() - .5) * .2, v = 480 + Math.random() * 380;
+    for (let i = 0; i < 10; i++) {
+      const size = between(.35, .7), up = -Math.PI / 2 + (i - 4.5) * .22 + between(-.1, .1), v = between(480, 860);
       const el = add(front, "bit", `<path fill="${greens[i % 4]}" transform="scale(${size}) translate(-27 0)" d="M0 0C14-16 40-16 54 0 40 16 14 16 0 0Z"/>`);
-      bits.push({el, x: f.x + (i - 4) * 9 * f.k, y: GROUND - 8, vx: Math.cos(up) * v, vy: Math.sin(up) * v, r: Math.random() * 6, vr: (Math.random() - .5) * 16, age: 0});
+      bits.push({el, x: f.x + (i - 4.5) * 10, y: FLOOR, vx: Math.cos(up) * v, vy: Math.sin(up) * v, r: between(0, 6), vr: between(-8, 8), age: 0});
     }
   }
   function frame(now) {
     const dt = Math.min(.04, (now - last) / 1000); last = now;
-    if (!still.matches) for (const a of apes) {
-      const w = 2 * Math.PI / a.period; a.phase += w * dt;
-      a.angle = a.swing * Math.sin(a.phase); a.spin = a.swing * w * Math.cos(a.phase);
+    if (view.live && !still.matches) {
+      wait -= dt;
+      if (wait <= 0 && !pass) { begin(); wait = between(7, 15); }
     }
-    for (const a of apes) {
-      if (a.back) { a.drop = still.matches ? 0 : Math.max(0, a.drop - 420 * dt); if (!a.drop) { a.back = false; a.held = true; } }
-      paint(a);
+    if (pass && !still.matches) {
+      const p = pass, u = (p.time += dt) / p.length;
+      p.angle = p.side * p.reach * Math.cos(Math.PI * u); p.speed = -p.side * p.reach * Math.PI / p.length * Math.sin(Math.PI * u);
+      if (u >= 1) { p.el.remove(); pass = null; } else paint(p);
     }
     falling = falling.filter(f => {
-      if (!f.down) {
-        f.vy += GRAVITY * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.r += f.vr * dt;
-        if (f.y >= GROUND - 55 * f.k) { f.y = GROUND - 55 * f.k; f.down = .001; f.r = (f.vr > 0 ? 1 : -1) * Math.PI / 2; crash(f); } // lands on its side
-      } else f.down += dt;
-      // Squash on impact, spring back, lie there a moment, fade.
-      const q = f.down ? Math.exp(-7 * f.down) * Math.cos(22 * f.down) * .45 : 0;
-      f.el.style.transform = `translate(${f.x}px,${f.y + 70 * f.k * q}px) scale(${1 + q * .6},${1 - q}) rotate(${f.r}rad)`;
-      f.g.setAttribute("transform", `scale(${f.k * f.flip} ${f.k}) translate(-10 ${-REACH - 15})`);
-      f.el.style.opacity = Math.min(1, Math.max(0, (2.2 - f.down) / .5));
-      if (f.down > 2.2) { f.el.remove(); return false; }
+      f.vy += GRAVITY * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.r += f.vr * dt;
+      f.el.style.transform = `translate(${f.x}px,${f.y}px) rotate(${f.r}rad)`;
+      if (!f.crashed && f.y > FLOOR) { f.crashed = true; crash(f); }
+      if (f.y > FLOOR + 260) { f.el.remove(); return false; } // out of sight behind the leaves and the ground
       return true;
     });
     bits = bits.filter(b => {
-      b.age += dt; b.vy += 1000 * dt; b.vx *= 1 - 1.4 * dt; b.vy = Math.min(b.vy, 210); b.vr *= 1 - .8 * dt;
+      b.age += dt; b.vy = Math.min(b.vy + 1000 * dt, 210); b.vx *= 1 - 1.4 * dt; b.vr *= 1 - .8 * dt;
       b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt;
       b.el.style.transform = `translate(${b.x}px,${b.y}px) rotate(${b.r}rad)`; b.el.style.opacity = Math.min(1, (1.9 - b.age) / .5);
-      if (b.age > 1.9 || (b.vy > 0 && b.y > GROUND + 12)) { b.el.remove(); return false; }
+      if (b.age > 1.9 || (b.vy > 0 && b.y > 2964)) { b.el.remove(); return false; }
       return true;
     });
-    running = live || falling.length > 0 || bits.length > 0;
+    running = view.live || falling.length > 0 || bits.length > 0;
     if (running) requestAnimationFrame(frame);
+  }
+  function place(next) {
+    view = next; back.style.visibility = view.live ? "visible" : "hidden";
+    if (still.matches && !pass) begin(); // without motion, one just hangs there
+    if (view.live && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
   }
   return {place};
 };
