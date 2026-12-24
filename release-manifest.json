@@ -586,8 +586,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 8560,
-      "sha256": "d84e2178b02bea332a6f999befab8e017eb5e30fbc4cbddf56f4dd2156f15b8c"
+      "bytes": 8420,
+      "sha256": "ca75fc19512b6fa9028a77d9008ada4c7e806a90689a9529bf7c963801eb6636"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -680,9 +680,19 @@
       "sha256": "7eaf7e1015a778cf2852243221973255a673b61a58af646dc3e971cccb6fe07a"
     },
     {
+      "path": "landing/valentino.png",
+      "bytes": 10871,
+      "sha256": "25499a149fb15faa04d5c1a16e5190402fee2f0b6a5f82812deb3faab7341222"
+    },
+    {
+      "path": "landing/valentino.svg",
+      "bytes": 2570,
+      "sha256": "3998b0661a2d8e13f86a4e1fd2eed5bb9d552c319cfd2c46679b63828722154a"
+    },
+    {
       "path": "orangutan-jungle-school.html",
-      "bytes": 4137,
-      "sha256": "1d7a94d2d83c15933271097b4f44d17ea3ae1c086e0eb19be1803db045e05110"
+      "bytes": 4264,
+      "sha256": "fdbdb0cbd22e947d77c478d38b8097331806c4d8b4ab94d17ee9f6fd3a52d042"
     },
     {
       "path": "scripts/stamp-release.cjs",
@@ -706,8 +716,8 @@
     },
     {
       "path": "v7_map/architecture.html",
-      "bytes": 8148,
-      "sha256": "0481545bd006f08910cdcdd6f42fa4e60f77503b6686e840b902ef50f9da3fe3"
+      "bytes": 8016,
+      "sha256": "bdac5ad4b00be9273cd2e05eccb52a77d50e2dcbf7ad4a05474e1dd7f3172a9e"
     },
     {
       "path": "v7_map/climb-art.js",
@@ -781,8 +791,8 @@
     },
     {
       "path": "v7_map/identification.html",
-      "bytes": 7962,
-      "sha256": "c3109c77dec4b5434ccf23aa1ffda7f70368656bf5b5719ab3d994f3116e406c"
+      "bytes": 7830,
+      "sha256": "16f04c8857adf1ea8aa08b3475f494239864e341de992cf3831e7958f8be3d2b"
     },
     {
       "path": "v7_map/identification.js",
@@ -791,8 +801,8 @@
     },
     {
       "path": "v7_map/index.html",
-      "bytes": 1723,
-      "sha256": "55c242473b4b370e7f0d8faadf89d3aaabe8671ef94615278816dda6685520c5"
+      "bytes": 1591,
+      "sha256": "fe95a54af7eaf1e9d827446aa447cc4aee9346931a78f215f50b59051ccad047"
     },
     {
       "path": "v7_map/mode-nav.css",
@@ -831,8 +841,8 @@
     },
     {
       "path": "v7_map/paths.html",
-      "bytes": 2161,
-      "sha256": "e5a8e21e9ba8d2062447bf527ab1e787791da2392c30b1782223fec518eb82ea"
+      "bytes": 2029,
+      "sha256": "0629831684ae6f97de0913a564c7ae53de967e4f8c284a48718ea46fd0875535"
     },
     {
       "path": "v7_map/polish.css",
