@@ -4,23 +4,19 @@ window.SpecTreeSchool = (sheet, art, still) => {
   // The real photo on the back of each coin, shown with permission. A coin without an entry here stays on its drawing.
   const CREDIT = "© BOS Foundation", HASH = "#jungle-school";
   const PHOTOS = Object.fromEntries(["valentino", "beni", "alba", "cinta", "meryl"].map(k => [k, {src: `landing/photos/${k}.jpg`, credit: CREDIT}]));
+  const WIKI = "https://orangutan-jungle-school.fandom.com/wiki/"; // each coin leads to its orangutan's page there
   const FLIP = 700, HOLD = 2000, STEP = 350, WAIT = 750; // ms: one flip, time on the photo, delay from one coin to the next, time for the sheet to arrive
   const row = sheet.querySelector(".coins"), credit = sheet.querySelector(".credit"), name = k => art.names[k];
   row.innerHTML = art.kinds.orangutan.map(k => {
     const front = `<svg viewBox="65 15 270 270" aria-hidden="true">${art.spr[k].idle}</svg>`;
-    const coin = PHOTOS[k]
-      ? `<button class="coin" type="button" aria-pressed="false" aria-label="Show the real photo of ${name(k)}"><span class="disc">${front}<img alt=""></span></button>`
-      : `<span class="coin"><span class="disc">${front}</span></span>`;
-    return `<figure>${coin}<figcaption>${name(k)}</figcaption></figure>`;
+    return `<a class="coin" href="${WIKI + name(k)}" target="_blank" rel="noopener" title="${name(k)} on the Orangutan Jungle School Wiki"><span class="disc">${front}${PHOTOS[k] ? `<img alt="">` : ""}</span><b>${name(k)}</b></a>`;
   }).join("");
   const credits = [...new Set(Object.values(PHOTOS).map(p => p.credit).filter(Boolean))];
   credit.textContent = "Photos: " + credits.join(", "); credit.hidden = !credits.length;
-  const coins = [...row.querySelectorAll("button")], shown = art.kinds.orangutan.filter(k => PHOTOS[k]);
-  if (!matchMedia("(hover: hover)").matches) // touch screens: tap to flip, tap again to flip back
-    for (const c of coins) c.addEventListener("click", () => c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") !== "true"));
+  const coins = [...row.querySelectorAll(".coin")].filter(c => c.querySelector("img")), shown = art.kinds.orangutan.filter(k => PHOTOS[k]);
 
   let timers = [], visit = 0;
-  function reset() { visit++; timers.forEach(clearTimeout); timers = []; for (const c of coins) { c.classList.remove("shown"); c.setAttribute("aria-pressed", "false"); } }
+  function reset() { visit++; timers.forEach(clearTimeout); timers = []; for (const c of coins) c.classList.remove("shown"); }
   // The coins turn to their photos one after another, wait, and turn back.
   async function flip() {
     reset(); const mine = visit;

@@ -586,8 +586,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 12893,
-      "sha256": "789a19953cc55f3e68d0f08e8c5de6326d7155d27fe6d7b1c91adc96a01b1a7d"
+      "bytes": 13201,
+      "sha256": "51a591f65d0c3f41455f31683d3cc5ff222dd103b7931ac5ccdea6357c6cf018"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -616,13 +616,13 @@
     },
     {
       "path": "landing/landing.css",
-      "bytes": 19521,
-      "sha256": "8d0d3003929717a3410fecb4ed28d89760030193614aceb125d9b93369f3e2f2"
+      "bytes": 19984,
+      "sha256": "02ebfbd16ac6a8300e67a43caa0e627331eacfcf7de976b9ebb373d9c4633a9a"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 30320,
-      "sha256": "3db4b3a95feed077a1acf0893f4ad61adc032c3ea0624758d1b57208867d752a"
+      "bytes": 31128,
+      "sha256": "97bfe9a43b937ede63b0d48527531395c89c41b9ece4413b2e9d883a73c74ada"
     },
     {
       "path": "landing/lesson.js",
@@ -636,13 +636,13 @@
     },
     {
       "path": "landing/school.css",
-      "bytes": 3766,
-      "sha256": "d0a60069ffd3ab639c2b22c9ee01b844bcdf66679c6bbb31fac43b1d3a84d94e"
+      "bytes": 3910,
+      "sha256": "9a65509073b8ad2aa7d54002290dda841f65227fecd5ad1ec01b9682378fa8d3"
     },
     {
       "path": "landing/school.js",
-      "bytes": 4294,
-      "sha256": "ede886474ac4c12e690d21cf1e1540500fb3a23ce170ece38c3f68e7bbc50997"
+      "bytes": 4053,
+      "sha256": "bcf246bbdbb02f02c4b7c482bab9fb82f2410eebfe5547adfada1782ba3ccc02"
     },
     {
       "path": "landing/photos/alba.jpg",

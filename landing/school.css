@@ -14,26 +14,26 @@
 .page{padding:clamp(26px,4vw,44px) clamp(20px,5vw,48px) clamp(28px,5vw,48px)}
 .page>:not(.coins,.credit){max-width:640px;margin-inline:auto}
 .sheet h2,.sheet h3,.sheet .donate{font-family:Fredoka,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;font-weight:600;line-height:1.1}
-.sheet h2{margin:0 0 18px;padding-right:44px;font-size:clamp(30px,5vw,46px)}
-.sheet h3{margin:32px 0 10px;font-size:28px}
-.sheet p{margin:0 0 16px}
+.sheet h2{margin:0 0 18px;padding-inline:44px;font-size:clamp(30px,5vw,46px);text-align:center;text-wrap:balance}
+.sheet h3{margin:32px 0 10px;font-size:28px;text-align:center}
+.sheet p{margin:0 0 16px;text-align:justify}
+@media(max-width:600px){.sheet p{-webkit-hyphens:auto;hyphens:auto}}
 .sheet a{color:#8f4200}
 .sheet :is(a,button):focus-visible{outline:3px solid #b4470a;outline-offset:3px}
 .sheet .coins{display:flex;flex-wrap:wrap;justify-content:center;gap:18px clamp(10px,2vw,20px);margin:26px 0 28px}
-.sheet figure{flex:0 0 auto;width:clamp(84px,25vw,154px);margin:0;text-align:center}
-.sheet figcaption{margin-top:8px;font:600 clamp(17px,2.4vw,21px)/1.2 Fredoka,"Arial Rounded MT Bold","Trebuchet MS",sans-serif}
-.sheet .coin{display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;perspective:700px;-webkit-tap-highlight-color:transparent}
-.sheet button.coin{cursor:pointer}
-.sheet .disc{position:relative;display:block;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.45,.05,.35,1);pointer-events:none}
+.sheet .coin b{display:block;margin-top:8px;font:600 clamp(17px,2.4vw,21px)/1.2 Fredoka,"Arial Rounded MT Bold","Trebuchet MS",sans-serif}
+.sheet .coin{flex:0 0 auto;width:clamp(84px,25vw,154px);border-radius:24px;color:inherit;text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.sheet .coin:hover b{text-decoration:underline}
+.sheet .disc{position:relative;display:block;aspect-ratio:1;transform-style:preserve-3d;transform:perspective(700px);transition:transform .7s cubic-bezier(.45,.05,.35,1);pointer-events:none}
 .sheet .disc>*{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;background:#9cc9e8;object-fit:cover;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .sheet .disc img{transform:rotateY(180deg)}
-.sheet .coin.shown .disc,.sheet button.coin[aria-pressed=true] .disc,.sheet button.coin:focus-visible .disc{transform:rotateY(180deg)}
-@media(hover:hover){.sheet button.coin:hover .disc{transform:rotateY(180deg)}}
+.sheet .coin.shown .disc,.sheet .coin:focus-visible .disc{transform:perspective(700px) rotateY(180deg)}
+@media(hover:hover){.sheet .coin:hover .disc{transform:perspective(700px) rotateY(180deg)}}
 @media(prefers-reduced-motion:reduce){.sheet .disc{transition:none}}
 .sheet .credit{margin:-14px 0 24px;text-align:center;font-size:14px}
 .sheet .note{padding:14px 18px;border-radius:16px;background:#fbe3bd}
 .sheet .note b{font-weight:800}
-.sheet .ways{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin:20px 0 0}
+.sheet .ways{text-align:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 22px;margin:20px auto 0}
 .sheet .donate{padding:13px 26px;border-radius:99px;background:#f28c28;color:#2a1503;font-size:20px;text-decoration:none}
 .sheet .donate:hover{background:#ffa64d}
 @media(prefers-reduced-motion:reduce){.sheet,.sheet::backdrop{animation:none!important}}
