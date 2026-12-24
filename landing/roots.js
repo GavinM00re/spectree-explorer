@@ -3,7 +3,8 @@
 // Everything is drawn in scene units, in line with the trunk (x = 700) and the ground (y = 2990).
 window.SpecTreeRoots = (layer, under) => {
   const GROUND = 2990, X = 700, SHADES = ["#5a3423", "#482b20", "#3b251e", "#30211d", "#271e1d"]; // the trunk's brown, then darker for roots farther behind
-  const [left, right] = under.querySelectorAll(".node"), card = under.querySelector(".card");
+  const [left, right] = under.querySelectorAll(".node"), choices = [...under.querySelectorAll(".choice")], cards = under.querySelectorAll(".card"), forks = under.querySelector(".forks");
+  forks.innerHTML = "<path/>".repeat(choices.length);
   const n = v => v.toFixed(1);
 
   // The same roots every time: a fixed list of chances instead of new ones on each visit.
@@ -94,13 +95,23 @@ window.SpecTreeRoots = (layer, under) => {
       under.style.opacity = Math.max(0, dig * 2 - 1);
       if (!dig) return;
       // Sizes on screen once the view has arrived, at the scale it arrives with.
-      const screen = y => h / 2 + (y - c) * s, reach = phone ? w * .3 : Math.min(440, w * .25), depth = Math.min(phone ? 250 : 300, h * (h < 520 ? .25 : .32)), gap = phone ? 42 : 46;
+      const screen = y => h / 2 + (y - c) * s, reach = phone ? w * .3 : Math.min(440, w * .25), depth = Math.min(phone ? 250 : 300, h * (h < 520 ? .25 : .32));
       const key = [reach / deep, depth / deep].map(n).join();
       if (key !== drawn) { drawn = key; draw(reach / deep, depth / deep); }
       const middle = x + X * s, y = screen(GROUND + depth / deep);
       for (const [el, side] of [[left, -1], [right, 1]]) { el.style.left = `${middle + side * reach}px`; el.style.top = `${y}px`; }
-      const wide = phone ? w - 28 : Math.min(460, w * (h < 520 ? .56 : .42));
-      card.style.width = `${wide}px`; card.style.left = `${Math.max(14, middle - reach - wide / 2)}px`; card.style.top = `${y + gap}px`;
+      // The left root's own split: three choices in a row below it, and the open one's text below them.
+      const between = phone ? 8 : 16, widths = choices.map(c => c.offsetWidth), row = widths.reduce((a, b) => a + b, between * (choices.length - 1));
+      const from = middle - reach, start = Math.max(14, from - row / 2), drop = phone ? 92 : h < 520 ? 66 : 118, tall = Math.max(...choices.map(c => c.offsetHeight));
+      forks.style.left = `${from}px`; forks.style.top = `${y}px`; forks.style.height = `${drop}px`;
+      let at = start;
+      choices.forEach((c, i) => {
+        const to = at + widths[i] / 2 - from; at += widths[i] + between;
+        c.style.left = `${from + to}px`; c.style.top = `${y + drop}px`;
+        const points = Array.from({length: 25}, (_, k) => { const u = k / 24, v = 1 - u; return [to * (3 * v * u * u * .9 + u * u * u + 3 * v * v * u * .1), drop * (3 * v * v * u * .55 + 3 * v * u * u * .5 + u * u * u)]; });
+        forks.children[i].setAttribute("d", shape(points, 24, 11).slice(9, -3));
+      });
+      for (const card of cards) { card.style.width = `${row}px`; card.style.left = `${start}px`; card.style.top = `${y + drop + tall / 2 + 14}px`; }
     }
   };
 };

@@ -376,11 +376,22 @@
 
   // About the Project moves the view underground. The page itself does not scroll, so the climb stays locked.
   const under = () => body.classList.contains("under"), project = $("project");
-  const about = explains(project, $("project-card"), on => body.classList.toggle("told-project", on));
+  // Choosing it splits its root three ways. One of the three is open at a time, like the branches of a decision tree.
+  const choices = [...document.querySelectorAll(".choice")];
+  const tell = chosen => choices.forEach((c, i) => {
+    c.setAttribute("aria-expanded", c === chosen); $(c.getAttribute("aria-controls")).classList.toggle("on", c === chosen);
+    document.querySelectorAll(".forks path")[i].classList.toggle("on", c === chosen);
+  });
+  const split = on => { body.classList.toggle("split", on); project.setAttribute("aria-expanded", on); if (!on) tell(null); };
+  project.onclick = () => split(!body.classList.contains("split"));
+  for (const c of choices) {
+    c.onclick = () => tell(c);
+    c.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && c.getAttribute("aria-expanded") !== "true") tell(c); });
+  }
   async function moveTo(depth) {
     if (digging || dig === depth || (depth && phase !== "open")) return;
     digging = true; const from = dig;
-    if (depth) body.classList.add("under"); else about.open(false);
+    if (depth) body.classList.add("under"); else split(false);
     await tween(1300, u => { dig = from + (depth - from) * ease(u); draw(); });
     if (!depth) body.classList.remove("under");
     digging = false; (depth ? project : $("dig")).focus({preventScroll: true});
