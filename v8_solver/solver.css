@@ -1,0 +1,48 @@
+/* v8 structure solver: reuses the v7 identification layout and adds the engine banner, row editor and structure grid. */
+.v8-engine{display:flex;align-items:center;gap:9px;margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#fff6e8;border:1px solid #ecd3a8;color:#7a5520;font-size:12px}
+.v8-engine.on{background:#eaf5ee;border-color:#a7cbbc;color:#205b45}
+.v8-dot{width:9px;height:9px;border-radius:50%;background:#d39b45;flex-shrink:0}.v8-engine.on .v8-dot{background:#3d856d}
+.v8-start h2{margin-top:4px}
+.v8-row{display:flex;gap:10px;margin:8px 0 6px}.v8-row input{flex:1;font-size:16px;letter-spacing:.5px}.v8-row button{width:auto;margin:0}
+.v8-disabled{opacity:.55}
+.v8-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.v8-settings{font-size:12px;color:#526c78;margin:10px 0 4px}.v8-settings summary{cursor:pointer;color:#376e82}.v8-settings label{display:block;margin:10px 0 4px}.v8-settings input[type=number]{width:110px}
+.v8-check{display:flex!important;gap:8px;align-items:flex-start}.v8-check input{width:auto;margin:2px 0}
+.v8-offline{margin:16px 0;padding:14px 16px;border-radius:9px;background:#f6f2ea;color:#5c4b33;font-size:12px;line-height:1.6}.v8-offline p{margin:0 0 8px}
+.v8-offline pre,.v8-how,.v8-json{background:#17313c;color:#e6f1f4;border-radius:7px;padding:10px 12px;font-size:11px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+.v8-json{width:100%;font-family:ui-monospace,Consolas,monospace}
+.v8-runs{margin-top:20px;border-top:1px solid #e7ecee;padding-top:14px}
+.v8-run-list{display:grid;gap:9px;margin-top:10px}
+.v8-run{display:block;width:100%;text-align:left;padding:13px 15px;background:#f7fafb;border:1px solid #d4e1e7;border-radius:10px}
+.v8-run:hover{border-color:#6a9ab0;background:#fcfefe}.v8-run strong{display:block;font-size:14px;color:#23516a}.v8-run small{display:block;color:#69808b;font-size:11px;line-height:1.55;margin-top:4px}
+.v8-form{margin:10px 0}
+.v8-rows{display:grid;gap:10px}
+.v8-rowcard{border:1px solid #dde6e9;border-radius:9px;padding:10px 12px 12px;margin:0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.v8-rowcard legend{font-size:10px;color:#7d919a;padding:0 4px;letter-spacing:1px;text-transform:uppercase}
+.v8-field{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#526c78;min-width:90px}
+.v8-field input,.v8-field select{font-size:12px;padding:6px 8px}
+.v8-field.v8-number input,.v8-field.v8-int input{width:96px}.v8-field.v8-text input{width:70px}
+.v8-field.v8-check{flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:6px}.v8-field.v8-check input{width:auto;margin:0}
+.v8-field.v8-atoms{flex-basis:100%}
+.v8-chips{display:flex;flex-wrap:wrap;gap:4px}
+.v8-chip{font-size:11px;padding:4px 7px;min-width:34px;background:#f7fafb;border:1px solid #d4e1e7;border-radius:5px}
+.v8-chip[aria-pressed=true]{background:#e3f2ed;border-color:#3d856d;color:#215c46;font-weight:600}
+.v8-remove{font-size:10px;padding:4px 8px;margin-left:auto;color:#8a5a4c;background:none;border:1px solid #e6cfc7}
+.v8-add{font-size:11px;padding:6px 10px;margin-top:10px}
+.v8-raw{font-size:11px;margin-top:10px;color:#526c78}.v8-raw summary{cursor:pointer}
+.identify-controls #v8-skip{flex:.7}
+.v8-other-list{display:grid;gap:6px;margin-top:10px}.v8-other-list button{text-align:left;font-size:11px;padding:7px 10px}
+.v8-note{font-size:11px;color:#7a8e97;line-height:1.55;margin:6px 0}
+.v8-fills{list-style:none;padding:0;margin:8px 0;font-size:12px}.v8-fills li{border-bottom:1px solid #edf1f3;padding:6px 0}.v8-fills summary{cursor:pointer;color:#2f6a55;font-weight:550}
+.v8-analysis{font-size:11px;color:#617883;margin-top:8px}.v8-analysis summary{cursor:pointer}.v8-analysis ul{padding-left:18px;line-height:1.55}
+.v8-structure-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:520px;overflow:auto;margin-top:8px}
+.v8-structure{margin:0;border:1px solid #e3eaed;border-radius:9px;padding:6px;background:#fff}
+.v8-structure canvas{width:100%;height:auto;display:block}
+.v8-structure figcaption{font-family:ui-monospace,Consolas,monospace;font-size:9.5px;color:#5f7680;overflow-wrap:anywhere;text-align:center;margin-top:3px}
+.v8-answer{font-size:13px;color:#2f5f72}.v8-answer-list{font-size:11.5px;color:#35596a;padding-left:20px;line-height:1.6;max-height:240px;overflow:auto;font-family:ui-monospace,Consolas,monospace}
+/* One scrolling column instead of the v7 two-pane split. */
+body.climbing.v8-page .identify-inspector{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin;gap:12px}
+body.climbing.v8-page .identify-inspector>*,body.climbing.v8-page #v8-work>*{flex:none;margin:0}
+body.climbing.v8-page #v8-work{display:flex;flex-direction:column;gap:12px}
+body.climbing.v8-page .v8-engine{box-shadow:0 4px 0 rgba(15,46,48,.2)}
+body.climbing.v8-page .identify-question-card,body.climbing.v8-page .identify-history{box-shadow:0 4px 0 rgba(15,46,48,.2)}

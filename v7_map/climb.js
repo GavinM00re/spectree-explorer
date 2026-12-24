@@ -124,7 +124,7 @@
       else { let step = 0; setPose("climbA"); timer = setInterval(() => setPose(++step % 2 ? "climbB" : "climbA"), species === "gibbon" ? 120 : 170); }
       setTimeout(() => { if (id !== moveId) return; clearInterval(timer); setPose(endPose); if (after) after(); }, time() + 40);
     }
-    // update({height, neff, phase, via, name}): phase is "ask", "top" (confident stop) or "stuck" (any other stop);
+    // update({height, neff, phase, via, name, label}): label replaces the "compounds still fit" line; phase is "ask", "top" (confident stop) or "stuck" (any other stop);
     // via is "start", "answer" or "back".
     function update(next) {
       const height = Math.max(0, Math.min(1, Number(next.height) || 0));
@@ -133,7 +133,7 @@
       const dropped = next.via === "answer" && y > curY + 8;
       bandText.textContent = top ? "Clouds" : BANDS[bandOf(height)];
       heightText.textContent = `Height ${Math.round(height * 100)}%`;
-      leftText.textContent = next.neff < 1.5 ? "1 compound still fits" : `About ${Math.round(next.neff).toLocaleString("en-US")} compounds still fit`;
+      leftText.textContent = next.label || (next.neff < 1.5 ? "1 compound still fits" : `About ${Math.round(next.neff).toLocaleString("en-US")} compounds still fit`);
       dot.style.top = `${(y - TOP_Y) / (YS[0] - TOP_Y) * 100}%`;
       const endPose = top ? "celebrate" : next.phase === "stuck" ? "shrug" : next.via === "start" ? "idle" : "ask";
       const line = top ? (String(next.name).length <= 28 ? `${species === "gibbon" ? "I say" : "It’s"} ${next.name}!` : species === "gibbon" ? "Only one left!" : "I found it!") : next.phase === "stuck" ? "This is my best guess so far." : dropped ? "Whoa, that made me less sure!" : "";

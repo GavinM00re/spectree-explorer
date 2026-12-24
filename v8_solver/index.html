@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SpecTree · v8 Structure Solver</title>
+  <link rel="icon" type="image/svg+xml" href="../landing/valentino.svg">
+  <link rel="apple-touch-icon" href="../landing/valentino.png">
+  <link rel="stylesheet" href="../v7_map/styles.css?v=1fbbd1c4">
+  <link rel="stylesheet" href="../v7_map/mode-nav.css?v=d8ad6efb">
+  <link rel="stylesheet" href="../v7_map/identification.css?v=046d6fca">
+  <link rel="stylesheet" href="../v7_map/climb.css?v=d4a07477">
+  <link rel="stylesheet" href="../v7_map/polish.css?v=fc87367e">
+  <link rel="stylesheet" href="solver.css?v=6ff89538">
+  <script defer src="../v7_map/vendor/smiles-drawer-1.2.0.min.js?v=c7050f9a"></script>
+  <script defer src="../v7_map/climb-art.js?v=bee328c1"></script>
+  <script defer src="../v7_map/climb.js?v=720f67f2"></script>
+  <script defer src="solver.js?v=fe109c85"></script>
+</head>
+<body class="identification-page climbing v8-page">
+  <a class="skip-link" href="#v8-main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="../" aria-label="SpecTree home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 24V8h18M7 16h12M19 16v8"/></svg><strong>SpecTree</strong><span class="version">v8</span></a>
+  </header>
+  <main id="v8-main" class="identify-main">
+    <section id="identify-session">
+      <div class="identify-session-heading"><div><div class="section-eyebrow" id="v8-mode">STRUCTURE SOLVER</div><h1>Structure Solver</h1><p id="v8-sub">Builds every structure that fits your formula and spectra. No library.</p></div><div class="identify-actions"><button id="v8-restart" type="button">Restart</button><button id="v8-home" type="button">Home</button></div></div>
+      <div class="identify-grid">
+        <div id="climb"></div>
+        <section class="identify-inspector" aria-label="Structure solver" data-climb-avoid>
+          <div id="v8-engine" class="v8-engine" role="status"><span class="v8-dot"></span><span id="v8-engine-text">Looking for the v8 engine…</span></div>
+
+          <section id="v8-start" class="identify-question-card v8-start">
+            <h2>Start from a formula</h2>
+            <p class="identify-unit">Enter the confirmed neutral formula (C, H, N and O only). The engine then asks for your 13C, DEPT, HSQC, 1H, COSY, HMBC and IR observations one at a time.</p>
+            <form id="v8-start-form" class="v8-row">
+              <label class="v8-sr" for="v8-formula">Molecular formula</label>
+              <input id="v8-formula" name="formula" autocomplete="off" spellcheck="false" placeholder="For example, C4H8O2" required>
+              <button class="primary" id="v8-start-button" type="submit">Start</button>
+            </form>
+            <details class="v8-settings"><summary>Search settings</summary>
+              <label for="v8-time">Seconds per proof step</label><input id="v8-time" type="number" min="1" max="300" value="20">
+              <label class="v8-check"><input id="v8-tier2" type="checkbox"> Also use tier 2 rules (named shift rules with known exceptions)</label>
+            </details>
+            <div id="v8-offline" class="v8-offline" hidden>
+              <p><strong>The engine is not running on this computer.</strong> It is Python, so it runs beside this page. In the SpecTree folder's <code>v8</code> directory, run:</p>
+              <pre>.\.venv\Scripts\python.exe -m spectree8.web</pre>
+              <p>Then reload this page. Or open a stored run below, which needs no engine.</p>
+            </div>
+            <div class="v8-runs"><div class="section-eyebrow">STORED RUNS</div><div id="v8-run-list" class="v8-run-list"></div></div>
+          </section>
+
+          <div id="v8-work" hidden>
+            <div class="identify-question-card">
+              <div class="identify-question-meta"><span id="v8-tech" class="identify-tech"></span><span id="v8-step"></span></div>
+              <h2 id="v8-question" tabindex="-1"></h2>
+              <p id="v8-hint" class="identify-unit"></p>
+              <div id="v8-form" class="v8-form"></div>
+              <p id="v8-status" class="identify-status" role="status"></p>
+              <div class="identify-controls"><button id="v8-back" type="button" disabled>← Back</button><button id="v8-skip" type="button">Skip</button><button id="v8-next" class="primary" type="button">Next →</button></div>
+              <details id="v8-other" class="question-help"><summary>Answer a different question</summary><div id="v8-other-list" class="v8-other-list"></div></details>
+            </div>
+            <section class="identify-history v8-proved" aria-label="What the last answer proved"><div class="section-eyebrow">WHAT THIS ANSWER PROVED</div><div id="v8-proved"></div></section>
+            <section class="identify-history v8-structures" aria-label="Structures that still fit"><div class="section-eyebrow">STRUCTURES THAT STILL FIT <span id="v8-count"></span></div><p id="v8-count-note" class="v8-note"></p><div id="v8-structure-list" class="v8-structure-list"></div></section>
+            <section class="identify-history" aria-label="Path steps"><div class="section-eyebrow">PATH STEPS <span id="v8-history-count"></span></div><ol id="v8-history"></ol></section>
+          </div>
+        </section>
+      </div>
+    </section>
+    <p id="v8-error" class="identify-error" role="alert" hidden></p>
+    <footer class="identify-footer"><span>v8 proof engine: every count is proved by a SAT solver and checked, or labelled as a lower bound</span><span id="v8-footer-where">Runs on this computer · nothing is uploaded</span></footer>
+  </main>
+</body>
+</html>
