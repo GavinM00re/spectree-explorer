@@ -582,7 +582,7 @@
     {
       "path": "index.html",
       "bytes": 8452,
-      "sha256": "4a3424b2ebaeba39c721241164d4d169f3d49a00e2c00ce084a68502e1b9e805"
+      "sha256": "4131a3d55732a0b23447e667dbea4fb627dfff127525c56ba09796fa43061eb4"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -672,7 +672,7 @@
     {
       "path": "orangutan-jungle-school.html",
       "bytes": 4137,
-      "sha256": "3e06f59383ccf501458e80547a6ec17e6d947219893d51b89ba5ddb8a2c17b3c"
+      "sha256": "59586eb7b9ed942bfc38e4edd04f5e1e9e0993434200d298568f06d0ac80f2e6"
     },
     {
       "path": "scripts/stamp-release.cjs",
@@ -736,8 +736,8 @@
     },
     {
       "path": "v7_map/climb-art.js",
-      "bytes": 831457,
-      "sha256": "2a1dae5e2189efc23f3e4914b763a3ec0a67a1eea1b9dab75809972e56d2c352"
+      "bytes": 839563,
+      "sha256": "79f92aed19e20d387c00567430857a77ce80cd5cc05e14cf60e6b4760288afd5"
     },
     {
       "path": "v7_map/climb.css",
@@ -772,7 +772,7 @@
     {
       "path": "v7_map/identification.html",
       "bytes": 7962,
-      "sha256": "726d25f08c357724cb1b3919ed9eef7e427dcf02cd5464a716a690984a639fac"
+      "sha256": "f29a6a1e68b32fd761fa9bf0983a3e306fd0fddafddb0f81263c9538a261bdd3"
     },
     {
       "path": "v7_map/identification.js",
@@ -782,7 +782,7 @@
     {
       "path": "v7_map/index.html",
       "bytes": 1723,
-      "sha256": "35ce38dad4bdfc3f129ddb6c3f38aeb4824f8dff6670bfb4d15fbf0ddfd2f9d1"
+      "sha256": "2e3d1c2424083dce5f6afaf23c1f970ed49f5ae74e3f6ed23ab577460cc973b0"
     },
     {
       "path": "v7_map/mode-nav.css",
