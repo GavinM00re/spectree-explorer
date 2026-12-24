@@ -37,6 +37,7 @@
   // The wings are clipped along the edges of the trunk, so a climber inside one looks as if it is behind the tree.
   const wings = ["left", "right"].map(side => { const w = document.createElement("div"); w.className = `wing ${side}`; main.append(w); return w; });
   const shade = document.createElement("div"); shade.className = "layer"; shade.dataset.k = "shade"; main.before(shade); layers.push(shade);
+  if (window.SpecTreeBirds) window.SpecTreeBirds(main, still);
 
   // Signs sit above the scene so that they can be read and clicked; they track the tree in screen space.
   const signs = FINDS.map(f => {

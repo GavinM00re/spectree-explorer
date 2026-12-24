@@ -25,6 +25,11 @@
       "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
     },
     {
+      "path": "README.md",
+      "bytes": 7299,
+      "sha256": "933f8981cb902aae2fa9e2bc04f26df3f2c208a4a22be04d93e202937a76e1d8"
+    },
+    {
       "path": "akinator_v7/molecules/chunk_000.js",
       "bytes": 906626,
       "sha256": "031e05208304b76b658026af8fab9df3c4888b4950c09a8286c3ba91d3c5efa4"
@@ -565,11 +570,6 @@
       "sha256": "a288f931414f9118244803916592a68df844d3c387a76cf0c08ff64fbb2d0278"
     },
     {
-      "path": "docs/images/home-preview.png",
-      "bytes": 75498,
-      "sha256": "8fccc428763954e0e212aeea4ecc9252532c83dd2a2f379eea2bae333d1afd81"
-    },
-    {
       "path": "docs/LAUNCH.md",
       "bytes": 3503,
       "sha256": "02d492fc8cbb1206879f2308e9d3e4f464ecb6ecb5a4c224aac894a645560b6e"
@@ -580,9 +580,14 @@
       "sha256": "a85f5c321b9b3392c2a61bc37aad26ff7ec658f82e8b9e025162218686feb575"
     },
     {
+      "path": "docs/images/home-preview.png",
+      "bytes": 75498,
+      "sha256": "8fccc428763954e0e212aeea4ecc9252532c83dd2a2f379eea2bae333d1afd81"
+    },
+    {
       "path": "index.html",
-      "bytes": 8452,
-      "sha256": "32144dcd64dcfec3d9b061526ff3ea9a97218270cf6a72f087f93ad18dded9d7"
+      "bytes": 8560,
+      "sha256": "d84e2178b02bea332a6f999befab8e017eb5e30fbc4cbddf56f4dd2156f15b8c"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -595,24 +600,34 @@
       "sha256": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015"
     },
     {
-      "path": "landing/fredoka-latin-wght-normal.woff2",
-      "bytes": 29732,
-      "sha256": "99d6c78e043710d4f83ed90716779798b7b04eb690f73e0ad0e8f32d1f0e98c2"
-    },
-    {
       "path": "landing/about.css",
       "bytes": 2448,
       "sha256": "f934ae7d66c811ff916cd380b47d409527031c7fab47283021feea2aa8f17304"
     },
     {
+      "path": "landing/birds-art.js",
+      "bytes": 92503,
+      "sha256": "162fcb4ee600eb0009f05aa1b8d183e9003ce7ad9f2f2316c37b036877c67759"
+    },
+    {
+      "path": "landing/birds.js",
+      "bytes": 5110,
+      "sha256": "977012a67c90417dc92b998206ee2d60a253445c8849c69e2e1c4893b1732fad"
+    },
+    {
+      "path": "landing/fredoka-latin-wght-normal.woff2",
+      "bytes": 29732,
+      "sha256": "99d6c78e043710d4f83ed90716779798b7b04eb690f73e0ad0e8f32d1f0e98c2"
+    },
+    {
       "path": "landing/landing.css",
-      "bytes": 17410,
-      "sha256": "4523b6cf7b63b0f4a6a645e894581ea6a221572b27a72ec11642c91587e23219"
+      "bytes": 17839,
+      "sha256": "424e51571b2ee4515f7b264a32e2805d9b32e07eae78a376f11489bac86f4c9a"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 31281,
-      "sha256": "b3433f79855b431bcf9ade65f4c9341b904066f163dfb50ac59056ac481f322b"
+      "bytes": 31344,
+      "sha256": "88932bbe253e8e86ed7e0ac4aba4c964354ac5df66554011710395abda2f2591"
     },
     {
       "path": "landing/nunito-latin-wght-normal.woff2",
@@ -665,11 +680,6 @@
       "sha256": "7eaf7e1015a778cf2852243221973255a673b61a58af646dc3e971cccb6fe07a"
     },
     {
-      "path": "README.md",
-      "bytes": 7299,
-      "sha256": "933f8981cb902aae2fa9e2bc04f26df3f2c208a4a22be04d93e202937a76e1d8"
-    },
-    {
       "path": "orangutan-jungle-school.html",
       "bytes": 4137,
       "sha256": "1d7a94d2d83c15933271097b4f44d17ea3ae1c086e0eb19be1803db045e05110"
@@ -698,6 +708,21 @@
       "path": "v7_map/architecture.html",
       "bytes": 8148,
       "sha256": "0481545bd006f08910cdcdd6f42fa4e60f77503b6686e840b902ef50f9da3fe3"
+    },
+    {
+      "path": "v7_map/climb-art.js",
+      "bytes": 836563,
+      "sha256": "a7338a71f072e699a569dbf2cea447a2e4d17b0ff001f0fa418a817df7807510"
+    },
+    {
+      "path": "v7_map/climb.css",
+      "bytes": 9227,
+      "sha256": "24bfc22b9e4f2ed44c5ab091759dfaf8afe505d5df441415dc0aea037cbe3925"
+    },
+    {
+      "path": "v7_map/climb.js",
+      "bytes": 10571,
+      "sha256": "994bf9373b0bd98270329260c99e8c1544539936d33885a62a219c4902ddda06"
     },
     {
       "path": "v7_map/data/library.json",
@@ -733,21 +758,6 @@
       "path": "v7_map/data/path_tree_all/validation.json",
       "bytes": 19697,
       "sha256": "fc80d920e37e3bb6aec9fb72141494ada94bcf7d88926c42262bab8f1e5075c1"
-    },
-    {
-      "path": "v7_map/climb-art.js",
-      "bytes": 836563,
-      "sha256": "a7338a71f072e699a569dbf2cea447a2e4d17b0ff001f0fa418a817df7807510"
-    },
-    {
-      "path": "v7_map/climb.css",
-      "bytes": 9227,
-      "sha256": "24bfc22b9e4f2ed44c5ab091759dfaf8afe505d5df441415dc0aea037cbe3925"
-    },
-    {
-      "path": "v7_map/climb.js",
-      "bytes": 10571,
-      "sha256": "994bf9373b0bd98270329260c99e8c1544539936d33885a62a219c4902ddda06"
     },
     {
       "path": "v7_map/engine.js",
@@ -840,14 +850,19 @@
       "sha256": "5331ae3975ca30866a66e7747b9ebee898f49a5edf640849cb12b2db71b79dc4"
     },
     {
-      "path": "v7_map/vendor/cytoscape-3.33.1.min.js",
-      "bytes": 434037,
-      "sha256": "f55947f3daa3bae53209d4b885c195c157f595c225e508a6b382598d9452d6e2"
-    },
-    {
       "path": "v7_map/vendor/CYTOSCAPE-LICENSE",
       "bytes": 1082,
       "sha256": "e4b62495bacaefaf330f38f226e20d1d60d658d444998ba7406a191f96a2e701"
+    },
+    {
+      "path": "v7_map/vendor/SMILES-DRAWER-LICENSE",
+      "bytes": 1106,
+      "sha256": "919c7fa7363867d5785a1362aeb1df8ffa62f976db7f963fd57c397c2cbadeb4"
+    },
+    {
+      "path": "v7_map/vendor/cytoscape-3.33.1.min.js",
+      "bytes": 434037,
+      "sha256": "f55947f3daa3bae53209d4b885c195c157f595c225e508a6b382598d9452d6e2"
     },
     {
       "path": "v7_map/vendor/smiles-drawer-1.2.0.min.js",
@@ -858,11 +873,6 @@
       "path": "v7_map/vendor/smiles-drawer-compatibility.json",
       "bytes": 444,
       "sha256": "152f9c32029278eb1a7bf71813782b87f97982950fae313aa501359e093801c4"
-    },
-    {
-      "path": "v7_map/vendor/SMILES-DRAWER-LICENSE",
-      "bytes": 1106,
-      "sha256": "919c7fa7363867d5785a1362aeb1df8ffa62f976db7f963fd57c397c2cbadeb4"
     },
     {
       "path": "v7_map/vendor/smiles-drawer-provenance.json",
