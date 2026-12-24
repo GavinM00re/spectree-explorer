@@ -205,7 +205,7 @@
     let selectedPath = new Set(), memberPage = 0, visible = true, destroyed = false, rendering = false, loading = false;
     let retryTimer, lodTimer, labelTimer, noticeTimer, searchTimer, nodeTapTimer, lastTap = -1, lastTapTime = 0, labelMode = "auto", autoDetail = true, baseZoom = 1, lodPauseUntil = 0, miniTransform;
     let facts = null, filter = null, sieve = null, filterTimer; // what is known of each compound, the filters chosen, and how many compounds pass up to each place in the tree
-    let inspectorActionFocused = false, space = null, solid = false, entire = false, everything = null; // the 3D tree, and whether it is the one on show
+    let inspectorActionFocused = false, space = null, solid = false, entire = false, everything = null, trace = null; // the 3D tree, and whether it is the one on show
     const outcomeCache = new Map();
     const element = className => host.querySelector(`.${className}`);
     const named = k => library.name[k] || `CID ${library.id[k]}`;
@@ -225,13 +225,13 @@
             <div class="pt-small-label">Must contain</div><div class="pt-groups"></div>
             <p class="pt-filter-count" role="status"></p><button data-pt-action="clear-filters">Clear filters</button></div></div></div>
       <div class="pt-chips"><div class="pt-scope" hidden><button data-pt-action="all">← Whole tree</button><span class="pt-scope-label"></span></div>
-      <div class="pt-selection" hidden><span></span><button data-pt-action="fit-path">Fit path</button><button data-pt-action="clear-path" aria-label="Clear highlighted path">×</button></div></div>
+      <div class="pt-selection" hidden><span></span><button data-pt-action="trace" class="pt-trace-start" hidden>Trace path</button><button data-pt-action="fit-path">Fit path</button><button data-pt-action="clear-path" aria-label="Clear highlighted path">×</button></div></div>
       <div class="pt-toolbar"><span class="pt-view" role="group" aria-label="View" hidden><button data-pt-action="view-2d">2D</button><button data-pt-action="view-3d">3D</button></span><button class="pt-entire" data-pt-action="entire" aria-pressed="false" title="Open every branch and show all compounds at once" hidden>Entire tree</button><button data-pt-action="zoom-in" aria-label="Zoom in">+</button><button data-pt-action="zoom-out" aria-label="Zoom out">−</button><span class="pt-zoom">100%</span><button data-pt-action="fit">Fit tree</button><button data-pt-action="reset">Reset</button><button data-pt-action="details">Details</button><button data-pt-action="export" title="Download the current view as a PNG">↓ PNG</button><label>Labels<select class="pt-labels"><option value="auto">Auto</option><option value="all">All</option><option value="off">Off</option></select></label><label class="pt-auto"><input type="checkbox" checked> Reveal on zoom</label></div>
       <div class="pt-corner"><div class="pt-legend">${[["MS","MS"],["IR","IR"],["1H","¹H"],["13C","¹³C"],["terminal","End"]].map(([key,name])=>`<span><svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><polygon points="${LEAVES[21]}" fill="${COLORS[key]}" stroke="#17383a" stroke-width=".1" stroke-linejoin="round"/></svg>${name}</span>`).join("")}<small>Leaf color shows the next question. Thicker branches hold more compounds.</small></div>
         <div class="pt-mini"><canvas width="416" height="258" aria-label="Tree overview; click to pan"></canvas><div class="pt-mini-viewport"></div></div></div>
       <div class="pt-bottom"><span class="pt-graph-count"></span><span class="pt-hint">Drag to move, scroll to zoom, double-click a leaf to open it</span></div>
       <aside class="pt-inspector" aria-label="Branch details" hidden><div class="pt-inspector-head"><span>Branch details</span><button data-pt-action="close-details" aria-label="Close branch details">×</button></div><div class="pt-detail-content"></div></aside>
-      <div class="pt-loading"><span class="pt-loader"></span><h2>Opening all stored paths</h2><p>Reading the complete v7 path index.</p><button data-pt-action="retry" hidden>Retry</button></div><div class="pt-notice" role="status" hidden></div>`;
+      <div class="pt-loading"><span class="pt-loader"></span><h2>Opening all stored paths</h2><p>Reading the complete v7 path index.</p><button data-pt-action="retry" hidden>Retry</button></div><div class="pt-notice" role="status" hidden></div><div class="pt-trace" role="group" aria-label="Trace of the path" hidden><div class="pt-trace-text" aria-live="polite"></div><div class="pt-trace-bar"><i></i></div><div class="pt-trace-buttons"><button data-pt-action="trace-back" aria-label="Previous question">←</button><button data-pt-action="trace-pause">Pause</button><button data-pt-action="trace-next" aria-label="Next question">→</button><button data-pt-action="trace-stop">Close</button></div></div>`;
 
     function notice(text) {
       const target = element("pt-notice"); target.textContent = text; target.hidden = false;
@@ -245,7 +245,7 @@
       const whole = scope === model.root;
       element("pt-coverage").textContent = whole ? `The paths to all ${fmt(model.compoundCount)} compounds, from the trunk outward` : `${fmt(model.count[scope])} of ${fmt(model.compoundCount)} compounds are on this branch`;
       const aggregates = projected.frontier.filter(id => model.q[id] >= 0).length;
-      element("pt-graph-count").textContent = entire ? `Every branch is open: ${fmt(projected.frontier.length)} paths, ${fmt(model.nodeCount)} answers` : `${fmt(projected.ids.length)} leaves shown, ${fmt(aggregates)} open further`;
+      element("pt-graph-count").textContent = entire ? `Every branch is open: ${fmt(projected.frontier.length)} paths${scope===model.root?`, ${fmt(model.nodeCount)} answers`:""}` : `${fmt(projected.ids.length)} leaves shown, ${fmt(aggregates)} open further`;
       element("pt-scope").hidden = whole;
       element("pt-scope-label").textContent = `Branch after ${model.depth[scope]} ${model.depth[scope]===1?"answer":"answers"} · ${fmt(model.count[scope])} readings`;
       options.onStatus?.({visibleNodes:projected.ids.length,aggregateNodes:aggregates,representedCount:projected.covered,totalCount:model.compoundCount,scope});
@@ -320,7 +320,7 @@
     function growSpace(fit) {
       if (!space) return;
       const colors = id => model.q[id] < 0 ? COLORS.terminal : COLORS[meta.questions[model.q[id]]?.tech] || "#8295a1";
-      if (entire) space.grow({ids:everything.ids,root:model.root,parent:everything.parent,depth:everything.depth,count:model.count,frontier:everything.ends,fine:true,
+      if (entire) space.grow({ids:everything.ids,root:scope,parent:everything.parent,depth:everything.depth,count:model.count,frontier:everything.ends,fine:true,
         children:id => everything.kids.get(id) || [],color:colors,terminal:id => model.q[id] < 0,path:selectedPath,kept:sieve ? keptNode : null});
       else space.grow({ids:projected.ids,root:scope,parent:model.parent,depth:model.depth,count:model.count,frontier:new Set(projected.frontier),
         children:id => expanded.has(id) ? children(model,id) : [],color:colors,terminal:id => model.q[id] < 0,path:selectedPath,kept:sieve ? keptNode : null});
@@ -330,8 +330,8 @@
     // The entire tree: every branch open down to each compound. A run of answers that never forks is one stretch of twig,
     // so what is drawn is each fork and each end of the stored tree and nothing is sampled or left out.
     function entireTree() {
-      if (everything) return everything;
-      const n = model.nodeCount, parent = new Int32Array(n).fill(-1), depth = new Int32Array(n), ids = [], kids = new Map(), ends = new Set(), stack = [model.root];
+      if (everything?.root === scope) return everything;
+      const n = model.nodeCount, parent = new Int32Array(n).fill(-1), depth = new Int32Array(n), ids = [], kids = new Map(), ends = new Set(), stack = [scope];
       while (stack.length) {
         const id = stack.pop(); ids.push(id);
         if (model.q[id] < 0) { ends.add(id); continue; }
@@ -339,26 +339,71 @@
         kids.set(id,list);
         for (let i = list.length-1; i >= 0; i--) { parent[list[i]] = id; depth[list[i]] = depth[id]+1; stack.push(list[i]); }
       }
-      return everything = {ids,parent,depth,kids,ends};
+      return everything = {ids,parent,depth,kids,ends,root:scope};
     }
     function leaveEntire() {
       if (!entire) return;
       entire = false; element("pt-entire").setAttribute("aria-pressed","false"); host.classList.remove("pt-whole"); element("pt-view").firstElementChild.disabled = false;
     }
-    function setEntire(value) {
-      if (value === entire || !model) return;
+    function setEntire(value, branch = model?.root) {
+      if (!model || (value === entire && (!value || branch === scope))) return;
       if (value && !space) return;
+      stopTrace();
       const button = element("pt-entire"), apply = () => {
         entire = value; button.setAttribute("aria-pressed",String(value)); host.classList.toggle("pt-whole",value);
-        if (value) { scope = model.root; setSolid(true); } else expanded = initialExpansion(model,scope,initialBudget), [...selectedPath].forEach(id => { if (model.q[id] >= 0) expanded.add(id); });
+        if (value) { scope = branch; if (scope !== model.root) clearPath(false); setSolid(true); } else expanded = initialExpansion(model,scope,initialBudget), [...selectedPath].forEach(id => { if (model.q[id] >= 0) expanded.add(id); });
         element("pt-view").firstElementChild.disabled = value;
         render({fit:true}); button.disabled = false; element("pt-notice").hidden = true;
       };
       if (!value) return apply();
       // Growing a hundred thousand twigs takes a moment; say so before the page is busy.
-      button.disabled = true; notice(`Growing every branch for all ${fmt(model.compoundCount)} compounds…`); setTimeout(apply,60);
+      button.disabled = true; notice(`Growing every branch for all ${fmt(model.count[branch])} compounds…`); setTimeout(apply,60);
+    }
+    // Every final answer on one branch. A small branch opens where it stands; a large one is drawn on its own with every twig.
+    function showAll(id) {
+      if (!model || model.q[id] < 0) return;
+      const inside = [], stack = [id]; let extra = 0;
+      while (stack.length && extra <= maxVisible) { const n = stack.pop(); if (model.q[n] < 0) continue; inside.push(n); for (const child of children(model,n)) { if (!projected.positions.has(child)) extra++; stack.push(child); } }
+      if (!entire && !stack.length && projected.ids.length+extra <= maxVisible) { for (const n of inside) expanded.add(n); render({anchor:id}); inspect(id); focusNode(id); return; }
+      if (!space) { notice("This branch has too many final answers to draw at once here. Open the branch to see more of it."); return; }
+      closeInspector(); setEntire(true,id);
+    }
+    // Trace: the camera walks the highlighted path from the trunk, one question and its answer at a time.
+    function traceSteps() {
+      const path = ancestors(model,selectedNode);
+      return path.map((id,i) => {
+        const q = model.q[id], question = meta.questions[q], next = path[i+1];
+        return q < 0 || next === undefined ? {id,from:path[i-1] ?? id,last:true} : {id,next,tech:question?.tech,name:question?.id || `Question ${q}`,text:question?.text || "",answer:answerText(q,model.answer[next])};
+      });
+    }
+    function showTrace() {
+      if (!trace) return;
+      const step = trace.steps[trace.at], total = trace.steps.length-1, tech = {"1H":"¹H","13C":"¹³C"}[step.tech] || step.tech || "";
+      clearTimeout(trace.timer);
+      element("pt-trace-text").innerHTML = step.last
+        ? `<span class="pt-type" style="--pt-color:${COLORS.terminal}">Final answer</span><h3>${escape(selectedK !== null ? named(selectedK) : "End of the path")}</h3><p>Reached after ${total} ${total === 1 ? "answer" : "answers"}.</p>`
+        : `<span class="pt-type" style="--pt-color:${COLORS[step.tech] || COLORS.terminal}">Question ${trace.at+1} of ${total} · ${escape(tech)}</span><h3>${escape(step.text || step.name)}</h3><p class="pt-trace-answer">Answer: <b>${escape(step.answer)}</b></p>`;
+      element("pt-trace").querySelector("i").style.width = `${trace.at/Math.max(1,total)*100}%`;
+      element("pt-trace").querySelector("[data-pt-action=trace-pause]").textContent = trace.paused ? "Play" : "Pause";
+      space.select(step.id); space.tour(step.id,step.last ? step.from : step.next,trace.at*.55,step.last);
+      if (!trace.paused && !step.last) trace.timer = setTimeout(() => { trace.at++; showTrace(); },3400);
+      if (step.last) { trace.paused = true; element("pt-trace").querySelector("[data-pt-action=trace-pause]").textContent = "Replay"; }
+    }
+    function startTrace(id = selectedNode) {
+      if (!model || !space || id === null) return;
+      if (model.q[id] >= 0) return;
+      if (selectedK === null || model.compoundLeaf[selectedK] !== id || entire) { leaveEntire(); if (!selectCompound(selectedK !== null && model.compoundLeaf[selectedK] === id ? selectedK : model.orderedCompounds[model.lo[id]])) return; }
+      stopTrace(); trace = {steps:traceSteps(),at:0,paused:matchMedia("(prefers-reduced-motion:reduce)").matches,timer:0};
+      setSolid(true); closeInspector(); element("pt-trace").hidden = false; host.classList.add("pt-tracing");
+      setTimeout(showTrace,80);
+    }
+    function stopTrace() {
+      if (!trace) return;
+      clearTimeout(trace.timer); trace = null; element("pt-trace").hidden = true; host.classList.remove("pt-tracing");
+      space?.tour(null); space?.select(selectedNode);
     }
     function setSolid(value) {
+      if (!value) stopTrace();
       solid = value && !!space;
       host.classList.toggle("pt-solid",solid); space?.show(solid);
       element("pt-graph").style.visibility = solid ? "hidden" : "";
@@ -402,7 +447,7 @@
       if (entire) {
         const all = entireTree(); let covered = 0; for (const id of all.ends) covered += model.count[id];
         projected = {ids:all.ids,frontier:[...all.ends],positions:new Map(),ranges:new Map(),covered,width:1,height:1,maxDepth:0,root:scope,layout:"radial"};
-        if (covered !== model.compoundCount) throw new Error("The entire tree does not cover the complete library.");
+        if (covered !== model.count[scope]) throw new Error("The entire tree does not cover its stored readings.");
         cy.elements().remove(); status(); growSpace(fit); rendering = false; return;
       }
       projected = projection(model,expanded,scope);
@@ -487,26 +532,26 @@
       selectedNode=id; render({anchor:id}); inspect(id);
     }
     function openBranch(id) {
-      leaveEntire(); scope=id; selectedNode=id; clearPath(false); expanded=initialExpansion(model,scope,initialBudget);
+      stopTrace(); leaveEntire(); scope=id; selectedNode=id; clearPath(false); expanded=initialExpansion(model,scope,initialBudget);
       render({fit:true}); inspect(id); fitTree();
     }
     function wholeTree() {
       if (!model) return;
-      leaveEntire(); scope=model.root; selectedNode=null; clearPath(false); expanded=initialExpansion(model,scope,initialBudget);
+      stopTrace(); leaveEntire(); scope=model.root; selectedNode=null; clearPath(false); expanded=initialExpansion(model,scope,initialBudget);
       closeInspector(); render({fit:true});
     }
     function clearPath(redraw=true) {
-      selectedK=null; selectedPath.clear(); element("pt-selection").hidden=true;
+      stopTrace(); selectedK=null; selectedPath.clear(); element("pt-selection").hidden=true;
       if (redraw) { render(); if(selectedNode!==null)inspect(selectedNode); }
     }
     function selectCompound(k) {
       if (!model) { notice("The complete path index is still loading."); return false; }
       if (!Number.isInteger(k) || k<0 || k>=model.compoundCount) return false;
-      scope=model.root; selectedK=k; selectedNode=model.compoundLeaf[k];
+      stopTrace(); leaveEntire(); scope=model.root; selectedK=k; selectedNode=model.compoundLeaf[k];
       selectedPath=new Set(ancestors(model,selectedNode));
       expanded=initialExpansion(model,scope,initialBudget);
       for (const id of selectedPath) if(model.q[id]>=0)expanded.add(id);
-      element("pt-selection").hidden=false;
+      element("pt-selection").hidden=false; element("pt-trace-start").hidden=!space;
       element("pt-selection").querySelector("span").textContent=`${named(k)} · ${model.depth[selectedNode]} decisions`;
       element("pt-search-results").innerHTML="";
       render(); fitPath(); inspect(selectedNode); options.onSelectCompound?.(k);
@@ -538,7 +583,7 @@
         <details class="pt-help"><summary>How to explore</summary><p>Drag the blank canvas to move around. Scroll or pinch to zoom; the + and − buttons work too.</p><p>Select a leaf to see its question, then choose an answer branch below to follow the next step. Search for a compound to highlight its stored path. Use <strong>Fit tree</strong> to see the current view, or <strong>Reset</strong> to return to the whole tree.</p></details>
         <div class="pt-stats"><div><b>${fmt(count)}</b><span>stored ${count===1?"reading":"readings"}</span></div><div><b>${model.depth[id]}</b><span>answers so far</span></div></div>
         ${terminal?`<p class="pt-question">${escape(REASONS[model.terminalReason[id]]||"Path ended")}</p>`:`<div class="pt-small-label">Next question</div><p class="pt-question">${escape(question?.text||"")}</p>`}
-        <div class="pt-detail-actions">${!terminal?`<button data-pt-action="${expanded.has(id)?"collapse":"expand"}"${entire?" hidden":""} data-node="${id}">${expanded.has(id)?"Collapse branch":"Expand next answers"}</button><button data-pt-action="branch" data-node="${id}">Open branch ↗</button>`:""}<button data-pt-action="focus" data-node="${id}">Find on the tree</button></div>
+        <div class="pt-detail-actions">${!terminal?`<button data-pt-action="${expanded.has(id)?"collapse":"expand"}"${entire?" hidden":""} data-node="${id}">${expanded.has(id)?"Collapse branch":"Expand next answers"}</button><button data-pt-action="show-all" data-node="${id}"${entire?" hidden":""}>Show all final answers</button><button data-pt-action="branch" data-node="${id}">Open branch ↗</button>`:space?`<button class="pt-trace-start" data-pt-action="trace" data-node="${id}">Trace path</button>`:""}<button data-pt-action="focus" data-node="${id}">Find on the tree</button></div>
         <div class="pt-detail-list">${detail("Share of the full library",percent(count/model.compoundCount))}${detail("Distinct decision endpoints",fmt(result.endpoints))}${top>=0?detail("Leading candidate after this history",`<button class="pt-text-button" data-pt-compound="${top}">${escape(named(top))}</button>`):""}${Number.isFinite(model.p1[id])?detail("Leading model posterior",percent(model.p1[id])):""}</div>
         ${!terminal?`<div class="pt-small-label">Answers</div><div class="pt-answer-list">${children(model,id).map(child=>`<button data-pt-action="inspect-child" data-node="${child}"><span>${escape(answerText(q,model.answer[child]))}</span><b>${fmt(model.count[child])}</b></button>`).join("")}</div>`:""}
         <details class="pt-history" ${history.length<7?"open":""}><summary>Answer history · ${history.length-1} decisions</summary><ol>${history.slice(1).map((n,i)=>{const parent=model.parent[n],prev=meta.questions[model.q[parent]];return `<li><button data-pt-action="history" data-node="${parent}" style="--pt-color:${COLORS[prev?.tech]||COLORS.terminal}"><span>${i+1} · ${escape(prev?.id||"")}</span><strong>${escape(answerText(model.q[parent],model.answer[n]))}</strong><small>${escape(prev?.text||"")}</small></button></li>`;}).join("")||"<li>No answers yet; this is the root.</li>"}</ol></details>
@@ -571,7 +616,7 @@
       const returnFocus=element("pt-inspector").contains(document.activeElement);
       const oldWidth=cy?.width(), pan=cy?.pan();
       if(selectedK===null)space?.select(null);
-      else if(host.clientWidth<=900)setTimeout(()=>space?.fitPath(),60); // the view changes shape once the sheet is gone
+      else if(host.clientWidth<=900&&!trace)setTimeout(()=>space?.fitPath(),60); // the view changes shape once the sheet is gone
       element("pt-inspector").hidden=true;host.classList.remove("pt-details-open");
       if(returnFocus)host.querySelector('[data-pt-action="details"]').focus({preventScroll:true});
       if(cy){cy.resize();cy.pan({x:pan.x+(cy.width()-oldWidth)/2,y:pan.y});updateViewport();}
@@ -671,7 +716,7 @@
         element("pt-search").disabled=false;element("pt-loading").hidden=true;
         try {
           space=global.SpecTreePathTree3D?.create(element("pt-space"),{label:labelOf,tap:tapNode,empty:()=>{cancelNodeTap();closeInspector();}})||null;
-          element("pt-space").hidden=!space;element("pt-view").hidden=!space;element("pt-entire").hidden=!space;
+          element("pt-space").hidden=!space;element("pt-view").hidden=!space;element("pt-space").addEventListener("pointerdown",()=>{if(trace&&!trace.paused){trace.paused=true;clearTimeout(trace.timer);element("pt-trace").querySelector("[data-pt-action=trace-pause]").textContent="Play";}});element("pt-entire").hidden=!space;
         } catch(error) {console.warn("The 3D tree needs WebGL; showing the flat tree instead.",error);space=null;}
         setSolid(true);
         await loadFacts();
@@ -707,7 +752,10 @@
       if(action==="filters"){const panel=element("pt-filters"),open=panel.hidden;panel.hidden=!open;element("pt-filter-toggle").setAttribute("aria-expanded",String(open));if(open)element("pt-search-results").innerHTML="";else element("pt-filter-toggle").focus();return;}
       if(action==="clear-filters"){Object.assign(filter,{min:facts.low,max:facts.high,need:0});applyFilters();return;}
       if(action==="zoom-in"||action==="zoom-out"){const by=action==="zoom-in"?1.35:1/1.35;if(solid){space.zoom(by);return;}cy.zoom({level:cy.zoom()*by,renderedPosition:{x:cy.width()/2,y:cy.height()/2}});}
-      else if(action==="fit"){fitTree();space?.fit();}else if(action==="view-2d"||action==="view-3d")setSolid(action==="view-3d");else if(action==="entire")setEntire(!entire);else if(action==="fit-path")fitPath();else if(action==="reset"||action==="all")wholeTree();
+      else if(action==="fit"){fitTree();space?.fit();}else if(action==="view-2d"||action==="view-3d")setSolid(action==="view-3d");else if(action==="entire")setEntire(!entire);else if(action==="show-all")showAll(id);
+      else if(action==="trace")startTrace(Number.isInteger(id)?id:selectedNode);else if(action==="trace-stop")stopTrace();
+      else if(action==="trace-pause"&&trace){const done=trace.steps[trace.at].last;trace.paused=done?false:!trace.paused;if(done)trace.at=0;showTrace();}
+      else if((action==="trace-back"||action==="trace-next")&&trace){trace.paused=true;trace.at=Math.max(0,Math.min(trace.steps.length-1,trace.at+(action==="trace-next"?1:-1)));showTrace();}else if(action==="fit-path")fitPath();else if(action==="reset"||action==="all")wholeTree();
       else if(action==="close-details")closeInspector();else if(action==="details")inspect(selectedNode??scope);else if(action==="export")downloadImage();
       else if(action==="expand")expand(id);else if(action==="collapse")collapse(id);else if(action==="branch")openBranch(id);else if(action==="focus")focusNode(id);
       else if(action==="clear-path")clearPath();
