@@ -130,7 +130,7 @@
     wings[1].append(el); await go(el, aside(), -25, 750);
     el.remove();
   }
-  // The page scrolls only once someone has picked a climber. Skip still jumps to the end.
+  // The page scrolls only once someone has picked a climber or opened the introduction.
   const lock = on => document.documentElement.classList.toggle("locked", on), locked = () => document.documentElement.classList.contains("locked");
   lock(true);
   // One change at a time: a quick second choice waits its turn, and only the latest one counts.
@@ -347,6 +347,8 @@
     }
     $("scene").style.background = t > 2.5 ? "#e6f3fb" : "#17302f";
     ou.style.top = `${y}px`; ou.style.opacity = shown || t > .3 ? 1 : 0;
+    $("hint").style.left = `${trunk}px`;
+    document.body.classList.toggle("hinting", phase === "open" && body.classList.contains("chosen") && t < .12 && !dig);
     document.body.classList.toggle("quiet", phase !== "open" && !folding && !shown && t < .25);
     shadows.place({w, h, s, x, top: c - half, phone, live: t < .9 && !dig});
     roots.place({w, h, s, deep: near * (1 - back), x, c, phone, dig});
@@ -377,12 +379,12 @@
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; t = where(); draw(); }); } };
   const go = (level, jump) => scrollTo({top: range() * (1 - level / LAST), behavior: jump || locked() || still.matches ? "instant" : "smooth"});
 
-  // Introduction skips the choices: a climber walks in and starts up the tree, and the page scrolls from there.
-  $("tour").onclick = async () => {
+  const nudge = el => { el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); };
+  // Introduction skips the choices: a climber walks in, and a sign on the trunk says to scroll up. The page stays where it is.
+  $("tour").onclick = () => {
     if (phase !== "open" || folding || digging || under()) return;
     const saved = store("spectree-climber"), key = wanted || (art.spr[saved] ? saved : "valentino");
-    await callClimber(key, true);
-    if (phase === "open" && shown === key && t < .05 && !digging && !under()) go(1);
+    callClimber(key, true); nudge($("hint")); draw();
   };
 
   // More Info moves the view underground. The page itself does not scroll there.
@@ -417,7 +419,7 @@
   addEventListener("wheel", e => {
     if (under()) { if (e.deltaY < 0) moveTo(0); return; }
     if (t < .01 && (locked() || e.deltaY > 0)) {
-      const cue = phase === "open" ? begin : !locked() ? $("up") : body.classList.contains("fanned") ? $("who-title") : $("pick-title"); cue.classList.remove("nudge"); void cue.offsetWidth; cue.classList.add("nudge");
+      const cue = phase === "open" ? (locked() ? begin : $("hint")) : !locked() ? $("up") : body.classList.contains("fanned") ? $("who-title") : $("pick-title"); nudge(cue);
     }
   }, {passive: true});
   addEventListener("scroll", queue, {passive: true});
