@@ -72,7 +72,7 @@ The library is derived from PubChemLite. Model probabilities are not experimenta
 
 ## For developers
 
-The release is plain HTML, CSS, and JavaScript. [Cytoscape.js](https://js.cytoscape.org/) draws the full path; [SmilesDrawer](https://github.com/reymond-group/smilesDrawer) draws molecular structures. Web Workers run identification and trace calculations. There is no install or build step for this prepared release.
+The release is plain HTML, CSS, and JavaScript. [Cytoscape.js](https://js.cytoscape.org/) draws the flat view of the full decision tree and [Three.js](https://threejs.org/) the 3D one; [SmilesDrawer](https://github.com/reymond-group/smilesDrawer) draws molecular structures. Web Workers run identification and trace calculations. There is no install or build step for this prepared release.
 
 - [Architecture and source map](docs/ARCHITECTURE.md)
 - [Data provenance and limits](docs/DATA.md)
