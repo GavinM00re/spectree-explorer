@@ -12,6 +12,22 @@
   const numberId = id => Number(String(id).replace(/^pt-/, ""));
   const percent = p => `${(p * 100).toFixed(p < .0001 ? 5 : 2)}%`;
 
+  // Reads a response while reporting how much of it has arrived, from 0 to 1.
+  async function readAll(response, total, onProgress) {
+    if (!onProgress || !response.body || !total) return response.arrayBuffer();
+    const reader = response.body.getReader(), parts = [];
+    let size = 0;
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      parts.push(value); size += value.length; onProgress(Math.min(1, size / total));
+    }
+    const all = new Uint8Array(size);
+    let at = 0;
+    for (const part of parts) { all.set(part, at); at += part.length; }
+    return all.buffer;
+  }
+
   function decode(schema, buffer) {
     if (!(buffer instanceof ArrayBuffer)) throw new Error("The tree binary could not be read.");
     const arrays = {};
@@ -489,7 +505,7 @@
           if(schema.evidence!=="all"||schema.N!==library.id.length||schema.Q!==meta.questions.length||schema.provenance?.sourceModelSha256!==meta.provenance?.modelSha256||schema.provenance?.sourceLibrarySha256!==meta.provenance?.librarySha256)throw new Error("The path tree does not match this v7 model, compound library and evidence mode.");
           const binaryName=(typeof schema.binary==="string"?schema.binary:schema.binary?.file)||schema.binaryFile||schema.dataFile||schema.file||"tree.bin";
           const binary=await fetch(new URL(binaryName,url));if(!binary.ok)throw new Error(`Tree data could not load (HTTP ${binary.status}).`);
-          const buffer=await binary.arrayBuffer();
+          const buffer=await readAll(binary,schema.binaryBytes||Number(binary.headers.get("Content-Length")),options.onProgress);
           if(!global.crypto?.subtle)throw new Error("Binary verification requires localhost or a secure browser connection.");
           const digest=Array.from(new Uint8Array(await global.crypto.subtle.digest("SHA-256",buffer)),b=>b.toString(16).padStart(2,"0")).join("");
           if(digest!==schema.binarySha256)throw new Error("The tree binary does not match its verified SHA-256 hash.");
