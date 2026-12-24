@@ -19,6 +19,7 @@
   const climb = window.SpecTreeClimb ? window.SpecTreeClimb.mount($("climb"), {onKind:switchClimber}) : null;
   let climber = null;
   let climbVia = "start";
+  let evidenceChoice = "all"; // or "nmr_ms", from the address
 
   function questionGuidance(q) {
     if (q.kind !== "count") return "Choose the answer that matches your observations.";
@@ -94,13 +95,10 @@
     if (guided && k === null) k = library.id.findIndex(id => String(id) === "2519");
     selectedSample = mode === "synthetic" ? (Number.isInteger(k) && k >= 0 && k < meta.N ? k : Math.floor(Math.random() * meta.N)) : null;
     clearError();
-    $("identify-setup").hidden = true;
-    $("identify-session").hidden = false;
-    document.body.classList.add("climbing");
     $("session-mode").textContent = guided ? "GUIDED EXAMPLE / ANSWERS PROVIDED" : mode === "own" ? "USE YOUR OWN DATA" : "SYNTHETIC PRACTICE / YOU CHOOSE THE ANSWERS";
     $("guided-explanation").hidden = !guided;
     $("restart-identification").textContent = guided ? "Restart walkthrough" : "Restart";
-    const evidence = guided ? "all" : $("identify-evidence").value;
+    const evidence = guided ? "all" : evidenceChoice;
     $("session-evidence").textContent = `${evidence === "all" ? "IR + MS + ¹H + ¹³C NMR" : "MS + ¹H + ¹³C NMR"} · ${fmt(meta.N)} candidate compounds`;
     $("own-data-guide").hidden = mode !== "own";
     $("synthetic-tools").hidden = guided;
@@ -338,16 +336,9 @@
     showSpectrum("MS");
   }
 
-  $("start-guided").onclick = () => start("guided");
-  $("start-own").onclick = () => start("own");
-  $("start-synthetic").onclick = () => start("synthetic");
   $("restart-identification").onclick = () => start(guided ? "guided" : mode,selectedSample);
   $("new-synthetic").onclick = () => start("synthetic");
-  $("change-identification").onclick = () => {
-    if (worker) worker.terminate(); worker=null; state=null; sample=null; mode=null; busy=false; guided=false;
-    $("identify-session").hidden=true; $("identify-setup").hidden=false; document.body.classList.remove("climbing"); $("identify-status").textContent=""; clearError();
-    location.href = "./";
-  };
+  $("go-home").onclick = () => { location.href = "../"; };
   $("identify-next").onclick = () => { if (selected !== null && state) send("answer",{q:state.q,a:selected}); };
   $("identify-back").onclick = goBack;
   $("data-tabs").onclick = event => { const button = event.target.closest("[data-show]"); if (button) showSpectrum(button.dataset.show); };
@@ -370,6 +361,13 @@
     },140);
   };
 
+  if (climb) { // the scene is up while the library loads
+    const asked = new URLSearchParams(location.search).get("climber");
+    if (["gibbon","orangutan"].includes(asked)) climb.setKind(asked);
+    setBusy(true, "Loading the v7 library…");
+    climb.update({height:0, neff:105328, phase:"ask", via:"start"});
+  }
+  if (!["guided","own","synthetic"].includes(new URLSearchParams(location.search).get("mode"))) { location.replace("../"); return; }
   (async () => {
     try {
       const responses = await Promise.all([fetch("data/meta.json"),fetch("data/library.json")]);
@@ -378,22 +376,22 @@
       if(library.id.length!==meta.N || meta.questions.length!==meta.Q)throw new Error("The model and library counts do not match.");
       $("identify-library").textContent=`All ${fmt(meta.N)} compounds · ${fmt(meta.Q)} questions · v7`;
       $("identify-status").textContent="";
-      $("setup-status").textContent="";
-      $("start-guided").disabled=false;$("start-own").disabled=false;$("start-synthetic").disabled=false;
       const params=new URLSearchParams(location.search), requestedMode=params.get("mode");
       if (["gibbon","orangutan"].includes(params.get("climber"))) { climber=params.get("climber"); if (climb) climb.setKind(climber); }
-      if (params.get("evidence") === "nmr_ms") $("identify-evidence").value = "nmr_ms";
+      if (params.get("evidence") === "nmr_ms") evidenceChoice = "nmr_ms";
       if(requestedMode==="guided"){
         const cid=params.get("cid") || "2519", k=library.id.findIndex(id=>String(id)===cid);
-        if (k < 0) throw new Error("That compound is not in this library. Choose the guided example below to try caffeine.");
+        if (k < 0) throw new Error("That compound is not in this library. Go home to start another climb.");
         start("guided",k);
       }
-      else if(!requestedMode){ location.replace("./"); return; }
       else if(requestedMode==="own")start("own");
       else if(requestedMode==="synthetic"){
         const cid=params.get("cid"), k=cid?library.id.findIndex(id=>String(id)===cid):-1;
         start("synthetic",k>=0?k:null);
       }
-    } catch(e){$("identify-status").textContent="";$("setup-status").textContent="";error(e.message);}
+    } catch(e){
+      document.body.classList.remove("climbing"); busy=false;
+      $("identify-session").hidden=true; $("identify-setup").hidden=false;
+      $("identify-status").textContent="";error(e.message);}
   })();
 })();

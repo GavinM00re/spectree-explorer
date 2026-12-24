@@ -10,7 +10,7 @@ http.createServer((req,res)=>{
   fs.stat(file,(error,stat)=>{
     if(!error&&stat.isDirectory())file=path.join(file,'index.html');
     fs.stat(file,(error,stat)=>{
-      if(error||!stat.isFile()){res.writeHead(404);res.end('Not found');return;}
+      if(error||!stat.isFile()){res.writeHead(404,{'Content-Type':types['.html']});fs.createReadStream(path.join(root,'404.html')).pipe(res);return;}
       res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Content-Length':stat.size,'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});
       if(req.method==='HEAD'){res.end();return;}fs.createReadStream(file).on('error',()=>res.destroy()).pipe(res);
     });

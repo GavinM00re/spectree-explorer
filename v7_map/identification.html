@@ -9,35 +9,26 @@
   <link rel="stylesheet" href="mode-nav.css?v=d8ad6efb">
   <link rel="stylesheet" href="identification.css?v=046d6fca">
   <link rel="stylesheet" href="molecule-card.css?v=a7b6eef7">
-  <link rel="stylesheet" href="climb.css?v=24bfc22b">
+  <link rel="stylesheet" href="climb.css?v=d4a07477">
   <link rel="stylesheet" href="polish.css?v=fc87367e">
-  <script defer src="vendor/smiles-drawer-1.2.0.min.js?v=c7050f9a"></script>
-  <script defer src="molecule-card.js?v=3a7dff14"></script>
-  <script defer src="climb-art.js?v=7b6f5510"></script>
-  <script defer src="climb.js?v=f9bd2de6"></script>
-  <script defer src="identification.js?v=ce9a8836"></script>
+  <script defer blocking="render" src="vendor/smiles-drawer-1.2.0.min.js?v=c7050f9a"></script>
+  <script defer blocking="render" src="molecule-card.js?v=3a7dff14"></script>
+  <script defer blocking="render" src="climb-art.js?v=bee328c1"></script>
+  <script defer blocking="render" src="climb.js?v=b5853732"></script>
+  <script defer blocking="render" src="identification.js?v=5cf9b28c"></script>
 </head>
-<body class="identification-page">
+<body class="identification-page climbing">
   <a class="skip-link" href="#identification-main">Skip to content</a>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="SpecTree home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 24V8h18M7 16h12M19 16v8"/></svg><strong>SpecTree</strong><span class="version">v7</span></a>
+    <a class="brand" href="../" aria-label="SpecTree home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 24V8h18M7 16h12M19 16v8"/></svg><strong>SpecTree</strong><span class="version">v7</span></a>
   </header>
   <main id="identification-main" class="identify-main">
-    <section id="identify-setup" class="identify-setup">
-      <div class="section-eyebrow">COMPOUND IDENTIFICATION</div>
-      <h1>Identify a molecule, one clue at a time.</h1>
-      <p class="identify-intro">A spectrum is a set of clues about a molecule. SpecTree asks a question, weighs the answer against its library, and decides what to ask next.</p>
-      <button id="start-guided" class="guided-start" disabled><span><strong>New here? Try the guided example.</strong><small>No chemistry background needed. We supply the answers; you follow the decisions.</small></span><b>Start walkthrough →</b></button>
-      <p id="setup-status" class="identify-status" role="status">Loading the v7 library…</p>
-      <div class="identify-evidence"><label for="identify-evidence">Available evidence</label><select id="identify-evidence"><option value="all">IR + MS + ¹H + ¹³C NMR</option><option value="nmr_ms">MS + ¹H + ¹³C NMR</option></select></div>
-      <div class="identify-options">
-        <button class="identify-choice" id="start-own" disabled><span class="choice-number">01</span><strong>Use your own data</strong><span>Read your own spectra and answer the model’s questions. Your observations guide the identification.</span><b>Start identification →</b></button>
-        <button class="identify-choice" id="start-synthetic" disabled><span class="choice-number">02</span><strong>Given synthetic data</strong><span>Try a stored synthetic example from the full v7 library, with MS, NMR and IR readings to explore.</span><b>Try a synthetic example →</b></button>
-      </div>
-      <p class="identify-note">Own-data mode accepts your answers to questions; it does not import raw instrument files. Synthetic examples use the model’s stored noisy test readings.</p>
+    <section id="identify-setup" class="identify-setup" hidden>
+      <h1>This climb could not start.</h1>
+      <a class="identify-home" href="../">Home</a>
     </section>
-    <section id="identify-session" hidden>
-      <div class="identify-session-heading"><div><div class="section-eyebrow" id="session-mode"></div><h1>Compound Identification</h1><p id="session-evidence"></p></div><div class="identify-actions"><button id="restart-identification">Restart</button><button id="change-identification">Choose a mode</button></div></div>
+    <section id="identify-session">
+      <div class="identify-session-heading"><div><div class="section-eyebrow" id="session-mode"></div><h1>Compound Identification</h1><p id="session-evidence"></p></div><div class="identify-actions"><button id="restart-identification">Restart</button><button id="go-home">Home</button></div></div>
       <div class="identify-grid">
         <div id="climb"></div>
         <section class="identify-inspector" aria-label="Identification inspector" data-climb-avoid>
