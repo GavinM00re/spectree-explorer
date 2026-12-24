@@ -237,3 +237,8 @@ body:not([data-phase=open]) .hero{top:40vh;bottom:auto;left:14px;right:14px;widt
 .birds .tag rect,.birds .tag path{fill:var(--cream);filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
 .birds .tag .name{font:600 22px Fredoka,Nunito,sans-serif;fill:var(--ink)}
 .birds .tag .sci{font:italic 500 16px Nunito,sans-serif;fill:#4d6b69}
+button.go{border:0;font-family:Fredoka,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;line-height:1.5;cursor:pointer}
+.go.fresh{animation:fresh 1.8s ease-in-out infinite}
+@keyframes fresh{0%,100%{box-shadow:0 0 0 0 #ffc46bcc;transform:scale(1)}50%{box-shadow:0 0 0 12px #ffc46b00;transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.go.fresh{animation:none;box-shadow:0 0 0 3px #ffc46b}}
+@media(max-width:560px){.hero #ready{gap:5px}.hero #ready .go{padding-inline:9px;font-size:13px}}

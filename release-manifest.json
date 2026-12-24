@@ -586,8 +586,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 13826,
-      "sha256": "ad81bdc691a0364d465e0d20bce22cb741b4be0831ad8b9b882f80f36e62f4c2"
+      "bytes": 13601,
+      "sha256": "809bfdffbdb56c59f3db8225800b43234db509ca164c3da86458da0fa9b0947f"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -616,13 +616,13 @@
     },
     {
       "path": "landing/landing.css",
-      "bytes": 20619,
-      "sha256": "6f29fac6089762137ec49ac17d2248c03246e27c353a791e642a5eb47264b742"
+      "bytes": 21118,
+      "sha256": "12660391702b8627818984b0f9589fff275f38dc64078780cee386b5ce9535fe"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 49594,
-      "sha256": "ded0b9df023157a012d3c42c7c3d0cc4885000ab2653a8fd8522ce0038dc5f91"
+      "bytes": 49773,
+      "sha256": "52bf065376e586dcc8e721c4f48941de05328e24836b2d8b78373e746bb0924c"
     },
     {
       "path": "landing/lesson.js",

@@ -382,7 +382,8 @@
     post.style.transform = `translate(${sign.toFixed(1)}px,2984px) scale(${size.toFixed(3)})`;
     post.style.display = c + half > 2745 && c - half < 2976 ? "" : "none"; // off screen, the keyboard skips it too
     $("hint").style.left = `${trunk}px`;
-    document.body.classList.toggle("hinting", phase === "open" && body.classList.contains("chosen") && t < .12 && !dig);
+    if (phase === "open" || !body.classList.contains("chosen")) intro = false;
+    document.body.classList.toggle("hinting", intro && t < .12 && !dig);
     document.body.classList.toggle("quiet", phase !== "open" && !folding && !shown && t < .25);
     shadows.place({w, h, s, x, top: c - half, phone, live: t < .9 && !dig});
     roots.place({w, h, s, deep: near * (1 - back), x, c, phone, dig});
@@ -406,12 +407,13 @@
   const go = (level, jump) => scrollTo({top: range() * (1 - level / LAST), behavior: jump || locked() || still.matches ? "instant" : "smooth"});
 
   const nudge = el => { el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge"); };
-  // Introduction skips the choices: a climber walks in, and a sign on the trunk says to scroll up. The page stays where it is.
-  $("tour").onclick = () => {
-    if (phase !== "open" || folding || digging || under()) return;
-    const saved = store("spectree-climber"), key = wanted || (art.spr[saved] ? saved : "valentino");
-    callClimber(key, true); nudge($("hint")); draw();
-  };
+  // Introduction, beside the two climbs, does not move the page: a sign on the trunk says to scroll up.
+  let intro = false;
+  // For a first visit the button pulses, until it is used or a climb is started.
+  const met = () => { store("spectree-met", "1"); $("up").classList.remove("fresh"); };
+  if (!store("spectree-met")) $("up").classList.add("fresh");
+  $("up").onclick = () => { met(); intro = true; draw(); nudge($("hint")); };
+  document.querySelectorAll("#ready a.go").forEach(link => link.addEventListener("click", met));
 
   // More Info moves the view underground. The page itself does not scroll there.
   const under = () => body.classList.contains("under"), project = $("project");
