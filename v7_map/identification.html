@@ -9,13 +9,13 @@
   <link rel="stylesheet" href="mode-nav.css?v=d8ad6efb">
   <link rel="stylesheet" href="identification.css?v=046d6fca">
   <link rel="stylesheet" href="molecule-card.css?v=a7b6eef7">
-  <link rel="stylesheet" href="climb.css?v=d4a07477">
+  <link rel="stylesheet" href="climb.css?v=fd08304b">
   <link rel="stylesheet" href="polish.css?v=fc87367e">
   <script defer blocking="render" src="vendor/smiles-drawer-1.2.0.min.js?v=c7050f9a"></script>
   <script defer blocking="render" src="molecule-card.js?v=3a7dff14"></script>
   <script defer blocking="render" src="climb-art.js?v=bee328c1"></script>
   <script defer blocking="render" src="climb.js?v=b5853732"></script>
-  <script defer blocking="render" src="identification.js?v=5cf9b28c"></script>
+  <script defer blocking="render" src="identification.js?v=06bd77c2"></script>
 </head>
 <body class="identification-page climbing">
   <a class="skip-link" href="#identification-main">Skip to content</a>
@@ -33,7 +33,7 @@
         <div id="climb"></div>
         <section class="identify-inspector" aria-label="Identification inspector" data-climb-avoid>
           <div id="identify-data" class="identify-data" aria-label="Data">
-            <section id="own-data-guide" class="own-data-guide" hidden><h2>Keep your spectra beside you.</h2><p>Read each question, select the answer that matches your spectra, then click <strong>Next</strong>.</p><ul><li>Use <strong>Not sure</strong> when it is offered and the feature is uncertain.</li><li>For numerical questions, use the displayed units. For example, an M+ near 200 is <strong>4</strong> when the unit is M+ / 50.</li><li>Use <strong>Back</strong> to change your last answer.</li></ul><p class="identify-note">SpecTree ranks compounds within its v7 library. A top match does not establish the identity of an experimental sample.</p></section>
+            <section id="own-data-guide" class="own-data-guide" hidden><h2>Keep your spectra beside you.</h2><p>Read each question, then click the answer that matches your spectra. The next question follows right away.</p><ul><li>Use <strong>Not sure</strong> when it is offered and the feature is uncertain.</li><li>For numerical questions, use the displayed units. For example, an M+ near 200 is <strong>4</strong> when the unit is M+ / 50.</li><li>Use <strong>Back</strong> to change your last answer.</li></ul><p class="identify-note">SpecTree ranks compounds within its v7 library. A top match does not establish the identity of an experimental sample.</p></section>
             <section id="synthetic-data" class="synthetic-data" hidden>
               <div id="data-tabs" class="data-tabs" role="group" aria-label="Spectrum to show"></div>
               <div id="synthetic-identity" hidden></div>
@@ -44,21 +44,20 @@
           </div>
           <div class="identify-lower">
           <div class="identify-question-card">
-            <p id="guided-explanation" class="guided-explanation" hidden>The answer is selected for you. Click Next to follow the clues.</p>
+            <p id="guided-explanation" class="guided-explanation" hidden>Click the marked answer to follow the clues.</p>
             <div class="identify-question-meta"><span id="identify-tech" class="identify-tech"></span><span id="identify-step"></span></div>
             <h2 id="identify-question" tabindex="-1">Opening the full v7 model…</h2>
             <p id="identify-unit" class="identify-unit"></p>
-            <div id="identify-answers" class="identify-answers" role="radiogroup" aria-label="Possible answers"></div>
+            <div id="identify-answers" class="identify-answers" role="group" aria-label="Possible answers"></div>
             <p id="identify-selection" class="identify-selection" aria-live="polite"></p>
             <p id="identify-status" class="identify-status" role="status"></p>
-            <div id="synthetic-hint" class="synthetic-hint" hidden><label><input type="checkbox" id="show-reading"> Show the stored answer for this question</label><div id="stored-reading" hidden><p id="stored-answer"></p><button id="use-reading">Select this answer</button></div></div>
-            <div id="identify-controls" class="identify-controls"><button id="identify-back" disabled>← Back</button><button id="identify-next" class="primary" disabled>Next →</button></div>
+            <div id="synthetic-hint" class="synthetic-hint" hidden><label><input type="checkbox" id="show-reading"> Show the stored answer for this question</label><div id="stored-reading" hidden><p id="stored-answer"></p><button id="use-reading">Use this answer</button></div></div>
+            <div id="identify-controls" class="identify-controls"><button id="identify-back" disabled>← Back</button><button id="identify-finish" class="identify-finish" disabled>Show result</button></div>
             <details id="question-help" class="question-help" hidden><summary>What does this mean?</summary><p id="technique-explanation" class="technique-explanation"></p><p id="question-detail"></p></details>
-            <button id="identify-finish" class="identify-finish" disabled>Show current result</button>
             <div id="identify-result" hidden></div>
           </div>
           <details class="identify-ranking" id="identify-ranking"><summary>Candidate ranking <span id="ranking-count"></span></summary><ol id="candidate-list"></ol><p>Model probabilities are not measured identification accuracy.</p></details>
-          <section class="identify-history" aria-label="Path steps"><div class="section-eyebrow">PATH STEPS <span id="history-count"></span></div><ol id="identify-history"></ol><p id="history-empty">Your answers will appear here.</p></section>
+          <section class="identify-history" aria-label="Path steps"><div class="section-eyebrow">Path so far <span id="history-count"></span></div><ol id="identify-history"></ol><p id="history-empty">Your answers will appear here.</p></section>
           </div>
         </section>
       </div>

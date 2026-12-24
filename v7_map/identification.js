@@ -14,7 +14,7 @@
   };
   let meta, library, worker = null, state = null, sample = null, mode = null;
   let guided = false;
-  let selected = null, busy = false, requestId = 0, pendingBack = null, revealed = false;
+  let marked = null, shownAt = 0, busy = false, requestId = 0, pendingBack = null, revealed = false;
   let selectedSample = null, searchTimer = null;
   const climb = window.SpecTreeClimb ? window.SpecTreeClimb.mount($("climb"), {onKind:switchClimber}) : null;
   let climber = null;
@@ -59,7 +59,6 @@
     $("restart-identification").disabled = value;
     $("new-synthetic").disabled = value;
     $("identify-back").disabled = value || !state?.history.length;
-    $("identify-next").disabled = value || selected === null || !state || state.q < 0;
     $("identify-finish").disabled = value || !state?.history.length || state.q < 0;
     $("use-reading").disabled = value;
     $("identify-answers").querySelectorAll("button").forEach(button => { button.disabled = value; });
@@ -91,13 +90,13 @@
     climber = climber || "orangutan";
     if (worker) worker.terminate();
     guided = chosenMode === "guided";
-    mode = guided ? "synthetic" : chosenMode; state = null; sample = null; selected = null; pendingBack = null; revealed = false;
+    mode = guided ? "synthetic" : chosenMode; state = null; sample = null; marked = null; pendingBack = null; revealed = false;
     if (guided && k === null) k = library.id.findIndex(id => String(id) === "2519");
     selectedSample = mode === "synthetic" ? (Number.isInteger(k) && k >= 0 && k < meta.N ? k : Math.floor(Math.random() * meta.N)) : null;
     clearError();
     $("session-mode").textContent = guided ? "GUIDED EXAMPLE / ANSWERS PROVIDED" : mode === "own" ? "USE YOUR OWN DATA" : "SYNTHETIC PRACTICE / YOU CHOOSE THE ANSWERS";
     $("guided-explanation").hidden = !guided;
-    $("restart-identification").textContent = guided ? "Restart walkthrough" : "Restart";
+    $("restart-identification").textContent = "Restart";
     const evidence = guided ? "all" : evidenceChoice;
     $("session-evidence").textContent = `${evidence === "all" ? "IR + MS + ¹H + ¹³C NMR" : "MS + ¹H + ¹³C NMR"} · ${fmt(meta.N)} candidate compounds`;
     $("own-data-guide").hidden = mode !== "own";
@@ -151,10 +150,11 @@
       if (message.type !== "state") return;
       state = message;
       if (message.sample) { sample = message.sample; renderSpectra(); }
-      selected = pendingBack && pendingBack.q === state.q ? pendingBack.a : guided && sample && state.q >= 0 ? sample.a[state.q] : null;
+      const earlier = pendingBack && pendingBack.q === state.q;
+      marked = earlier ? pendingBack.a : guided && sample && state.q >= 0 ? sample.a[state.q] : null;
       pendingBack = null;
       setBusy(false);
-      render();
+      render(earlier);
       $("identify-question").focus({preventScroll:true});
     };
     currentWorker.onerror = () => {
@@ -169,15 +169,11 @@
     $("data-tabs").querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.show === tech)));
     $("identify-data").scrollTop = 0;
   }
-  function chooseAnswer(a) {
+  // One click answers the question and moves on. The marked answer is the guide's, or the one given before going back.
+  function giveAnswer(a) {
     if (!state || state.q < 0 || busy) return;
-    selected = a;
-    $("identify-answers").querySelectorAll("button").forEach(button => {
-      const picked = Number(button.dataset.answer) === a;
-      button.setAttribute("aria-checked", String(picked));
-    });
-    $("identify-selection").textContent = `Selected: ${answerText(meta.questions[state.q], a)}`;
-    $("identify-next").disabled = false;
+    $("identify-answers").querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.answer) === a)));
+    send("answer", {q:state.q, a});
   }
   function renderHint() {
     const available = !guided && mode === "synthetic" && sample && state?.q >= 0;
@@ -185,7 +181,7 @@
     $("stored-reading").hidden = !available || !$("show-reading").checked;
     if (available) $("stored-answer").textContent = `Stored answer: ${answerText(meta.questions[state.q], sample.a[state.q])}`;
   }
-  function render() {
+  function render(earlier = false) {
     const finished = state.q < 0;
     $("guided-explanation").hidden = !guided || finished;
     $("question-help").hidden = finished;
@@ -216,19 +212,20 @@
       q.options.forEach((option, a) => {
         const button = document.createElement("button");
         button.type = "button"; button.dataset.answer = a;
-        button.setAttribute("role", "radio"); button.setAttribute("aria-checked", String(selected === a));
+        if (marked === a) button.setAttribute("aria-pressed", "true");
         button.textContent = option;
-        button.onclick = () => chooseAnswer(a);
+        // The second click of a double click must not answer the question that has just appeared.
+        button.onclick = event => { if (event.detail < 2 && (!event.detail || performance.now() - shownAt > 250)) giveAnswer(a); };
         button.onkeydown = event => {
           const direction = ["ArrowRight","ArrowDown"].includes(event.key) ? 1 : ["ArrowLeft","ArrowUp"].includes(event.key) ? -1 : 0;
           if (!direction) return;
           event.preventDefault();
-          const next = (a + direction + q.options.length) % q.options.length;
-          chooseAnswer(next); $("identify-answers").children[next].focus();
+          $("identify-answers").children[(a + direction + q.options.length) % q.options.length].focus();
         };
         $("identify-answers").append(button);
       });
-      if (selected !== null) chooseAnswer(selected);
+      shownAt = performance.now();
+      if (earlier) $("identify-selection").textContent = `Your answer was ${answerText(q, marked)}. Click it to keep it, or click another.`;
     }
     renderHint();
     if (climb && state.climb) {
@@ -339,12 +336,11 @@
   $("restart-identification").onclick = () => start(guided ? "guided" : mode,selectedSample);
   $("new-synthetic").onclick = () => start("synthetic");
   $("go-home").onclick = () => { location.href = "../"; };
-  $("identify-next").onclick = () => { if (selected !== null && state) send("answer",{q:state.q,a:selected}); };
   $("identify-back").onclick = goBack;
   $("data-tabs").onclick = event => { const button = event.target.closest("[data-show]"); if (button) showSpectrum(button.dataset.show); };
   $("identify-finish").onclick = () => send("finish");
   $("show-reading").onchange = renderHint;
-  $("use-reading").onclick = () => { if(sample && state?.q>=0)chooseAnswer(sample.a[state.q]); };
+  $("use-reading").onclick = () => { if(sample && state?.q>=0)giveAnswer(sample.a[state.q]); };
   $("reveal-synthetic").onclick = revealSample;
   $("synthetic-search").oninput = () => {
     clearTimeout(searchTimer);

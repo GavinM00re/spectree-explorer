@@ -1,7 +1,7 @@
 "use strict";
 // Bornean birds perch high in the tree, on one branch in eight, at new places on each visit. A click shows the bird's name and it flies off.
 // Everything is in scene units: the scene is 1400 wide, the trunk is at x = 700 and the ground at y = 2990.
-window.SpecTreeBirds = (layer, still) => {
+window.SpecTreeBirds = (layer, still, sight) => {
   const NS = "http://www.w3.org/2000/svg", KIND = window.SpecTreeBirdArt || [];
   const at = (line, u) => {
     const f = u * (line.length - 1), i = Math.min(line.length - 2, Math.floor(f)), r = f - i, [ax, ay] = line[i], [bx, by] = line[i + 1];
@@ -12,38 +12,53 @@ window.SpecTreeBirds = (layer, still) => {
   const art = window.SpecTreeClimbArt || {}, limbs = art.limbs || [], boughs = art.boughs || [], TAKEN = [...(art.blooms || [])];
   const HIGH = [...limbs.map((l, n) => ({line: l.points, wide: 64 - 51 * n / 9, from: .35, h: l.h})).filter(l => l.h > .45), ...boughs.map(b => ({line: b.points, wide: b.width, from: .45}))];
   const COUNT = Math.round((limbs.length + boughs.length) / 8);
-  // Somewhere from near the trunk to near the tip, clear of the flowers, or the clearest of several tries.
-  const spot = ({line, from}) => {
-    let best = null;
-    for (let i = 0; i < 40; i++) {
-      const u = from + Math.random() * (.9 - from), p = at(line, u), room = Math.min(999, ...TAKEN.map(([x, y]) => Math.hypot(x - p.x, y - p.y)));
-      if (!best || room > best.room) best = {u, p, room};
-      if (room > 150) break;
+  // Every place a bird could stand, a little way apart. Feet rest on top of the branch, which thins toward the tip.
+  const PERCHES = HIGH.flatMap(branch => {
+    const list = [];
+    for (let u = branch.from; u <= .96; u += .02) {
+      const p = at(branch.line, u), lift = branch.wide * (1 - .55 * u) / 2 - 3, up = Math.cos(p.turn) >= 0 ? 1 : -1;
+      let tilt = p.turn * 180 / Math.PI; if (tilt > 90) tilt -= 180; if (tilt < -90) tilt += 180;
+      list.push({branch, x: p.x + Math.sin(p.turn) * lift * up, y: p.y - Math.cos(p.turn) * lift * up, tilt, out: branch.line[branch.line.length - 1][0] > 700 ? 1 : -1});
     }
-    return best;
+    return list;
+  });
+  // A random perch where this bird is never behind an info panel or the climber at any point of the climb, on a branch of its
+  // own and away from the flowers where there is a choice. On a screen with no such perch, the one that is covered least.
+  const settle = (box, others) => {
+    const open = PERCHES.map(p => {
+      const room = Math.min(...[...TAKEN, ...others.map(o => [o.x, o.y])].map(([x, y]) => Math.hypot(x - p.x, y - p.y)), 999);
+      return {...p, room, alone: others.every(o => o.branch !== p.branch), ...sight(p.x + box.x, p.y + box.y, p.x + box.x + box.width, p.y + box.y + box.height)};
+    }).filter(p => p.seen && p.room > 70);
+    if (!open.length) return null;
+    const least = Math.min(...open.map(p => p.behind)), clear = open.filter(p => p.behind <= Math.max(0, least));
+    const best = [p => p.alone && p.room > 130, p => p.room > 130, p => p.alone, () => true].map(f => clear.filter(f)).find(l => l.length);
+    return best[Math.floor(Math.random() * best.length)];
   };
   const pick = list => list.splice(Math.floor(Math.random() * list.length), 1)[0];
   const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "birds"); layer.append(svg);
-  const kinds = [...KIND];
+  const kinds = [...KIND], birds = [];
 
   for (let n = 0; n < COUNT && kinds.length && HIGH.length; n++) {
-    const kind = pick(kinds), branch = pick(HIGH), {line, wide} = branch, {u, p} = spot(branch); TAKEN.push([p.x, p.y]);
-    const out = line[line.length - 1][0] > 700 ? 1 : -1; // which way is away from the trunk
-    // Branches thin toward the tip; the feet rest on top.
-    const thick = wide * (1 - .55 * u), lift = thick / 2 - 3;
-    const k = .3 * kind.size, face = Math.random() < .5 ? 1 : -1;
-    let tilt = p.turn * 180 / Math.PI; if (tilt > 90) tilt -= 180; if (tilt < -90) tilt += 180;
+    const kind = pick(kinds), k = .3 * kind.size, face = Math.random() < .5 ? 1 : -1;
     const g = document.createElementNS(NS, "g"); g.setAttribute("class", "bird");
-    const up = Math.cos(p.turn) >= 0 ? 1 : -1, x = p.x + Math.sin(p.turn) * lift * up, y = p.y - Math.cos(p.turn) * lift * up;
     g.innerHTML = `<g class="body"><g transform="scale(${(k * face).toFixed(3)} ${k.toFixed(3)}) translate(-200 -334)">${kind.art.replace(/id="([^"]+)"/g, `id="b${n}$1"`).replace(/url\(#([^)]+)\)/g, `url(#b${n}$1)`)}<ellipse cx="200" cy="236" rx="140" ry="120" fill="transparent"/></g></g>`;
-    const body = g.firstChild;
-    const place = (dx, dy, r, sx, sy) => g.setAttribute("transform", `translate(${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}) rotate(${r.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`);
-    place(0, 0, tilt * .35, 1, 1);
     svg.append(g);
+    const body = g.firstChild, box = body.getBBox(), bird = {spot: null, sit: null};
+    let x = 0, y = 0, tilt = 0, out = 1;
+    const place = (dx, dy, r, sx, sy) => g.setAttribute("transform", `translate(${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}) rotate(${r.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})`);
+    // Finds a perch for the window as it is now, and keeps the one it has while that still works.
+    bird.sit = () => {
+      if (gone) return;
+      if (bird.spot) { const now = sight(x + box.x, y + box.y, x + box.x + box.width, y + box.y + box.height); if (now.seen && now.behind <= 0) return; }
+      const spot = settle(box, birds.filter(b => b !== bird && b.spot).map(b => b.spot));
+      bird.spot = spot; g.style.display = spot ? "" : "none";
+      if (spot) { ({x, y, tilt, out} = spot); place(0, 0, tilt * .35, 1, 1); }
+    };
+    birds.push(bird);
     let gone = false;
     g.addEventListener("click", e => {
       e.stopPropagation();
-      if (gone) return; gone = true;
+      if (gone) return; gone = true; bird.spot = null;
       say(kind, x, y - 150 * k);
       if (still.matches) { setTimeout(() => g.animate([{opacity: 1}, {opacity: 0}], {duration: 500, fill: "forwards"}).finished.then(() => g.remove()), 900); return; }
       // A short pause to be read, then off and away from the trunk, beating its wings.
@@ -58,6 +73,7 @@ window.SpecTreeBirds = (layer, still) => {
         requestAnimationFrame(step);
       }, 650);
     });
+    bird.sit();
   }
 
   // A little bubble with the bird's name, above where it sat.
@@ -74,4 +90,6 @@ window.SpecTreeBirds = (layer, still) => {
     b.animate([{opacity: 0, transform: `translate(${x}px,${y + 12}px)`}, {opacity: 1, transform: `translate(${x}px,${y}px)`}], {duration: still.matches ? 1 : 220, easing: "ease-out"});
     setTimeout(() => b.animate([{opacity: 1}, {opacity: 0}], {duration: 400, fill: "forwards"}).finished.then(() => b.remove()), 2600);
   }
+
+  return {settle: () => birds.forEach(b => b.sit())};
 };
