@@ -821,18 +821,18 @@
     },
     {
       "path": "v7_map/path-tree-3d.js",
-      "bytes": 22387,
-      "sha256": "30f635909e6e18b3e3190c890adfdb5d8a5361abdfbda50138b304f12529ec9a"
+      "bytes": 22527,
+      "sha256": "3de099e682d6850166124f2ffeedc42642dc983a0f21027c00ad9185386edf70"
     },
     {
       "path": "v7_map/path-tree.css",
-      "bytes": 15115,
-      "sha256": "54e3d17a1e81b0e796a02aa36da3f81f47c5640e7f47d28b2551380ac211476e"
+      "bytes": 15389,
+      "sha256": "0e8f24976deceff2611e48ad8c12c53bd3178951c7878e96f5aa5994169f01bf"
     },
     {
       "path": "v7_map/path-tree.js",
-      "bytes": 57189,
-      "sha256": "a5e7214277e2b45d5eecc35e99bd4d7b80f5cb8a5c764704582ae01b631a5827"
+      "bytes": 60632,
+      "sha256": "aba64f107a060305384db10e9464c8ead4e25031f35e68b6fa3c1ab417b26981"
     },
     {
       "path": "v7_map/paths-page.js",
@@ -842,7 +842,7 @@
     {
       "path": "v7_map/paths.html",
       "bytes": 1394,
-      "sha256": "f072458a0b540559dae05b6eee147cc01852ce5fead2ecf390910bbc5f19a695"
+      "sha256": "cd4a37959035d0567a72093f7e972cd8081ef67929b3b433ed1ed7492998b6f3"
     },
     {
       "path": "v7_map/polish.css",
