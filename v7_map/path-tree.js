@@ -204,6 +204,7 @@
     let cy, model, schema, scope, projected, expanded = new Set(), selectedNode = null, selectedK = null;
     let selectedPath = new Set(), memberPage = 0, visible = true, destroyed = false, rendering = false, loading = false;
     let retryTimer, lodTimer, labelTimer, noticeTimer, searchTimer, nodeTapTimer, lastTap = -1, lastTapTime = 0, labelMode = "auto", autoDetail = true, baseZoom = 1, lodPauseUntil = 0, miniTransform;
+    let facts = null, filter = null, sieve = null, filterTimer; // what is known of each compound, the filters chosen, and how many compounds pass up to each place in the tree
     let inspectorActionFocused = false, space = null, solid = false; // the 3D tree, and whether it is the one on show
     const outcomeCache = new Map();
     const element = className => host.querySelector(`.${className}`);
@@ -216,7 +217,13 @@
     host.innerHTML = `<div class="pt-graph" role="img" aria-label="Radial v7 stored-reading decision tree. Branches spread outward in all directions. Drag to pan, scroll to zoom; search or use the branch inspector to navigate."></div>
       <div class="pt-graph pt-space" role="img" aria-label="Decision tree in three dimensions. Drag to turn, scroll to zoom; search or use the branch details to navigate." hidden></div>
       <div class="pt-top"><div class="pt-title"><h1>The full decision tree</h1><p class="pt-coverage" role="status">Opening the path tree…</p></div>
-        <div class="pt-search-wrap"><label for="pt-compound-search">Find a compound in the tree</label><div class="pt-search-input"><span aria-hidden="true">⌕</span><input id="pt-compound-search" class="pt-search" type="search" aria-label="Find a compound in the tree" placeholder="Name, formula or PubChem CID" autocomplete="off" disabled><button class="pt-clear-search" title="Clear search" aria-label="Clear search">×</button></div><div class="pt-search-results" role="list"></div></div></div>
+        <div class="pt-search-wrap"><label for="pt-compound-search">Find a compound in the tree</label><div class="pt-search-row"><div class="pt-search-input"><span aria-hidden="true">⌕</span><input id="pt-compound-search" class="pt-search" type="search" aria-label="Find a compound in the tree" placeholder="Name, formula or PubChem CID" autocomplete="off" disabled><button class="pt-clear-search" title="Clear search" aria-label="Clear search">×</button></div><button class="pt-filter-toggle" data-pt-action="filters" aria-expanded="false" hidden>Filter</button></div><div class="pt-search-results" role="list"></div>
+          <div class="pt-filters" role="group" aria-label="Filter compounds" hidden><div class="pt-filters-head"><strong>Filter compounds</strong><button data-pt-action="filters" aria-label="Close filters">×</button></div>
+            <div class="pt-small-label">Molecular mass (g/mol)</div>
+            <div class="pt-mass"><input class="pt-mass-min" type="number" inputmode="numeric" aria-label="Lowest mass"><span>to</span><input class="pt-mass-max" type="number" inputmode="numeric" aria-label="Highest mass"></div>
+            <div class="pt-mass-slider"><i></i><input class="pt-mass-low" type="range" aria-label="Lowest mass"><input class="pt-mass-high" type="range" aria-label="Highest mass"></div>
+            <div class="pt-small-label">Must contain</div><div class="pt-groups"></div>
+            <p class="pt-filter-count" role="status"></p><button data-pt-action="clear-filters">Clear filters</button></div></div></div>
       <div class="pt-chips"><div class="pt-scope" hidden><button data-pt-action="all">← Whole tree</button><span class="pt-scope-label"></span></div>
       <div class="pt-selection" hidden><span></span><button data-pt-action="fit-path">Fit path</button><button data-pt-action="clear-path" aria-label="Clear highlighted path">×</button></div></div>
       <div class="pt-toolbar"><span class="pt-view" role="group" aria-label="View" hidden><button data-pt-action="view-2d">2D</button><button data-pt-action="view-3d">3D</button></span><button data-pt-action="zoom-in" aria-label="Zoom in">+</button><button data-pt-action="zoom-out" aria-label="Zoom out">−</button><span class="pt-zoom">100%</span><button data-pt-action="fit">Fit tree</button><button data-pt-action="reset">Reset</button><button data-pt-action="details">Details</button><button data-pt-action="export" title="Download the current view as a PNG">↓ PNG</button><label>Labels<select class="pt-labels"><option value="auto">Auto</option><option value="all">All</option><option value="off">Off</option></select></label><label class="pt-auto"><input type="checkbox" checked> Reveal on zoom</label></div>
@@ -248,6 +255,8 @@
         {selector:"node",style:{width:"data(size)",height:"data(size)",shape:"polygon","shape-polygon-points":"data(leaf)","background-color":"data(color)","border-width":0,label:"data(label)","font-family":"Fredoka, Trebuchet MS, sans-serif","font-size":"data(font)","font-weight":500,color:"#fff7e6","text-outline-color":"#17393a","text-outline-width":2,"text-valign":"bottom","text-margin-y":5,"min-zoomed-font-size":9,"overlay-opacity":0}},
         {selector:"edge",style:{width:"data(width)","line-color":"data(bark)","line-cap":"round","curve-style":"unbundled-bezier","control-point-distances":"data(bend)","control-point-weights":.5,"target-arrow-shape":"none",label:"data(label)","font-family":"Nunito, Trebuchet MS, sans-serif","font-size":10,"font-weight":700,"min-zoomed-font-size":10,"text-rotation":"autorotate",color:"#fff7e6","text-outline-color":"#17393a","text-outline-width":2,"overlay-opacity":0}},
         {selector:".pt-root",style:{shape:"ellipse",width:96,height:96,"background-color":"#8a5636","border-width":10,"border-color":"#6b3f2a","min-zoomed-font-size":6,"z-index":5}},
+        {selector:"node.pt-filtered",style:{"background-color":"#93a39f",opacity:.28}},
+        {selector:"edge.pt-filtered",style:{"line-color":"#7d8f8b",opacity:.22}},
         {selector:".pt-muted",style:{opacity:.1}},
         {selector:"edge.pt-path",style:{"line-color":PATH,width:9,"z-index":10}},
         {selector:"node.pt-path",style:{width:34,height:34,"z-index":11}},
@@ -259,6 +268,49 @@
         {selector:".pt-no-labels",style:{label:""}}
       ];
     }
+    // Filters: which compounds are in, by mass and by the groups their structure holds. A branch is in while any compound on it is.
+    function keptNode(id) { return !sieve || sieve[model.lo[id]+model.count[id]] > sieve[model.lo[id]]; }
+    function applyFilters(redraw=true) {
+      const {mass,flags,scale,low,high} = facts, on = filter.min > low || filter.max < high || filter.need;
+      let total = 0;
+      if (on) {
+        sieve = sieve || new Uint32Array(model.compoundCount+1);
+        const least = filter.min*scale, most = filter.max*scale, need = filter.need;
+        for (let i = 0; i < model.compoundCount; i++) {
+          const k = model.orderedCompounds[i];
+          if (mass[k] >= least && mass[k] <= most && (flags[k] & need) === need) total++;
+          sieve[i+1] = total;
+        }
+      } else sieve = null;
+      element("pt-mass-min").value = element("pt-mass-low").value = filter.min; element("pt-mass-max").value = element("pt-mass-high").value = filter.max;
+      const slider = element("pt-mass-slider"); slider.style.setProperty("--from",`${(filter.min-low)/(high-low)*100}%`); slider.style.setProperty("--to",`${(filter.max-low)/(high-low)*100}%`);
+      for (const button of element("pt-groups").children) button.setAttribute("aria-pressed",String(!!(filter.need & Number(button.dataset.bit))));
+      element("pt-filter-count").textContent = on ? `${fmt(total)} of ${fmt(model.compoundCount)} compounds match. The rest turn gray.` : `All ${fmt(model.compoundCount)} compounds are shown.`;
+      const toggle = element("pt-filter-toggle"); toggle.classList.toggle("pt-filter-on",!!on); toggle.textContent = on ? `Filter · ${fmt(total)}` : "Filter";
+      host.querySelector('[data-pt-action="clear-filters"]').disabled = !on;
+      if (redraw && projected) render();
+    }
+    function setMass(min, max, moved) {
+      const {low,high} = facts, clean = (value, other) => Number.isFinite(value) ? Math.max(low,Math.min(high,Math.round(value))) : other;
+      min = clean(min,low); max = clean(max,high);
+      if (min > max) { if (moved === "max") min = max; else max = min; } // the end being moved pushes the other along
+      filter.min = min; filter.max = max; clearTimeout(filterTimer); filterTimer = setTimeout(applyFilters,140);
+    }
+    async function loadFacts() {
+      try {
+        const url = new URL("compound_filters.json",new URL("data/",document.baseURI)), response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const about = await response.json(), binary = await fetch(new URL(about.binary,url));
+        if (!binary.ok) throw new Error(`HTTP ${binary.status}`);
+        const buffer = await binary.arrayBuffer(), n = library.id.length;
+        if (about.N !== n || buffer.byteLength !== n*3 || about.librarySha256 !== meta.provenance?.librarySha256) throw new Error("The filter data does not match this library.");
+        facts = {mass:new Uint16Array(buffer,0,n),flags:new Uint8Array(buffer,n*2,n),scale:about.massScale,low:Math.floor(about.massMin),high:Math.ceil(about.massMax)};
+        filter = {min:facts.low,max:facts.high,need:0};
+        for (const name of ["pt-mass-min","pt-mass-max","pt-mass-low","pt-mass-high"]) Object.assign(element(name),{min:facts.low,max:facts.high,step:1});
+        element("pt-groups").innerHTML = about.groups.map((group,i) => `<button data-bit="${1<<i}" aria-pressed="false"><span>${escape(group.name)}</span><b>${fmt(group.count)}</b></button>`).join("");
+        element("pt-filter-toggle").hidden = false; applyFilters(false);
+      } catch (error) { console.warn("Filters are unavailable.",error); }
+    }
     function labelOf(id) {
       const q = model.q[id], count = model.count[id];
       if (id === model.root) return `${fmt(model.compoundCount)} compounds`;
@@ -269,7 +321,7 @@
       if (!space) return;
       const colors = id => model.q[id] < 0 ? COLORS.terminal : COLORS[meta.questions[model.q[id]]?.tech] || "#8295a1";
       space.grow({ids:projected.ids,root:scope,parent:model.parent,depth:model.depth,count:model.count,frontier:new Set(projected.frontier),
-        children:id => expanded.has(id) ? children(model,id) : [],color:colors,terminal:id => model.q[id] < 0,path:selectedPath});
+        children:id => expanded.has(id) ? children(model,id) : [],color:colors,terminal:id => model.q[id] < 0,path:selectedPath,kept:sieve ? keptNode : null});
       space.select(selectedNode);
       if (fit) space.fit(fit === "first");
     }
@@ -291,11 +343,11 @@
         const q = model.q[id], terminal = q < 0, aggregated = !terminal && !expanded.has(id), question = meta.questions[q];
         const color = terminal ? COLORS.terminal : COLORS[question?.tech] || "#8295a1";
         const label = labelOf(id);
-        const classes = [terminal?"pt-terminal":"",aggregated?"pt-aggregate":"",id===scope?"pt-root":"",id===selectedNode?"pt-selected":"",selectedPath.has(id)?"pt-path":inPath?"pt-muted":""].filter(Boolean).join(" ");
+        const classes = [terminal?"pt-terminal":"",aggregated?"pt-aggregate":"",id===scope?"pt-root":"",id===selectedNode?"pt-selected":"",selectedPath.has(id)?"pt-path":inPath?"pt-muted":"",keptNode(id)?"":"pt-filtered"].filter(Boolean).join(" ");
         output.push({group:"nodes",data:{id:nodeId(id),treeId:id,label,font:11,color,count:model.count[id],size:aggregated?26:terminal?20:18,leaf:leafAt(projected.positions.get(id))},position:projected.positions.get(id),classes});
         if (id === scope) continue;
         const parent = model.parent[id], parentQ = model.q[parent];
-        output.push({group:"edges",data:{id:`pt-edge-${id}`,source:nodeId(parent),target:nodeId(id),treeId:id,bark:bark(model.depth[parent]-model.depth[scope]),bend:bendOf(parent,id),width:1.6+26*Math.sqrt(model.count[id]/rootCount),label:answerText(parentQ,model.answer[id])},classes:selectedPath.has(id)?"pt-path":inPath?"pt-muted":""});
+        output.push({group:"edges",data:{id:`pt-edge-${id}`,source:nodeId(parent),target:nodeId(id),treeId:id,bark:bark(model.depth[parent]-model.depth[scope]),bend:bendOf(parent,id),width:1.6+26*Math.sqrt(model.count[id]/rootCount),label:answerText(parentQ,model.answer[id])},classes:`${selectedPath.has(id)?"pt-path":inPath?"pt-muted":""}${keptNode(id)?"":" pt-filtered"}`});
       }
       return output;
     }
@@ -339,7 +391,7 @@
           const position=node.renderedPosition(),font=forced?Math.max(11,16/cy.zoom()):11; // the trunk and the chosen leaf stay readable at any zoom
           if(node.data("font")!==font)node.data("font",font);
           if(forced)node.removeClass("pt-auto-hidden");
-          if(position.x<0||position.x>width||position.y<0||position.y>height||(!forced&&(font*zoom<9||node.hasClass("pt-muted"))))return;
+          if(position.x<0||position.x>width||position.y<0||position.y>height||(!forced&&(font*zoom<9||node.hasClass("pt-muted")||node.hasClass("pt-filtered"))))return;
           const labelWidth=Math.max(30,String(node.data("label")).length*font*.56*zoom+14),labelHeight=Math.max(22,font*zoom+12);
           const y=position.y+(node.data("size")/2+5)*zoom;
           candidates.push({node,forced,priority:selected?3:root?2:node.hasClass("pt-path")?1:0,count:node.data("count"),
@@ -506,7 +558,7 @@
       const box=cy.nodes().boundingBox({includeLabels:false,includeOverlays:false}), scale=Math.min((canvas.width-14)/Math.max(1,box.w),(canvas.height-16)/Math.max(1,box.h));
       miniTransform={scale,ox:(canvas.width-box.w*scale)/2-box.x1*scale,oy:(canvas.height-box.h*scale)/2-box.y1*scale};
       const {ox,oy}=miniTransform;ctx.clearRect(0,0,canvas.width,canvas.height);
-      cy.edges().forEach(e=>{const a=e.source().position(),b=e.target().position();ctx.strokeStyle=e.hasClass("pt-path")?PATH:e.target().data("color");ctx.globalAlpha=e.hasClass("pt-muted")?.16:.6;ctx.lineWidth=e.hasClass("pt-path")?1.6:.5;ctx.beginPath();ctx.moveTo(a.x*scale+ox,a.y*scale+oy);ctx.lineTo(b.x*scale+ox,b.y*scale+oy);ctx.stroke();});
+      cy.edges().forEach(e=>{const a=e.source().position(),b=e.target().position();const out=e.hasClass("pt-filtered")&&!e.hasClass("pt-path");ctx.strokeStyle=e.hasClass("pt-path")?PATH:out?"#93a39f":e.target().data("color");ctx.globalAlpha=e.hasClass("pt-muted")?.16:out?.2:.6;ctx.lineWidth=e.hasClass("pt-path")?1.6:.5;ctx.beginPath();ctx.moveTo(a.x*scale+ox,a.y*scale+oy);ctx.lineTo(b.x*scale+ox,b.y*scale+oy);ctx.stroke();});
       ctx.globalAlpha=1;updateViewport();
     }
     function updateViewport() {
@@ -583,6 +635,7 @@
           element("pt-space").hidden=!space;element("pt-view").hidden=!space;
         } catch(error) {console.warn("The 3D tree needs WebGL; showing the flat tree instead.",error);space=null;}
         setSolid(true);
+        await loadFacts();
         render({fit:"first"});options.onReady?.({nodes:model.nodeCount,compounds:model.compoundCount});return true;
       } catch(error) {
         let progress;
@@ -612,6 +665,8 @@
       cancelNodeTap();
       const action=button.dataset.ptAction,id=Number(button.dataset.node);
       if(action==="retry"){load();return;}if(!model)return;
+      if(action==="filters"){const panel=element("pt-filters"),open=panel.hidden;panel.hidden=!open;element("pt-filter-toggle").setAttribute("aria-expanded",String(open));if(open)element("pt-search-results").innerHTML="";else element("pt-filter-toggle").focus();return;}
+      if(action==="clear-filters"){Object.assign(filter,{min:facts.low,max:facts.high,need:0});applyFilters();return;}
       if(action==="zoom-in"||action==="zoom-out"){const by=action==="zoom-in"?1.35:1/1.35;if(solid){space.zoom(by);return;}cy.zoom({level:cy.zoom()*by,renderedPosition:{x:cy.width()/2,y:cy.height()/2}});}
       else if(action==="fit"){fitTree();space?.fit();}else if(action==="view-2d"||action==="view-3d")setSolid(action==="view-3d");else if(action==="fit-path")fitPath();else if(action==="reset"||action==="all")wholeTree();
       else if(action==="close-details")closeInspector();else if(action==="details")inspect(selectedNode??scope);else if(action==="export")downloadImage();
@@ -628,6 +683,12 @@
       }
       else if(action==="members-prev"||action==="members-next"){memberPage+=action==="members-prev"?-1:1;inspect(selectedNode,true);}
     });
+    element("pt-groups").addEventListener("click",event=>{const button=event.target.closest("button");if(!button||!facts)return;filter.need^=Number(button.dataset.bit);applyFilters();});
+    element("pt-mass-min").addEventListener("change",event=>setMass(event.target.valueAsNumber,filter.max,"min"));
+    element("pt-mass-max").addEventListener("change",event=>setMass(filter.min,event.target.valueAsNumber,"max"));
+    element("pt-mass-low").addEventListener("input",event=>{setMass(event.target.valueAsNumber,filter.max,"min");element("pt-mass-min").value=event.target.value=filter.min;});
+    element("pt-mass-high").addEventListener("input",event=>{setMass(filter.min,event.target.valueAsNumber,"max");element("pt-mass-max").value=event.target.value=filter.max;});
+    element("pt-filters").addEventListener("keydown",event=>{if(event.key==="Escape")host.querySelector(".pt-filter-toggle").click();});
     element("pt-search").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(searchMarkup,130);});
     element("pt-search").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();clearTimeout(searchTimer);const matches=search(event.target.value);if(matches.length)selectCompound(matches[0]);else searchMarkup();}else if(event.key==="Escape")element("pt-search-results").innerHTML="";});
     element("pt-clear-search").onclick=()=>{element("pt-search").value="";element("pt-search-results").innerHTML="";element("pt-search").focus();};

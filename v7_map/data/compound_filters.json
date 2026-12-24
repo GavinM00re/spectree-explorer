@@ -1,0 +1,59 @@
+{
+ "N": 105328,
+ "binary": "compound_filters.bin",
+ "binarySha256": "926e9438534a4ab191772205725e64035130f17304997a50242366a1c22d1342",
+ "librarySha256": "5e0c8e1f18963f02fb5505a1e91397ff2cef1e7aef95c25211b68cb7c1db6583",
+ "massScale": 10,
+ "massMin": 127.1,
+ "massMax": 649.9,
+ "groups": [
+  {
+   "key": "carbonyl",
+   "name": "Carbonyl C=O",
+   "smarts": "[#6]=[OX1]",
+   "count": 65835
+  },
+  {
+   "key": "alcohol",
+   "name": "Alcohol O–H",
+   "smarts": "[OX2H][CX4]",
+   "count": 14144
+  },
+  {
+   "key": "phenol",
+   "name": "Phenol",
+   "smarts": "[OX2H]c",
+   "count": 8598
+  },
+  {
+   "key": "acid",
+   "name": "Carboxylic acid",
+   "smarts": "[CX3](=O)[OX2H1,OX1-]",
+   "count": 15539
+  },
+  {
+   "key": "ester",
+   "name": "Ester",
+   "smarts": "[#6][CX3](=O)[OX2H0][#6]",
+   "count": 15145
+  },
+  {
+   "key": "amine",
+   "name": "Amine",
+   "smarts": "[NX3;!$(N[#6]=[O,S,N]);!$(N[S,P]=O);!$(N[!#6;!#1])][#6]",
+   "count": 36395
+  },
+  {
+   "key": "aromatic",
+   "name": "Aromatic ring",
+   "smarts": "a",
+   "count": 83800
+  },
+  {
+   "key": "halogen",
+   "name": "Halogen",
+   "smarts": "[F,Cl,Br,I]",
+   "count": 35000
+  }
+ ]
+}
