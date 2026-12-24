@@ -5,7 +5,7 @@ window.SpecTreeRoots = (layer, under) => {
   const GROUND = 2990, X = 700, SHADES = ["#5a3423", "#482b20", "#3b251e", "#30211d", "#271e1d"]; // the trunk's brown, then darker for roots farther behind
   const [left, right] = under.querySelectorAll(".node"), choices = [...under.querySelectorAll(".choice")], cards = under.querySelectorAll(".card"), forks = under.querySelector(".forks");
   forks.innerHTML = "<path/>".repeat(choices.length);
-  const n = v => v.toFixed(1);
+  const n = v => v.toFixed(1), turf = window.SpecTreeClimbArt.turf; // the same grass as above, over the edge of the soil
 
   // The same roots every time: a fixed list of chances instead of new ones on each visit.
   let seed = 1, room = 1; // room: below 1 on narrow windows, where side roots stay shorter
@@ -82,7 +82,7 @@ window.SpecTreeRoots = (layer, under) => {
     layer.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 3000">
       <path fill="#17302f" d="M-900 ${GROUND}H2300V4300H-900Z"/>${soil(3200, 26, "#142a2a")}${soil(3420, 34, "#112524")}${pebbles}
       <defs>${fades}</defs><clipPath id="below"><path d="M-900 ${GROUND - 1}H2300V4300H-900Z"/></clipPath>
-      <g clip-path="url(#below)">${layers.map((paths, i) => `<g fill="url(#shade${i})">${paths}</g>`).reverse().join("")}${glow}</g>
+      <g clip-path="url(#below)">${layers.map((paths, i) => `<g fill="url(#shade${i})">${paths}</g>`).reverse().join("")}${glow}</g>${turf}
     </svg>`;
   }
 

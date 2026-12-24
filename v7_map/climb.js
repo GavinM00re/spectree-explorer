@@ -49,7 +49,7 @@
     const scene = "0 0 1400 3000";
     root.innerHTML =
       `<div class="climb-layer">${svg(art.sky, scene)}</div><div class="climb-layer">${svg(art.far, scene)}</div>` +
-      `<div class="climb-layer">${svg(art.main, scene)}<div class="climb-ou"><div class="climb-say" aria-hidden="true"></div></div></div>` +
+      `<div class="climb-layer">${svg(art.main + art.turf, scene)}<div class="climb-ou"><div class="climb-say" aria-hidden="true"></div></div></div>` +
       `<div class="climb-layer">${svg(art.fore, scene)}</div>` +
       `<div class="climb-hud" aria-live="polite"><strong></strong><span></span><span></span></div>` +
       `<label class="climb-pick">Climber <select aria-label="Choose a climber"></select></label>` +

@@ -1,5 +1,5 @@
 "use strict";
-// Bornean birds perch on the tree, one to a limb, at a new place on each visit. A click shows the bird's name and it flies off.
+// Bornean birds perch high in the tree, on one branch in eight, at new places on each visit. A click shows the bird's name and it flies off.
 // Everything is in scene units: the scene is 1400 wide, the trunk is at x = 700 and the ground at y = 2990.
 window.SpecTreeBirds = (layer, still) => {
   const NS = "http://www.w3.org/2000/svg", KIND = window.SpecTreeBirdArt || [];
@@ -7,13 +7,16 @@ window.SpecTreeBirds = (layer, still) => {
     const f = u * (line.length - 1), i = Math.min(line.length - 2, Math.floor(f)), r = f - i, [ax, ay] = line[i], [bx, by] = line[i + 1];
     return {x: ax + (bx - ax) * r, y: ay + (by - ay) * r, turn: Math.atan2(by - ay, bx - ax)};
   };
-  // The limbs from the ground up, each from the trunk out to its tip, and this visit's flowers, from climb-art.js.
-  const art = window.SpecTreeClimbArt || {}, LIMBS = (art.limbs || []).map(l => l.points), BLOOMS = art.blooms || [];
+  // The branches, each from the trunk out to its tip, and this visit's flowers, from climb-art.js. Limbs are about 64 thick
+  // at the bottom of the tree and 13 at the top. Birds keep to the upper limbs and the crown, away from where its boughs meet.
+  const art = window.SpecTreeClimbArt || {}, limbs = art.limbs || [], boughs = art.boughs || [], TAKEN = [...(art.blooms || [])];
+  const HIGH = [...limbs.map((l, n) => ({line: l.points, wide: 64 - 51 * n / 9, from: .35, h: l.h})).filter(l => l.h > .45), ...boughs.map(b => ({line: b.points, wide: b.width, from: .45}))];
+  const COUNT = Math.round((limbs.length + boughs.length) / 8);
   // Somewhere from near the trunk to near the tip, clear of the flowers, or the clearest of several tries.
-  const spot = line => {
+  const spot = ({line, from}) => {
     let best = null;
     for (let i = 0; i < 40; i++) {
-      const u = .14 + Math.random() * .76, p = at(line, u), room = Math.min(999, ...BLOOMS.map(([x, y]) => Math.hypot(x - p.x, y - p.y)));
+      const u = from + Math.random() * (.9 - from), p = at(line, u), room = Math.min(999, ...TAKEN.map(([x, y]) => Math.hypot(x - p.x, y - p.y)));
       if (!best || room > best.room) best = {u, p, room};
       if (room > 150) break;
     }
@@ -23,12 +26,11 @@ window.SpecTreeBirds = (layer, still) => {
   const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "birds"); layer.append(svg);
   const kinds = [...KIND];
 
-  LIMBS.forEach((line, n) => {
-    if (!kinds.length) return;
-    const kind = pick(kinds), {u, p} = spot(line);
+  for (let n = 0; n < COUNT && kinds.length && HIGH.length; n++) {
+    const kind = pick(kinds), branch = pick(HIGH), {line, wide} = branch, {u, p} = spot(branch); TAKEN.push([p.x, p.y]);
     const out = line[line.length - 1][0] > 700 ? 1 : -1; // which way is away from the trunk
-    // Limbs are about 64 thick at the bottom and 13 at the top, thinning toward the tip; the feet rest on top.
-    const thick = (64 - 51 * n / 9) * (1 - .55 * u), lift = thick / 2 - 3;
+    // Branches thin toward the tip; the feet rest on top.
+    const thick = wide * (1 - .55 * u), lift = thick / 2 - 3;
     const k = .3 * kind.size, face = Math.random() < .5 ? 1 : -1;
     let tilt = p.turn * 180 / Math.PI; if (tilt > 90) tilt -= 180; if (tilt < -90) tilt += 180;
     const g = document.createElementNS(NS, "g"); g.setAttribute("class", "bird");
@@ -56,7 +58,7 @@ window.SpecTreeBirds = (layer, still) => {
         requestAnimationFrame(step);
       }, 650);
     });
-  });
+  }
 
   // A little bubble with the bird's name, above where it sat.
   function say(kind, x, y) {

@@ -32,7 +32,7 @@
       `<path d="M65 4 98 52H82L108 92H22L48 52H32Z" fill="#2e8b57"/><path d="M65 4 98 52H82L108 92H65Z" fill="#24734a"/><rect x="57" y="90" width="16" height="26" rx="5" fill="#6b3a24"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M4 40c10-10 18 8 28-2M98 28c10-10 16 8 28-2M2 70c8-8 12 5 20-2"/></g>`}
   ];
 
-  $("scene").innerHTML = ["sky", "far", "main", "fore"].map(k => `<div class="layer" data-k="${k}">${svg(art[k] + (k === "main" ? `<path d="M-900 2990H2300V3700H-900Z" fill="#17302f"/>` : ""), "0 0 1400 3000")}</div>`).join("");
+  $("scene").innerHTML = ["sky", "far", "main", "fore"].map(k => `<div class="layer" data-k="${k}">${svg(art[k] + (k === "main" ? `<path d="M-900 2990H2300V3700H-900Z" fill="#17302f"/>${art.turf}` : ""), "0 0 1400 3000")}</div>`).join("");
   const layers = [...document.querySelectorAll(".layer")], main = layers[2];
   // The wings are clipped along the edges of the trunk, so a climber inside one looks as if it is behind the tree.
   const wings = ["left", "right"].map(side => { const w = document.createElement("div"); w.className = `wing ${side}`; main.append(w); return w; });
@@ -385,10 +385,7 @@
   });
   const split = on => { body.classList.toggle("split", on); project.setAttribute("aria-expanded", on); if (!on) tell(null); };
   project.onclick = () => split(!body.classList.contains("split"));
-  for (const c of choices) {
-    c.onclick = () => tell(c);
-    c.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && c.getAttribute("aria-expanded") !== "true") tell(c); });
-  }
+  for (const c of choices) c.onclick = () => tell(c.getAttribute("aria-expanded") === "true" ? null : c);
   async function moveTo(depth) {
     if (digging || dig === depth || (depth && phase !== "open")) return;
     digging = true; const from = dig;
@@ -422,24 +419,9 @@
   history.scrollRestoration = "manual";
   go(0, true); t = 0; draw(); setPose("idle");
 
-  // "Learn more" and "About BOSF" leave this page. Coming back picks up at the same place instead of replaying the opening.
-  const LEFT = "spectree-left-off";
-  document.querySelector(".more").addEventListener("click", () => {
-    const on = faces.find(f => f.getAttribute("aria-pressed") === "true");
-    try { sessionStorage.setItem(LEFT, on ? on.dataset.who : "choosing"); } catch (e) { /* storage is optional */ }
-  });
-  $("bosf").addEventListener("click", () => { try { sessionStorage.setItem(LEFT, "roots"); } catch (e) { /* storage is optional */ } });
-  const leftOff = () => { try { const v = sessionStorage.getItem(LEFT); sessionStorage.removeItem(LEFT); return v; } catch (e) { return null; } };
-  addEventListener("pageshow", e => { if (e.persisted) { leftOff(); for (const i of infos) i.open(false); } }); // the browser kept the page as it was
-  const at = leftOff();
-  if (at === "roots") { body.classList.add("under"); dig = 1; draw(); } else if (at) {
-    body.classList.add("instant", "forked", "fanned"); $("intro").style.position = "fixed"; body.append($("intro"));
-    setPhase("pick"); begin.tabIndex = -1; pan = 1; press([gibbon, orangutan], orangutan);
-    const on = faces.find(f => f.dataset.who === at);
-    if (on) { press(faces, on); body.classList.add("chosen"); lock(false); ou.remove(); wanted = shown = at; main.append(dress(at)); } else body.classList.add("choosing");
-    draw(); twigs(); twigs(); // the second pass drops the growing effect
-    setTimeout(() => body.classList.remove("instant"), 100);
-  }
+  // "Learn more" and "About BOSF" open the same sheet over the page.
+  const school = window.SpecTreeSchool($("school"), art, still);
+  for (const el of [document.querySelector(".more"), $("bosf")]) el.addEventListener("click", school.open);
   addEventListener("load", () => { if (t < .02) { go(0, true); queue(); } });
   if (document.fonts) document.fonts.ready.then(twigs);
 }
