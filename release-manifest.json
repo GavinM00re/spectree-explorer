@@ -681,13 +681,13 @@
     },
     {
       "path": "landing/valentino.png",
-      "bytes": 14000,
-      "sha256": "d9f6e86934046aaf98fc053defca0fe087e7f9fcffce72feaae8497ee62d0770"
+      "bytes": 10871,
+      "sha256": "25499a149fb15faa04d5c1a16e5190402fee2f0b6a5f82812deb3faab7341222"
     },
     {
       "path": "landing/valentino.svg",
-      "bytes": 4424,
-      "sha256": "40075111d7956f4b449af3f4955137108da9c359ad5f2d515ba6af0fea257a0e"
+      "bytes": 2570,
+      "sha256": "3998b0661a2d8e13f86a4e1fd2eed5bb9d552c319cfd2c46679b63828722154a"
     },
     {
       "path": "orangutan-jungle-school.html",
