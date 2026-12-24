@@ -587,7 +587,7 @@
     {
       "path": "index.html",
       "bytes": 8420,
-      "sha256": "ca75fc19512b6fa9028a77d9008ada4c7e806a90689a9529bf7c963801eb6636"
+      "sha256": "903d0f46d5e913dd21eff64faca5c1863faa44b05c8f407e29503f29a9acaf36"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -611,8 +611,8 @@
     },
     {
       "path": "landing/birds.js",
-      "bytes": 5110,
-      "sha256": "977012a67c90417dc92b998206ee2d60a253445c8849c69e2e1c4893b1732fad"
+      "bytes": 5553,
+      "sha256": "5054a6e90f01f923136aa3844a840676869c0a6d25fd1e426778519dd2673906"
     },
     {
       "path": "landing/fredoka-latin-wght-normal.woff2",
@@ -622,12 +622,12 @@
     {
       "path": "landing/landing.css",
       "bytes": 17839,
-      "sha256": "424e51571b2ee4515f7b264a32e2805d9b32e07eae78a376f11489bac86f4c9a"
+      "sha256": "18289a3b6fae6317aafcbf1d514989066d3c9ffbe48cb8a97c51100937812886"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 31344,
-      "sha256": "88932bbe253e8e86ed7e0ac4aba4c964354ac5df66554011710395abda2f2591"
+      "bytes": 31355,
+      "sha256": "5018a61df7a3d04472ba0258036043c828363be91e1b01137d5e469620a32c04"
     },
     {
       "path": "landing/nunito-latin-wght-normal.woff2",
@@ -671,8 +671,8 @@
     },
     {
       "path": "landing/roots.js",
-      "bytes": 9707,
-      "sha256": "f8f316bb583b90618db3007d940ded778c2708210dfe49d0d0f5bd918536bf8e"
+      "bytes": 9805,
+      "sha256": "d530f6c23a4a389c9d2c70516c6b6174d57c31043170032662d1f92091c9a834"
     },
     {
       "path": "landing/shadows.js",
@@ -692,7 +692,7 @@
     {
       "path": "orangutan-jungle-school.html",
       "bytes": 4264,
-      "sha256": "fdbdb0cbd22e947d77c478d38b8097331806c4d8b4ab94d17ee9f6fd3a52d042"
+      "sha256": "ebd39c7e0dea2dd37f9bd185c6477c08bb35d28c18f7b99d552718274d12f912"
     },
     {
       "path": "scripts/stamp-release.cjs",
@@ -721,8 +721,8 @@
     },
     {
       "path": "v7_map/climb-art.js",
-      "bytes": 836563,
-      "sha256": "a7338a71f072e699a569dbf2cea447a2e4d17b0ff001f0fa418a817df7807510"
+      "bytes": 862043,
+      "sha256": "7b6f5510ddf2b4689faff6efeeb4593561d18302462efb04a531ae2e12bacee0"
     },
     {
       "path": "v7_map/climb.css",
@@ -731,8 +731,8 @@
     },
     {
       "path": "v7_map/climb.js",
-      "bytes": 10571,
-      "sha256": "994bf9373b0bd98270329260c99e8c1544539936d33885a62a219c4902ddda06"
+      "bytes": 10582,
+      "sha256": "f9bd2de665c53edeafdb754fecebb9fc3e46f171774b1aa91b9589e9c79c622a"
     },
     {
       "path": "v7_map/data/library.json",
@@ -792,7 +792,7 @@
     {
       "path": "v7_map/identification.html",
       "bytes": 7830,
-      "sha256": "16f04c8857adf1ea8aa08b3475f494239864e341de992cf3831e7958f8be3d2b"
+      "sha256": "c83c06e4bccdb40da5617a9d33112c31c7d1f6682dde70d8a24c876caa16bf28"
     },
     {
       "path": "v7_map/identification.js",
@@ -802,7 +802,7 @@
     {
       "path": "v7_map/index.html",
       "bytes": 1591,
-      "sha256": "fe95a54af7eaf1e9d827446aa447cc4aee9346931a78f215f50b59051ccad047"
+      "sha256": "2330c275ec31a8f1c02052d54b5d53109a93b1c13228a09812a1cb4e0466cb55"
     },
     {
       "path": "v7_map/mode-nav.css",

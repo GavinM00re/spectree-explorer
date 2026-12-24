@@ -32,7 +32,7 @@
       `<path d="M65 4 98 52H82L108 92H22L48 52H32Z" fill="#2e8b57"/><path d="M65 4 98 52H82L108 92H65Z" fill="#24734a"/><rect x="57" y="90" width="16" height="26" rx="5" fill="#6b3a24"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M4 40c10-10 18 8 28-2M98 28c10-10 16 8 28-2M2 70c8-8 12 5 20-2"/></g>`}
   ];
 
-  $("scene").innerHTML = ["sky", "far", "main", "fore"].map(k => `<div class="layer" data-k="${k}">${svg(art[k] + (k === "main" ? `<path d="M-900 2990H2300V3700H-900Z" fill="#17302f"/>` : ""), "0 0 1400 3000")}</div>`).join("");
+  $("scene").innerHTML = ["sky", "far", "main", "fore"].map(k => `<div class="layer" data-k="${k}">${svg(art[k] + (k === "main" ? `<path d="M-900 2990H2300V3700H-900Z" fill="#17302f"/>${art.turf}` : ""), "0 0 1400 3000")}</div>`).join("");
   const layers = [...document.querySelectorAll(".layer")], main = layers[2];
   // The wings are clipped along the edges of the trunk, so a climber inside one looks as if it is behind the tree.
   const wings = ["left", "right"].map(side => { const w = document.createElement("div"); w.className = `wing ${side}`; main.append(w); return w; });
