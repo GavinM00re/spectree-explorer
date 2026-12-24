@@ -582,7 +582,7 @@
     {
       "path": "index.html",
       "bytes": 8452,
-      "sha256": "89a276832b0ef40ec6d688de34029d832057766b0e3accd7471f9e7e0dce9df3"
+      "sha256": "32144dcd64dcfec3d9b061526ff3ea9a97218270cf6a72f087f93ad18dded9d7"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -611,8 +611,8 @@
     },
     {
       "path": "landing/landing.js",
-      "bytes": 31467,
-      "sha256": "705da94bd63b9f3be6a0bcee02afe70ea9bbc812d5e6b385d2c8fb215383f87e"
+      "bytes": 31281,
+      "sha256": "b3433f79855b431bcf9ade65f4c9341b904066f163dfb50ac59056ac481f322b"
     },
     {
       "path": "landing/nunito-latin-wght-normal.woff2",
@@ -656,13 +656,13 @@
     },
     {
       "path": "landing/roots.js",
-      "bytes": 9763,
-      "sha256": "84cddd5131b5b13955500c4156b0b78a71aa8b70cdd5c0bf970fdb39f6d12c53"
+      "bytes": 9707,
+      "sha256": "f8f316bb583b90618db3007d940ded778c2708210dfe49d0d0f5bd918536bf8e"
     },
     {
       "path": "landing/shadows.js",
       "bytes": 7001,
-      "sha256": "8a58fcab58f7776f16fc218e1e712f211c7d7932784562f90710e88341cb3023"
+      "sha256": "7eaf7e1015a778cf2852243221973255a673b61a58af646dc3e971cccb6fe07a"
     },
     {
       "path": "README.md",
@@ -672,7 +672,7 @@
     {
       "path": "orangutan-jungle-school.html",
       "bytes": 4137,
-      "sha256": "19ac2ef8d7a93d1cda46e328bd597635b532e794740bbc0ff0e293d15b54b3ee"
+      "sha256": "1d7a94d2d83c15933271097b4f44d17ea3ae1c086e0eb19be1803db045e05110"
     },
     {
       "path": "scripts/stamp-release.cjs",
@@ -736,8 +736,8 @@
     },
     {
       "path": "v7_map/climb-art.js",
-      "bytes": 802738,
-      "sha256": "7cc6d897816deb1bc9d83be1396f44339e9baa3edd4ec2c001276bc4c24cd03d"
+      "bytes": 836563,
+      "sha256": "a7338a71f072e699a569dbf2cea447a2e4d17b0ff001f0fa418a817df7807510"
     },
     {
       "path": "v7_map/climb.css",
@@ -772,7 +772,7 @@
     {
       "path": "v7_map/identification.html",
       "bytes": 7962,
-      "sha256": "e03e747702cf7281a6cf87f1e211532a7730bd70913f583735448045fe736dfe"
+      "sha256": "c3109c77dec4b5434ccf23aa1ffda7f70368656bf5b5719ab3d994f3116e406c"
     },
     {
       "path": "v7_map/identification.js",
@@ -782,7 +782,7 @@
     {
       "path": "v7_map/index.html",
       "bytes": 1723,
-      "sha256": "5eb9015e989bd344058bf95d8467e3fe1d1dce03a6f0bc3524ede8a21af228c1"
+      "sha256": "55c242473b4b370e7f0d8faadf89d3aaabe8671ef94615278816dda6685520c5"
     },
     {
       "path": "v7_map/mode-nav.css",

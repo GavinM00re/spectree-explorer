@@ -51,32 +51,31 @@ window.SpecTreeRoots = (layer, under) => {
   let drawn = "";
   function draw(reach, depth) {
     seed = 20261223; room = Math.min(1, reach * 1.35 / depth);
-    // Two main roots pass through the choices, in front. Their upper edges carry on the curve of the trunk's flare,
-    // which crosses the ground 155 from the middle at this slope, and their lower edges meet in one arch.
-    const FLARE = [155, 0], SLOPE = [.91, .41], CROWN = 74, down = [reach * .1, depth * .42], half = 21;
+    // Two main roots pass through the choices, in front. They drop from the trunk, then sweep out to the side and level off.
+    // Their upper edges carry on the trunk's flare, which crosses the ground 87 from the middle at this slope.
+    const FLARE = 87, SLOPE = [.43, .9], CROWN = 74, half = 21;
     const curve = p => Array.from({length: 41}, (_, i) => {
       const u = i / 40, v = 1 - u;
       return [0, 1].map(k => v * v * v * p[0][k] + 3 * v * v * u * p[1][k] + 3 * v * u * u * p[2][k] + u * u * u * p[3][k]);
     });
-    const long = Math.max(40, (reach - 155) * .62), into = x => [x - down[0] * .9, depth - down[1] * .9];
-    const upper = curve([FLARE, [FLARE[0] + SLOPE[0] * long, SLOPE[1] * long], into(reach + half), [reach + half, depth]]);
-    const lower = curve([[0, CROWN], [reach * .3, CROWN], into(reach - half), [reach - half, depth]]);
-    const tail = curve([[reach, depth], [reach + down[0], depth + down[1]], [reach * .98, depth * 1.6], [reach * 1.12, depth * 2.05]]);
+    const upper = curve([[FLARE, 0], [FLARE + SLOPE[0] * depth * .5, SLOPE[1] * depth * .5], [FLARE + (reach - FLARE) * .5, depth * .84 - half], [reach - 4, depth - half]]);
+    const lower = curve([[0, CROWN], [reach * .13, depth * .66], [reach * .44, depth * .9 + half], [reach + 4, depth + half]]);
+    const tail = curve([[reach, depth], [reach * 1.16, depth * 1.05], [reach * 1.34, depth * 1.16], [reach * 1.5, depth * 1.5]]);
     const line = (points, side) => points.map(([x, y]) => `${n(X + side * x)} ${n(GROUND + y)}`).join("L");
     const main = side => {
       const points = [...upper.map(([x, y], i) => [(x + lower[i][0]) / 2, (y + lower[i][1]) / 2]), ...tail.slice(1)].map(([x, y]) => [X + side * x, GROUND + y]);
       const turns = points.map((_, i) => { const [ax, ay] = points[Math.max(0, i - 1)], [bx, by] = points[Math.min(i + 1, points.length - 1)]; return Math.atan2(bx - ax, by - ay); });
-      const top = `<path d="M${line([[0, -2], [151, -2], ...upper], side)}L${line([...lower].reverse(), side)}Z"/>`;
+      const top = `<path d="M${line([[0, -2], [FLARE - 1, -2], ...upper], side)}L${line([...lower].reverse(), side)}Z"/>`;
       return [top + shape(tail.map(([x, y]) => [X + side * x, GROUND + y]), half * 2, 3), fork(points, turns, depth * 1.9, 62, 6, .3)];
     };
     // Each root: where it leaves the trunk, its angle, length, width, forks and how far behind it is.
     const layers = SHADES.map(() => "");
-    for (const [dx, dy, angle, far, width, forks, behind] of [[-112, 34, -1.3, 1.7, 50, 4, 3], [-100, 40, -.98, 1.4, 46, 3, 4], [-48, 10, -.27, 1.75, 50, 4, 3], [4, 10, .04, 2.15, 54, 5, 2], [56, 10, .32, 1.7, 46, 4, 4], [100, 40, 1.02, 1.4, 46, 3, 4], [112, 34, 1.32, 1.65, 50, 4, 3]])
+    for (const [dx, dy, angle, far, width, forks, behind] of [[-62, 44, -1.3, 1.7, 50, 4, 3], [-58, 56, -.98, 1.4, 46, 3, 4], [-48, 10, -.27, 1.75, 50, 4, 3], [4, 10, .04, 2.15, 54, 5, 2], [56, 10, .32, 1.7, 46, 4, 4], [58, 56, 1.02, 1.4, 46, 3, 4], [62, 44, 1.32, 1.65, 50, 4, 3]])
       layers[behind] += grow(X + dx, GROUND + dy, angle * .75, angle, depth * far, width, forks);
     for (const side of [-1, 1]) { const [stem, forks] = main(side); layers[0] += stem; layers[1] += forks; }
     // The trunk's light side runs out along the left root instead of stopping at the ground.
-    const thin = upper.slice(0, 28).map(([x, y], i) => [x - 57 * (1 - i / 27) ** 1.4, y + 4 * i / 27]).reverse();
-    const glow = `<path fill="url(#fade)" d="M${line([[151, -2], ...upper.slice(0, 28), ...thin, [95, -2]], -1)}Z"/>`;
+    const thin = upper.slice(0, 28).map(([x, y], i) => [x - 39 * (1 - i / 27) ** 1.4, y + 4 * i / 27]).reverse();
+    const glow = `<path fill="url(#fade)" d="M${line([[FLARE - 1, -2], ...upper.slice(0, 28), ...thin, [47, -2]], -1)}Z"/>`;
     // Darker roots start in the trunk's brown and darken as they leave it.
     const fades = SHADES.map((shade, i) => `<linearGradient id="shade${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${GROUND + CROWN * .8}" y2="${n(GROUND + CROWN + depth * .5)}"><stop stop-color="${SHADES[0]}"/><stop offset="1" stop-color="${shade}"/></linearGradient>`).join("")
       + `<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${GROUND}" y2="${n(GROUND + upper[27][1])}"><stop stop-color="#6e4430"/><stop offset="1" stop-color="#6e4430" stop-opacity="0"/></linearGradient>`;
