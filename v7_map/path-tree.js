@@ -219,7 +219,7 @@
         <div class="pt-search-wrap"><label for="pt-compound-search">Find a compound in the tree</label><div class="pt-search-input"><span aria-hidden="true">⌕</span><input id="pt-compound-search" class="pt-search" type="search" aria-label="Find a compound in the tree" placeholder="Name, formula or PubChem CID" autocomplete="off" disabled><button class="pt-clear-search" title="Clear search" aria-label="Clear search">×</button></div><div class="pt-search-results" role="list"></div></div></div>
       <div class="pt-chips"><div class="pt-scope" hidden><button data-pt-action="all">← Whole tree</button><span class="pt-scope-label"></span></div>
       <div class="pt-selection" hidden><span></span><button data-pt-action="fit-path">Fit path</button><button data-pt-action="clear-path" aria-label="Clear highlighted path">×</button></div></div>
-      <div class="pt-toolbar"><button data-pt-action="zoom-in" aria-label="Zoom in">+</button><button data-pt-action="zoom-out" aria-label="Zoom out">−</button><span class="pt-zoom">100%</span><button data-pt-action="fit">Fit tree</button><button data-pt-action="reset">Reset</button><button data-pt-action="details">Details</button><button class="pt-view" data-pt-action="view" hidden>Flat view</button><button data-pt-action="export" title="Download the current view as a PNG">↓ PNG</button><label>Labels<select class="pt-labels"><option value="auto">Auto</option><option value="all">All</option><option value="off">Off</option></select></label><label class="pt-auto"><input type="checkbox" checked> Reveal on zoom</label></div>
+      <div class="pt-toolbar"><span class="pt-view" role="group" aria-label="View" hidden><button data-pt-action="view-2d">2D</button><button data-pt-action="view-3d">3D</button></span><button data-pt-action="zoom-in" aria-label="Zoom in">+</button><button data-pt-action="zoom-out" aria-label="Zoom out">−</button><span class="pt-zoom">100%</span><button data-pt-action="fit">Fit tree</button><button data-pt-action="reset">Reset</button><button data-pt-action="details">Details</button><button data-pt-action="export" title="Download the current view as a PNG">↓ PNG</button><label>Labels<select class="pt-labels"><option value="auto">Auto</option><option value="all">All</option><option value="off">Off</option></select></label><label class="pt-auto"><input type="checkbox" checked> Reveal on zoom</label></div>
       <div class="pt-corner"><div class="pt-legend">${[["MS","MS"],["IR","IR"],["1H","¹H"],["13C","¹³C"],["terminal","End"]].map(([key,name])=>`<span><svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><polygon points="${LEAVES[21]}" fill="${COLORS[key]}" stroke="#17383a" stroke-width=".1" stroke-linejoin="round"/></svg>${name}</span>`).join("")}<small>Leaf color shows the next question. Thicker branches hold more compounds.</small></div>
         <div class="pt-mini"><canvas width="416" height="258" aria-label="Tree overview; click to pan"></canvas><div class="pt-mini-viewport"></div></div></div>
       <div class="pt-bottom"><span class="pt-graph-count"></span><span class="pt-hint">Drag to move, scroll to zoom, double-click a leaf to open it</span></div>
@@ -277,7 +277,7 @@
       solid = value && !!space;
       host.classList.toggle("pt-solid",solid); space?.show(solid);
       element("pt-graph").style.visibility = solid ? "hidden" : "";
-      element("pt-view").textContent = solid ? "Flat view" : "3D view";
+      for (const button of element("pt-view").children) button.setAttribute("aria-pressed",String((button.dataset.ptAction === "view-3d") === solid));
       element("pt-hint").textContent = `Drag to ${solid ? "turn" : "move"}, scroll to zoom, double-click a leaf to open it`;
     }
     // Branches bow a little, alternately to each side, so they look grown rather than ruled.
@@ -480,6 +480,7 @@
       const returnFocus=element("pt-inspector").contains(document.activeElement);
       const oldWidth=cy?.width(), pan=cy?.pan();
       if(selectedK===null)space?.select(null);
+      else if(host.clientWidth<=900)setTimeout(()=>space?.fitPath(),60); // the view changes shape once the sheet is gone
       element("pt-inspector").hidden=true;host.classList.remove("pt-details-open");
       if(returnFocus)host.querySelector('[data-pt-action="details"]').focus({preventScroll:true});
       if(cy){cy.resize();cy.pan({x:pan.x+(cy.width()-oldWidth)/2,y:pan.y});updateViewport();}
@@ -612,7 +613,7 @@
       const action=button.dataset.ptAction,id=Number(button.dataset.node);
       if(action==="retry"){load();return;}if(!model)return;
       if(action==="zoom-in"||action==="zoom-out"){const by=action==="zoom-in"?1.35:1/1.35;if(solid){space.zoom(by);return;}cy.zoom({level:cy.zoom()*by,renderedPosition:{x:cy.width()/2,y:cy.height()/2}});}
-      else if(action==="fit"){fitTree();space?.fit();}else if(action==="view")setSolid(!solid);else if(action==="fit-path")fitPath();else if(action==="reset"||action==="all")wholeTree();
+      else if(action==="fit"){fitTree();space?.fit();}else if(action==="view-2d"||action==="view-3d")setSolid(action==="view-3d");else if(action==="fit-path")fitPath();else if(action==="reset"||action==="all")wholeTree();
       else if(action==="close-details")closeInspector();else if(action==="details")inspect(selectedNode??scope);else if(action==="export")downloadImage();
       else if(action==="expand")expand(id);else if(action==="collapse")collapse(id);else if(action==="branch")openBranch(id);else if(action==="focus")focusNode(id);
       else if(action==="clear-path")clearPath();

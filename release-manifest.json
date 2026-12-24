@@ -811,13 +811,13 @@
     },
     {
       "path": "v7_map/path-tree.css",
-      "bytes": 12186,
-      "sha256": "43458f555d01d93228931c696209436b28c320615f2e2298035519f6af041789"
+      "bytes": 12561,
+      "sha256": "0158cea5989eda762faf6cfa5d0f7677e4c5a42b7698d89d6154f8ca257c1cf3"
     },
     {
       "path": "v7_map/path-tree.js",
-      "bytes": 50278,
-      "sha256": "3b18d5eab5421557676e8dfa3d22d1d8f133fb59c5da20a0a0a96413868361e8"
+      "bytes": 50598,
+      "sha256": "5576342a3667b5afb55871852217e070c1b5d0b9f39091a7b3a50cc3d1d7c0d9"
     },
     {
       "path": "v7_map/paths-page.js",
@@ -827,7 +827,7 @@
     {
       "path": "v7_map/paths.html",
       "bytes": 1394,
-      "sha256": "1d8ef1fdfe4f923f56f403c70ea7dbb741ce570588f583624a20630fae5652f7"
+      "sha256": "4ded93bc7dc0287402e0d2be6573b39ce86f5030f9dab8c0a341689a3b87c099"
     },
     {
       "path": "v7_map/polish.css",
