@@ -130,3 +130,9 @@ body{--ink:#17383a;--cream:#fff7e6;--soft:#5b7272;--line:#eadcbf;--orange:#f28c2
 @media(max-height:480px){.pt-trace{bottom:60px;padding:10px 14px 8px}.pt-trace h3{font-size:16px;margin:4px 0 2px}.pt-trace-bar{margin:8px 0 6px}}
 /* The heading stays for screen readers; the picture needs no caption. */
 .pt-viewer .pt-title>*{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.pt-viewer .pt-title{margin:0}.pt-viewer .pt-search-wrap{margin-left:auto}
+.pt-molecule{margin:10px 0 4px}
+.pt-viewer .pt-molecule .molecule-card :is(.molecule-eyebrow,.molecule-name){display:none}
+.pt-molecule .molecule-card{color:var(--ink)}
+.pt-molecule .molecule-card .molecule-identity{font-size:14px;color:var(--ink);font-weight:700}
+.pt-molecule .molecule-structure{border:0;border-radius:16px;min-height:150px}
+.pt-molecule .molecule-card :is(.molecule-name-note,.molecule-render-status,.molecule-source),.pt-molecule .molecule-smiles,.pt-molecule .molecule-smiles code{font-size:12px;color:#5d6f69}
