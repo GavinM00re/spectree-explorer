@@ -16,14 +16,12 @@ flowchart LR
 
 | File | Responsibility |
 | --- | --- |
-| `index.html`, `landing/` | Landing page: scrolling up climbs the tree and explains the method. It uses `v7_map/climb-art.js` and forwards old `?demo` and `?cid` links to `v7_map/` |
-| `v7_map/index.html`, `home.js` | Jungle start screen and legacy URL routing |
-| `v7_map/climb.js`, `climb.css`, `climb-art.js` | Jungle scene and climber shown on the start screen and during identification; `climb-art.js` is generated original art |
+| `index.html`, `landing/` | Landing page: scrolling up climbs the tree and explains the method. It uses `v7_map/climb-art.js` and forwards old `?demo` and `?cid` links to a guided climb |
+| `404.html` | Sends every address that no longer exists to the landing page |
+| `v7_map/climb.js`, `climb.css`, `climb-art.js` | Jungle scene and climber shown during identification; `climb-art.js` is generated original art |
 | `v7_map/identification.html`, `identification.js` | Interactive own-data, synthetic, and guided sessions |
 | `v7_map/identification-worker.js` | Loads and checks the model, holds session history, applies answers, and replays revisions |
 | `v7_map/engine.js` | Canonical v7 scoring, question selection, ranking, and stopping rules |
-| `v7_map/architecture.html`, `app.js`, `network-layout.js` | Cytoscape.js model network and recorded trace inspector |
-| `v7_map/trace-worker.js` | Calculates a full recorded-reading trace |
 | `v7_map/paths.html`, `paths-page.js`, `path-tree.js` | Loads the audited tree and draws a bounded radial view |
 | `v7_map/molecule-card.js` | Supplied compound names and local SMILES structure rendering |
 | `v7_map/data/` | Model, library, and audited path tree |

@@ -52,12 +52,11 @@
       `<div class="climb-layer">${svg(art.main + art.turf, scene)}<div class="climb-ou"><div class="climb-say" aria-hidden="true"></div></div></div>` +
       `<div class="climb-layer">${svg(art.fore, scene)}</div>` +
       `<div class="climb-hud" aria-live="polite"><strong></strong><span></span><span></span></div>` +
-      `<label class="climb-pick">Climber <select aria-label="Choose a climber"></select></label>` +
       `<div class="climb-meter" aria-hidden="true"><div class="climb-dot"></div></div>`;
     const [sky, far, main, fore] = root.querySelectorAll(".climb-layer");
+    if (art.sway) art.sway(main.querySelector("svg"));
     const ou = root.querySelector(".climb-ou"), say = root.querySelector(".climb-say"), dot = root.querySelector(".climb-dot");
     const [bandText, heightText, leftText] = root.querySelector(".climb-hud").children;
-    const picker = root.querySelector("select");
     let s = .5, curY = YS[0], pose = "idle", timer = null, moveId = 0, sayTimer = null, species = "orangutan";
     const kindOf = key => art.kinds.gibbon.includes(key) ? "gibbon" : "orangutan";
     const time = () => species === "gibbon" ? MOVE * .55 : MOVE;
@@ -75,7 +74,6 @@
         holder.firstChild.dataset.pose = name;
         ou.insertBefore(holder.firstChild, say);
       }
-      picker.value = key;
       species = kindOf(key);
       root.classList.toggle("quick", species === "gibbon");
       setPose(pose);
@@ -150,17 +148,7 @@
       const saved = store("spectree-climber");
       setClimber(art.kinds[next].includes(saved) ? saved : ABOUT[next].face);
     }
-    for (const [key, about] of Object.entries(ABOUT)) {
-      const group = document.createElement("optgroup"); group.label = `${about.name}s`;
-      art.kinds[key].forEach(name => group.append(new Option(art.names[name], name)));
-      picker.append(group);
-    }
-    picker.onchange = () => {
-      const before = species;
-      setClimber(picker.value); store("spectree-kind", species);
-      if (species !== before && onKind) onKind(species);
-    };
-    // The same as choosing that kind in the picker.
+    // Hands a finished climb over to the other kind.
     function pickKind(next) { if (next === species) return; setKind(next); store("spectree-kind", next); if (onKind) onKind(next); }
     setKind(kind() || "orangutan");
     if (window.ResizeObserver) {

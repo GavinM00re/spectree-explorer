@@ -4,7 +4,7 @@
 
 1. Serve this folder locally with `node serve.cjs` and open `http://127.0.0.1:8790/`.
 2. Choose Guided Climb, verify the final name and structure, and use Back to revise an answer.
-3. Open `v7_map/architecture.html` and `v7_map/paths.html`; confirm the full library count is 105,328.
+3. Open `v7_map/paths.html`; confirm the full library count is 105,328.
 4. Run `node scripts/verify-release.cjs .`.
 
 The release manifest checks byte-level completeness. After any intentional source change, run `node scripts/stamp-release.cjs`, then rerun validation. It refreshes the manifest and tags each script and stylesheet link with a hash of its file, so browsers never mix a new page with older cached files. A new file also needs its own entry in the manifest. Do not edit binary payloads or convert their line endings.

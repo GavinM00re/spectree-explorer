@@ -4,13 +4,13 @@
 
 SpecTree turns spectral evidence into a sequence of questions. Each answer changes which compounds fit best, and the model chooses what to ask next. An orangutan climbs a jungle tree as the library narrows: the forest floor is the whole library, and the clouds are a confident match. You can try a guided climb without knowing chemistry, practice on a stored example, or answer questions using your own spectra.
 
-<img src="docs/images/home-preview.png" alt="SpecTree start screen: an orangutan at the base of a jungle tree with three ways to start" width="340">
+<img src="docs/images/home-preview.png" alt="SpecTree start screen: the title beside a jungle tree, with buttons to start the climb, see the introduction or read more" width="680">
 
 ## Start with the guided example
 
-Open the website, press **Start the climb** and pick a gibbon or an orangutan. Then press **Try a guided climb**, or scroll up: as your climber goes up the tree, the landing page first explains what spectroscopy is, then walks through caffeine's mass spectrum, infrared spectrum, carbon NMR and proton NMR with their key features numbered, and then shows how SpecTree turns those clues into questions. The example supplies caffeine's stored answers, so you can follow along with **Next**. Watch the climber rise as the candidates narrow, then see the resulting molecular structure. No account or API key is needed.
+Open the website, press **Start the climb** and pick a gibbon or an orangutan. Then press **Guided Climb**. To see how the method works first, press **Introduction** and scroll up the tree: the landing page first explains what spectroscopy is, then walks through caffeine's mass spectrum, infrared spectrum, carbon NMR and proton NMR with their key features numbered, and then shows how SpecTree turns those clues into questions. The example supplies caffeine's stored answers, so you can follow along with **Next**. Watch the climber rise as the candidates narrow, then see the resulting molecular structure. No account or API key is needed.
 
-The info buttons beside **Pick your climber** and **Pick your orangutan** explain the choices. The second one links to `orangutan-jungle-school.html`, which describes the real Orangutan Jungle School, states that SpecTree is not affiliated with it, and links to the BOS Foundation's donation page.
+The info buttons beside **Pick your climber** and **Pick your orangutan** explain the choices. **More Info** goes underground to the project's story and to a pop-up that describes the real Orangutan Jungle School, states that SpecTree is not affiliated with it, and links to the BOS Foundation's donation page.
 
 For local use, install Node.js, open a terminal in this folder, and run:
 
@@ -28,13 +28,12 @@ Opening the HTML file directly will not work: the model and worker need HTTP. Af
 | --- | --- |
 | Guided Climb | Follow a complete identification with supplied answers. Start here if spectroscopy is new to you. |
 | Practice | Read a stored simulated example and choose the answers yourself. Its spectra are shown above the questions. |
-| Bring your own data | Answer from your own spectra. Select an answer, click Next, and use Back to revise it. |
-| Model map (`v7_map/architecture.html`) | Explore the questions, measurement techniques, model components, and compound library. Not linked from the start screen. |
-| Full path (`v7_map/paths.html`) | Pan and zoom through the 360-degree decision tree. Not linked from the start screen. |
+| Use your own data | Answer from your own spectra. Select an answer, click Next, and use Back to revise it. |
+| Full path (`v7_map/paths.html`) | Pan and zoom through the 360-degree decision tree. Linked from the result of an example climb. |
 
 ## Gibbon or orangutan
 
-The first climb asks who should climb. Both read the same questions and answers.
+The landing page asks who should climb, and the climber stays the same until the climb is over. Both read the same questions and answers.
 
 - **Orangutan:** every compound keeps a probability, updated after each answer with Bayes' rule and the model's misreading rates. Nothing is ruled out for good, so earlier suspects can come back. This is the original v7 model.
 - **Gibbon:** no probabilities. Each answer rules out, for good, every compound that would give it less than 15% as often as the best-fitting kind of compound. The last one standing is the answer.
@@ -73,7 +72,7 @@ The library is derived from PubChemLite. Model probabilities are not experimenta
 
 ## For developers
 
-The release is plain HTML, CSS, and JavaScript. [Cytoscape.js](https://js.cytoscape.org/) draws the maps; [SmilesDrawer](https://github.com/reymond-group/smilesDrawer) draws molecular structures. Web Workers run identification and trace calculations. There is no install or build step for this prepared release.
+The release is plain HTML, CSS, and JavaScript. [Cytoscape.js](https://js.cytoscape.org/) draws the full path; [SmilesDrawer](https://github.com/reymond-group/smilesDrawer) draws molecular structures. Web Workers run identification and trace calculations. There is no install or build step for this prepared release.
 
 - [Architecture and source map](docs/ARCHITECTURE.md)
 - [Data provenance and limits](docs/DATA.md)
