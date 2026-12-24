@@ -101,7 +101,9 @@
   $("v8-start-form").addEventListener("submit", event => {
     event.preventDefault();
     if (!engine) return;
-    const formula = $("v8-formula").value.trim();
+    startSession($("v8-formula").value.trim());
+  });
+  function startSession(formula) {
     const time_limit_s = Math.max(1, Math.min(300, Number($("v8-time").value) || 20));
     const tiers = $("v8-tier2").checked ? [1, 2] : [1];
     busyDo(`Counting every structure for ${formula}…`, async () => {
@@ -111,15 +113,15 @@
       $("v8-sub").textContent = "Every structure that fits your answers so far. Counts are proved unless they say “at least”.";
       enter(v, "start");
     });
-  });
-  function enter(v, via) { $("v8-start").hidden = true; $("v8-work").hidden = false; show(v, via); }
+  }
+  function enter(v, via) { $("v8-start").hidden = true; $("v8-formula-phase").hidden = true; $("v8-work").hidden = false; show(v, via); }
   function restart() {
     if (sid && engine) api(`/v8/sessions/${sid}`, "DELETE").catch(() => {});
     sid = null; run = null; view = null; chosen = null;
-    $("v8-start").hidden = false; $("v8-work").hidden = true; showError("");
+    $("v8-start").hidden = false; $("v8-work").hidden = true; $("v8-formula-phase").hidden = true; fstate = null; showError("");
     $("v8-mode").textContent = "STRUCTURE SOLVER";
     $("v8-sub").textContent = "Builds every structure that fits your formula and spectra. No library.";
-    if (climb) climb.update({height: 0, neff: 0, phase: "ask", via: "start", label: "Enter a formula to start"});
+    if (climb) climb.update({height: 0, neff: 0, phase: "ask", via: "start", label: "Enter a mass to start"});
   }
   $("v8-restart").onclick = restart;
   $("v8-home").onclick = () => { location.href = "../"; };
@@ -379,8 +381,93 @@
     busyDo("Rebuilding without your last answer…", async () => { const v = await api(`/v8/sessions/${sid}/back`, "POST", {}); chosen = null; show(v, "back"); });
   };
 
+  // ---- step 1: molecular weight -> formula --------------------------------------------------------------------------
+  const F = window.SpecTreeFormulas;
+  const ELEMENTS = [["C", true, true], ["H", true, true], ["N", true, false], ["O", true, false], ["S", true, false],
+    ["P", false, false], ["F", false, false], ["Cl", false, false], ["Br", false, false], ["I", false, false]];
+  let fstate = null;
+  function setupMass() {
+    const mode = $("v8-mass-mode");
+    for (const [key, spec] of Object.entries(F.MODES)) { const o = el("option", "", spec.label); o.value = key; mode.append(o); }
+    $("v8-element-list").replaceChildren(...ELEMENTS.map(([e, on, fixed]) => {
+      const l = el("label", "v8-element"), c = el("input"); c.type = "checkbox"; c.value = e; c.checked = on; c.disabled = fixed;
+      l.append(c, el("span", "", e)); return l;
+    }));
+  }
+  $("v8-mass-form").addEventListener("submit", event => {
+    event.preventDefault(); showError("");
+    const text = $("v8-mass").value.trim(), value = Number(text), mode = $("v8-mass-mode").value;
+    const tolText = $("v8-tol").value.trim();
+    const elements = [...$("v8-element-list").querySelectorAll("input")].filter(c => c.checked).map(c => c.value);
+    try {
+      const tolerance = tolText === "" ? F.defaultTolerance(text, mode) : Number(tolText);
+      const r = F.candidates({value, mode, tolerance, elements, range: $("v8-extended").checked ? "extended" : "common"});
+      if (!r.list.length) throw new Error("No formula fits that mass with these elements and rules. Check the mass type, widen the tolerance or allow more elements.");
+      fstate = {result: r, all: r.list, list: r.list, history: [], picked: null, label: `${text} (${F.MODES[mode].label})`};
+      $("v8-start").hidden = true; $("v8-formula-phase").hidden = false;
+      $("v8-mode").textContent = "STEP 1 · FORMULA";
+      showFormula("start");
+    } catch (e) { showError(e.message); }
+  });
+  function replayFormula() {
+    let list = fstate.all; const asked = new Set();
+    for (const h of fstate.history) { asked.add(h.q.id); list = F.narrow(list, h.q, h.answer); }
+    fstate.list = list; fstate.asked = asked;
+  }
+  function showFormula(via) {
+    replayFormula();
+    const {list, all, history} = fstate, n = list.length;
+    if (fstate.picked && !list.some(x => x.formula === fstate.picked)) fstate.picked = null;
+    const height = n <= 1 ? 0.25 : 0.25 * (1 - Math.log(n) / Math.log(Math.max(all.length, 2)));
+    if (climb) climb.update({height, neff: n, phase: "ask", via, label: n === 1 ? "1 formula fits" : `${fmt(n)} formulas fit`});
+    const q = n > 1 && !fstate.picked ? F.questionsFor(list, fstate.asked)[0] : null;
+    $("v8-fq-step").textContent = `Question ${history.length + 1}`;
+    const answers = $("v8-fq-answers"); answers.replaceChildren();
+    if (q) {
+      $("v8-fq-tech").textContent = q.id.startsWith("m1") || /^has:(S|Cl|Br)/.test(q.id) ? "Mass spectrum" : q.id.startsWith("c>") ? "Carbon NMR" : q.id.startsWith("h>") ? "Proton NMR" : "Formula";
+      $("v8-fq-text").textContent = q.text;
+      $("v8-fq-help").textContent = (q.help || "") + (q.oneSided ? " A No here rules nothing out." : "");
+      for (const [label, answer] of [["Yes", "yes"], ["No", "no"], ["Not sure", "unsure"]]) {
+        const b = el("button", "", label); b.type = "button";
+        b.onclick = () => { fstate.history.push({q, answer, before: n}); showFormula("answer"); };
+        answers.append(b);
+      }
+    } else {
+      $("v8-fq-tech").textContent = "Formula";
+      const chosen = fstate.picked || (n === 1 ? list[0].formula : null);
+      $("v8-fq-text").textContent = chosen ? `The formula is ${chosen}.` : "No yes/no question splits these formulas further.";
+      $("v8-fq-help").textContent = chosen ? "This sets the atoms of the bond matrix. Next, the engine works out which bonds are possible." : "Pick the formula below if you know which one it is.";
+    }
+    const chosen = fstate.picked || (n === 1 ? list[0].formula : null);
+    $("v8-fq-use").disabled = !chosen;
+    $("v8-fq-back").disabled = !history.length && !fstate.picked;
+    $("v8-fq-count").textContent = fmt(n);
+    $("v8-fq-note").textContent = `${fstate.label}, ±${fstate.result.tolerance.toPrecision(2)} Da, elements ${fstate.result.elements.join(" ")}. ${fstate.result.truncated ? "Only the first " + fmt(all.length) + " were kept. " : ""}Click one to pick it. Formulas in gray need an element the solver does not handle yet (it takes C, H, N, O).`;
+    $("v8-fq-list").replaceChildren(...list.slice(0, 300).map(x => {
+      const b = el("button", "v8-formula" + (x.solver ? "" : " v8-unsupported") + (x.formula === chosen ? " on" : ""), x.formula);
+      b.type = "button"; b.title = `mass ${x.mass.toFixed(4)}, error ${x.error >= 0 ? "+" : ""}${x.error.toFixed(4)}, rings + double bonds ${x.rdbe}`;
+      b.onclick = () => { fstate.picked = x.formula === fstate.picked ? null : x.formula; showFormula("answer"); };
+      return b;
+    }));
+    if (list.length > 300) $("v8-fq-list").append(el("p", "v8-note", `…and ${fmt(list.length - 300)} more. Answer questions to narrow the list.`));
+    $("v8-fq-history").replaceChildren(...history.map(h => el("li", "", `${h.q.text} ${h.answer === "unsure" ? "Not sure" : h.answer === "yes" ? "Yes" : "No"} (${fmt(h.before)} formulas before)`)));
+  }
+  $("v8-fq-back").onclick = () => {
+    if (fstate.picked) fstate.picked = null; else fstate.history.pop();
+    showFormula("back");
+  };
+  $("v8-fq-use").onclick = () => {
+    const formula = fstate.picked || fstate.list[0].formula;
+    const x = fstate.all.find(c => c.formula === formula);
+    if (!x.solver) { showError(`${formula} contains an element the v8 solver does not handle yet. It takes C, H, N and O.`); return; }
+    if (!engine) { showError("The bond-matrix steps need the v8 engine running on this computer (see the start card). The formula is " + formula + "."); return; }
+    $("v8-formula").value = formula;
+    startSession(formula);
+  };
+
+  setupMass();
   listRuns();
-  if (climb) climb.update({height: 0, neff: 0, phase: "ask", via: "start", label: "Enter a formula to start"});
+  if (climb) climb.update({height: 0, neff: 0, phase: "ask", via: "start", label: "Enter a mass to start"});
   findEngine().then(() => {
     const pick = params.get("run");
     const r = RUNS.find(x => x.file.includes(pick || "\u0000"));

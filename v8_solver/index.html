@@ -10,11 +10,12 @@
   <link rel="stylesheet" href="../v7_map/identification.css?v=046d6fca">
   <link rel="stylesheet" href="../v7_map/climb.css?v=d4a07477">
   <link rel="stylesheet" href="../v7_map/polish.css?v=fc87367e">
-  <link rel="stylesheet" href="solver.css?v=6ff89538">
+  <link rel="stylesheet" href="solver.css?v=e0dc4e0e">
   <script defer src="../v7_map/vendor/smiles-drawer-1.2.0.min.js?v=c7050f9a"></script>
   <script defer src="../v7_map/climb-art.js?v=bee328c1"></script>
   <script defer src="../v7_map/climb.js?v=720f67f2"></script>
-  <script defer src="solver.js?v=fe109c85"></script>
+  <script defer src="formulas.js?v=7ce05eb1"></script>
+  <script defer src="solver.js?v=cb9465a2"></script>
 </head>
 <body class="identification-page climbing v8-page">
   <a class="skip-link" href="#v8-main">Skip to content</a>
@@ -30,23 +31,48 @@
           <div id="v8-engine" class="v8-engine" role="status"><span class="v8-dot"></span><span id="v8-engine-text">Looking for the v8 engine…</span></div>
 
           <section id="v8-start" class="identify-question-card v8-start">
-            <h2>Start from a formula</h2>
-            <p class="identify-unit">Enter the confirmed neutral formula (C, H, N and O only). The engine then asks for your 13C, DEPT, HSQC, 1H, COSY, HMBC and IR observations one at a time.</p>
-            <form id="v8-start-form" class="v8-row">
-              <label class="v8-sr" for="v8-formula">Molecular formula</label>
-              <input id="v8-formula" name="formula" autocomplete="off" spellcheck="false" placeholder="For example, C4H8O2" required>
-              <button class="primary" id="v8-start-button" type="submit">Start</button>
+            <div class="identify-question-meta"><span class="identify-tech">Step 1 · Mass</span><span>Formula first</span></div>
+            <h2>What is the compound's molecular weight?</h2>
+            <p class="identify-unit">SpecTree lists every formula that fits, then asks yes/no questions until one is left. The formula sets the size of the bond matrix.</p>
+            <form id="v8-mass-form" class="v8-mass">
+              <div class="v8-row"><label class="v8-sr" for="v8-mass">Mass</label><input id="v8-mass" inputmode="decimal" autocomplete="off" placeholder="For example, 608.68" required>
+              <label class="v8-sr" for="v8-mass-mode">Mass type</label><select id="v8-mass-mode"></select></div>
+              <fieldset class="v8-elements"><legend>Elements allowed</legend><div id="v8-element-list"></div></fieldset>
+              <details class="v8-settings"><summary>Tolerance and rules</summary>
+                <label for="v8-tol">Tolerance (Da); blank uses the default from how the number is written</label><input id="v8-tol" type="number" step="any" min="0">
+                <label class="v8-check"><input id="v8-extended" type="checkbox"> Allow unusual element ratios (Seven Golden Rules extended range, 99.99%)</label>
+              </details>
+              <button class="primary" id="v8-mass-button" type="submit">Find formulas</button>
             </form>
+            <details class="v8-settings v8-knows"><summary>I already know the formula</summary>
+              <form id="v8-start-form" class="v8-row">
+                <label class="v8-sr" for="v8-formula">Molecular formula</label>
+                <input id="v8-formula" name="formula" autocomplete="off" spellcheck="false" placeholder="For example, C4H8O2" required>
+                <button class="primary" id="v8-start-button" type="submit">Start</button>
+              </form>
+            </details>
             <details class="v8-settings"><summary>Search settings</summary>
               <label for="v8-time">Seconds per proof step</label><input id="v8-time" type="number" min="1" max="300" value="20">
               <label class="v8-check"><input id="v8-tier2" type="checkbox"> Also use tier 2 rules (named shift rules with known exceptions)</label>
             </details>
             <div id="v8-offline" class="v8-offline" hidden>
-              <p><strong>The engine is not running on this computer.</strong> It is Python, so it runs beside this page. In the SpecTree folder's <code>v8</code> directory, run:</p>
+              <p><strong>The engine is not running on this computer.</strong> The formula step works without it, but the bond-matrix steps need it. In the SpecTree folder's <code>v8</code> directory, run:</p>
               <pre>.\.venv\Scripts\python.exe -m spectree8.web</pre>
               <p>Then reload this page. Or open a stored run below, which needs no engine.</p>
             </div>
             <div class="v8-runs"><div class="section-eyebrow">STORED RUNS</div><div id="v8-run-list" class="v8-run-list"></div></div>
+          </section>
+
+          <section id="v8-formula-phase" class="v8-formula-phase" hidden>
+            <div class="identify-question-card">
+              <div class="identify-question-meta"><span class="identify-tech" id="v8-fq-tech">Formula</span><span id="v8-fq-step"></span></div>
+              <h2 id="v8-fq-text" tabindex="-1"></h2>
+              <p id="v8-fq-help" class="identify-unit"></p>
+              <div id="v8-fq-answers" class="identify-answers" role="group" aria-label="Answer"></div>
+              <div class="identify-controls"><button id="v8-fq-back" type="button">← Back</button><button id="v8-fq-use" class="primary" type="button" disabled>Use this formula →</button></div>
+            </div>
+            <section class="identify-history"><div class="section-eyebrow">FORMULAS THAT FIT <span id="v8-fq-count"></span></div><p id="v8-fq-note" class="v8-note"></p><div id="v8-fq-list" class="v8-formula-list"></div></section>
+            <section class="identify-history"><div class="section-eyebrow">ANSWERS</div><ol id="v8-fq-history"></ol></section>
           </section>
 
           <div id="v8-work" hidden>
