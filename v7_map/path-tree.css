@@ -115,3 +115,16 @@ body{--ink:#17383a;--cream:#fff7e6;--soft:#5b7272;--line:#eadcbf;--orange:#f28c2
 @media(max-height:480px){.pt-details-open .pt-title{display:none}.pt-details-open .pt-chips{top:66px}.pt-filters{max-height:calc(100dvh - 84px)}.pt-inspector{width:330px}.pt-details-open .pt-graph{right:344px}.pt-details-open .pt-top{right:360px}.pt-details-open .pt-search-wrap{width:250px}.pt-viewer .pt-filter-toggle{padding:0 14px}.pt-details-open .pt-toolbar .pt-zoom{display:none}.pt-corner,.pt-bottom{display:none}.pt-title h1{font-size:22px}.pt-title p{display:none}.pt-chips{top:108px}}
 .pt-viewer .pt-entire[aria-pressed=true]{background:var(--orange);color:#2a1503}.pt-entire{white-space:nowrap}.pt-whole .pt-mini,.pt-whole .pt-auto,.pt-whole .pt-toolbar label{display:none}
 @media(max-width:400px){.pt-viewer .pt-entire{padding:6px 9px}.pt-toolbar{gap:2px}}
+.pt-trace{position:absolute;z-index:7;left:50%;bottom:78px;width:min(560px,calc(100% - 24px));padding:16px 18px 12px;border-radius:22px;background:var(--cream);transform:translateX(-50%);box-shadow:0 8px 28px #0a241c80}
+.pt-trace h3{margin:8px 0 4px;font:500 19px/1.25 var(--round);color:var(--ink)}
+.pt-trace p{margin:0}
+.pt-trace-answer{animation:pt-answer .5s 1.1s both}
+.pt-trace-answer b{display:inline-block;margin-left:4px;padding:2px 12px;border-radius:99px;background:var(--orange);color:#2a1503;font-family:var(--round);font-weight:500}
+@keyframes pt-answer{from{opacity:0;transform:translateY(6px)}}
+.pt-trace-bar{height:5px;margin:12px 0 10px;border-radius:9px;background:#eadfc4;overflow:hidden}
+.pt-trace-bar i{display:block;height:100%;border-radius:9px;background:var(--orange);transition:width .5s}
+.pt-trace-buttons{display:flex;gap:6px;justify-content:flex-end}
+.pt-viewer .pt-trace-start{background:var(--orange);color:#2a1503}
+.pt-tracing .pt-corner,.pt-tracing .pt-graph-count,.pt-tracing .pt-hint{display:none}
+@media(prefers-reduced-motion:reduce){.pt-trace-answer{animation:none}.pt-trace-bar i{transition:none}}
+@media(max-height:480px){.pt-trace{bottom:60px;padding:10px 14px 8px}.pt-trace h3{font-size:16px;margin:4px 0 2px}.pt-trace-bar{margin:8px 0 6px}}

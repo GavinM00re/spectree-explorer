@@ -227,6 +227,20 @@
       way.normalize(); way.y = Math.max(-.05,Math.min(.25,way.y)); way.normalize();
       fly(middle,middle.clone().addScaledVector(way,distanceFor(Math.max(120,size.length()*.64))));
     }
+    // One stop on a traced path: the stretch from a question to its answer, seen from the side, while the camera circles it.
+    function tour(id, toward, turn, close) {
+      if (id === null) { controls.autoRotateSpeed = .35; controls.autoRotate = false; return; }
+      const a = places.get(id), b = places.get(toward) || a; if (!a) return;
+      const along = b.clone().sub(a), length = along.length(); if (length < 1) along.copy(directions.get(id) || UP); along.normalize();
+      const side = new Vector3().crossVectors(along,UP); if (side.lengthSq() < .01) side.set(1,0,0); side.normalize();
+      const lift = new Vector3().crossVectors(side,along), way = side.multiplyScalar(Math.cos(turn)).addScaledVector(lift,Math.sin(turn)).normalize();
+      way.y = Math.max(.12,Math.min(.6,way.y+.2)); way.normalize();
+      const middle = close ? a.clone() : a.clone().lerp(b,.5);
+      const far = distanceFor(Math.max(70,close ? 90 : length*.85));
+      middle.y -= far*.1; // the caption sits low on the screen, so the stretch is shown above it
+      fly(middle,middle.clone().addScaledVector(way,far));
+      controls.autoRotateSpeed = 1.6; controls.autoRotate = !still.matches; dirty = true;
+    }
     function focus(id) {
       const at = places.get(id); if (!at) return;
       const way = facing().addScaledVector(directions.get(id),.8); way.y = Math.max(.08,way.y); way.normalize();
@@ -292,7 +306,7 @@
     });
 
     return {
-      grow, fit, fitPath, focus,
+      grow, fit, fitPath, focus, tour,
       select(id) { selected = id; dirty = true; },
       zoom(by) { const way = camera.position.clone().sub(controls.target); fly(controls.target.clone(),controls.target.clone().add(way.setLength(Math.max(60,Math.min(9000,way.length()/by))))); },
       show(value) { shown = value; host.style.visibility = value ? "" : "hidden"; dirty = true; if (value) resize(); },
