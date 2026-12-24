@@ -10,6 +10,10 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
 <meta name="theme-color" content="#1f4a4a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23153636'/%3E%3Cpath d='M8 23V9h16M8 16h11M19 16v7' fill='none' stroke='%237ee1b5' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="landing/landing.css?v=4523b6cf">
+<link rel="stylesheet" href="landing/passage.css?v=b26230b5">
+<script src="landing/passage.js?v=2dda65d7"></script>
+<script>/* Back from the Learn more page: wait for the jungle to be drawn, so the transition does not open on an empty one. */
+try { if (sessionStorage.getItem("spectree-left-off")) document.head.insertAdjacentHTML("beforeend", '<link rel="expect" href="#drawn" blocking="render">'); } catch (e) { /* storage is optional */ }</script>
 </head>
 <body>
 <div id="scene" aria-hidden="true"></div>
@@ -94,9 +98,10 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
 </main>
 <div id="track"></div>
 <noscript><p class="nojs">This page needs JavaScript. <a href="v7_map/">Open SpecTree</a></p></noscript>
-<script src="v7_map/climb-art.js?v=854936e9"></script>
+<script src="v7_map/climb-art.js?v=7cc6d897"></script>
 <script src="landing/shadows.js?v=8a58fcab"></script>
 <script src="landing/roots.js?v=84cddd51"></script>
 <script src="landing/landing.js?v=705da94b"></script>
+<i id="drawn" hidden></i>
 </body>
 </html>

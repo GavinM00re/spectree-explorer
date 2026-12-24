@@ -7,9 +7,12 @@
 <meta name="description" content="SpecTree’s climbers are named after orangutans from the series Orangutan Jungle School. Learn about the real school and how to support it.">
 <meta name="theme-color" content="#1f4a4a">
 <link rel="stylesheet" href="landing/about.css?v=f934ae7d">
+<link rel="stylesheet" href="landing/passage.css?v=b26230b5">
+<script src="landing/passage.js?v=2dda65d7"></script>
+<link rel="expect" href="#drawn" blocking="render">
 </head>
 <body>
-<main>
+<main class="sheet">
   <a class="back" href="./">← Back to SpecTree</a>
   <h1>Orangutan Jungle School</h1>
   <div class="faces" id="faces"></div>
@@ -21,7 +24,7 @@
   <p>Donations go directly to the BOS Foundation through its own website. SpecTree does not collect or receive any money.</p>
   <p class="ways"><a class="donate" href="https://www.orangutan.or.id/donate" target="_blank" rel="noopener">Donate to the BOS Foundation</a><a href="https://orangutanjungleschool.com/story/" target="_blank" rel="noopener">Visit the series website</a></p>
 </main>
-<script src="v7_map/climb-art.js?v=854936e9"></script>
+<script src="v7_map/climb-art.js?v=7cc6d897"></script>
 <script>
   // The real photo on the back of each coin, shown with permission. A coin without an entry here stays on its drawing.
   const CREDIT = "© BOS Foundation";
@@ -51,5 +54,6 @@
       setTimeout(() => c.classList.remove("shown"), 600 + i * STEP + FLIP + HOLD);
     }));
 </script>
+<i id="drawn" hidden></i>
 </body>
 </html>

@@ -581,8 +581,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 7975,
-      "sha256": "a3bb3171e9f87c1e047696334482170b61ded8fe6370db740ad4d36fd4d53662"
+      "bytes": 8452,
+      "sha256": "89a276832b0ef40ec6d688de34029d832057766b0e3accd7471f9e7e0dce9df3"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -618,6 +618,16 @@
       "path": "landing/nunito-latin-wght-normal.woff2",
       "bytes": 39128,
       "sha256": "ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793"
+    },
+    {
+      "path": "landing/passage.css",
+      "bytes": 871,
+      "sha256": "b26230b5271b0dc5f768829f4da370318b2aceeeebd81dfe9d21bf9f477a06c2"
+    },
+    {
+      "path": "landing/passage.js",
+      "bytes": 1065,
+      "sha256": "2dda65d72ec78f5f23ac8bbbec6d8a1990cf082ef466f36b6e9a6a8d55eb3254"
     },
     {
       "path": "landing/photos/alba.jpg",
@@ -661,8 +671,8 @@
     },
     {
       "path": "orangutan-jungle-school.html",
-      "bytes": 3929,
-      "sha256": "1140ece0b311ea149030e87d80980a22af13b4655a44c2eb6368dc83ab7f7616"
+      "bytes": 4137,
+      "sha256": "19ac2ef8d7a93d1cda46e328bd597635b532e794740bbc0ff0e293d15b54b3ee"
     },
     {
       "path": "scripts/stamp-release.cjs",
@@ -726,8 +736,8 @@
     },
     {
       "path": "v7_map/climb-art.js",
-      "bytes": 709629,
-      "sha256": "854936e9ec5f23cbe344ad3a373a632d4773e00e40e37498d7391164e6bede03"
+      "bytes": 802738,
+      "sha256": "7cc6d897816deb1bc9d83be1396f44339e9baa3edd4ec2c001276bc4c24cd03d"
     },
     {
       "path": "v7_map/climb.css",
@@ -762,7 +772,7 @@
     {
       "path": "v7_map/identification.html",
       "bytes": 7962,
-      "sha256": "2557cb627fe91a55cceaba729fc63766d805e9ec95ecb2956e182c3b92d00de3"
+      "sha256": "e03e747702cf7281a6cf87f1e211532a7730bd70913f583735448045fe736dfe"
     },
     {
       "path": "v7_map/identification.js",
@@ -772,7 +782,7 @@
     {
       "path": "v7_map/index.html",
       "bytes": 1723,
-      "sha256": "cd17b4fc45f73ca6e97c8f02a3bc9b5341e098f76b5e1a846e33ac19c461a0e5"
+      "sha256": "5eb9015e989bd344058bf95d8467e3fe1d1dce03a6f0bc3524ede8a21af228c1"
     },
     {
       "path": "v7_map/mode-nav.css",
