@@ -700,6 +700,11 @@
       "sha256": "3998b0661a2d8e13f86a4e1fd2eed5bb9d552c319cfd2c46679b63828722154a"
     },
     {
+      "path": "scripts/build-compound-filters.py",
+      "bytes": 2416,
+      "sha256": "e395c6d2a74b9cd92e92d812e1c1ec13bc0e87364d30b77606d131984def8868"
+    },
+    {
       "path": "scripts/stamp-release.cjs",
       "bytes": 1986,
       "sha256": "c999bac49617e77dd63642003415a998652ce74a0a786afc4fea58e77ce995c2"
@@ -728,6 +733,16 @@
       "path": "v7_map/climb.js",
       "bytes": 10009,
       "sha256": "b58537326b33773c4a6b1bb1b8c06c43dedcc7bba96fad0af34b41ba3a167a88"
+    },
+    {
+      "path": "v7_map/data/compound_filters.bin",
+      "bytes": 315984,
+      "sha256": "926e9438534a4ab191772205725e64035130f17304997a50242366a1c22d1342"
+    },
+    {
+      "path": "v7_map/data/compound_filters.json",
+      "bytes": 1143,
+      "sha256": "ce4dda717da934679b5d39e57cce946776fde79532930b4905be25e3db8c98c4"
     },
     {
       "path": "v7_map/data/library.json",
@@ -806,18 +821,18 @@
     },
     {
       "path": "v7_map/path-tree-3d.js",
-      "bytes": 19291,
-      "sha256": "9717d6525266a714afbbf6026ca418d618689b28259408be6e06003d15b89ef7"
+      "bytes": 22387,
+      "sha256": "30f635909e6e18b3e3190c890adfdb5d8a5361abdfbda50138b304f12529ec9a"
     },
     {
       "path": "v7_map/path-tree.css",
-      "bytes": 12561,
-      "sha256": "0158cea5989eda762faf6cfa5d0f7677e4c5a42b7698d89d6154f8ca257c1cf3"
+      "bytes": 15115,
+      "sha256": "54e3d17a1e81b0e796a02aa36da3f81f47c5640e7f47d28b2551380ac211476e"
     },
     {
       "path": "v7_map/path-tree.js",
-      "bytes": 50598,
-      "sha256": "5576342a3667b5afb55871852217e070c1b5d0b9f39091a7b3a50cc3d1d7c0d9"
+      "bytes": 57189,
+      "sha256": "a5e7214277e2b45d5eecc35e99bd4d7b80f5cb8a5c764704582ae01b631a5827"
     },
     {
       "path": "v7_map/paths-page.js",
@@ -827,7 +842,7 @@
     {
       "path": "v7_map/paths.html",
       "bytes": 1394,
-      "sha256": "d21f748572a1aa1765566f02409a0574c506a231e9e523234e87115b903ff59f"
+      "sha256": "f072458a0b540559dae05b6eee147cc01852ce5fead2ecf390910bbc5f19a695"
     },
     {
       "path": "v7_map/polish.css",

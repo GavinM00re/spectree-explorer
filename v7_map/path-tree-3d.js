@@ -1,7 +1,7 @@
 /* The full decision tree as a growing thing: a trunk, boughs that fork at every answer, and leaves where the drawn paths stop. Three.js draws it. */
 (function (global) {
   "use strict";
-  const BARK = ["#7a4a2e","#84512f","#935d3b","#a26b45","#b07a52"], PATH = "#ff9a2e", NIGHT = "#1f4a4a";
+  const BARK = ["#7a4a2e","#84512f","#935d3b","#a26b45","#b07a52"], PATH = "#ff9a2e", ASH = "#93a39f", NIGHT = "#1f4a4a";
   const GREENS = ["#2e8b4a","#25733f","#1f6340","#3a9a4f"], GROUND = -300;
   // The same number for the same branch every time, so the tree keeps its shape when more of it is opened.
   const chance = (id, salt) => { const x = Math.sin(id * 12.9898 + salt * 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -44,9 +44,9 @@
       for (const id of ids) {
         const [a0,a1,z0,z1] = patches.get(id), level = depth[id]-depth[root], kids = children(id);
         if (level) {
-          const a = a0+(a1-a0)*(.5+(chance(id,1)-.5)*.3), z = z0+(z1-z0)*(.5+(chance(id,2)-.5)*.3), flat = Math.sqrt(Math.max(0,1-z*z));
+          const a = a0+(a1-a0)*(.5+(chance(id,1)-.5)*.2), z = z0+(z1-z0)*(.5+(chance(id,2)-.5)*.2), flat = Math.sqrt(Math.max(0,1-z*z));
           // The crown twists a little as it rises, or the borders between patches would show as straight gaps.
-          const far = away[level]+(away[level+1]-away[level])*(chance(id,3)-.5)*.7;
+          const far = away[level]+(away[level+1]-away[level])*(chance(id,3)-.5)*.4;
           places.set(id,new Vector3(Math.cos(a+z*1.4)*flat,z,Math.sin(a+z*1.4)*flat).multiplyScalar(far)); reach = Math.max(reach,Math.min(far,away[9]));
         }
         if (!kids.length) continue;
@@ -55,24 +55,22 @@
       }
     }
 
-    // Tubes along curves, gathered into one mesh. Each branch leaves its parent in the direction the parent was growing.
+    // Tubes gathered into one mesh. A limb is drawn stretch by stretch; `frame` carries the ring's turn from one stretch
+    // to the next, so neighbouring stretches meet ring on ring and the bark never twists or tears.
     function tubes() {
-      const points = [], normals = [], colors = [], faces = [];
+      const points = [], normals = [], colors = [], faces = [], v = new Vector3(), n = new Vector3();
       return {
-        add(from, bend, to, r0, r1, tint, steps, sides) {
-          const first = points.length/3, p = new Vector3(), t = new Vector3(), u = new Vector3(), v = new Vector3(), n = new Vector3();
-          u.set(1,0,0); if (Math.abs(to.x-from.x) > .8*from.distanceTo(to)) u.set(0,0,1);
-          for (let i = 0; i <= steps; i++) {
-            const k = i/steps, m = 1-k, r = r0+(r1-r0)*k**.7;
-            p.set(0,0,0).addScaledVector(from,m*m).addScaledVector(bend,2*m*k).addScaledVector(to,k*k);
-            t.set(0,0,0).addScaledVector(from,-m).addScaledVector(bend,m-k).addScaledVector(to,k).normalize();
-            u.addScaledVector(t,-u.dot(t)).normalize(); v.crossVectors(t,u);
+        add(samples, sides, frame) { // samples: [{p, t, r, c}], t a unit tangent
+          const first = points.length/3, u = frame;
+          samples.forEach((s,i) => {
+            u.addScaledVector(s.t,-u.dot(s.t)); if (u.lengthSq() < 1e-8) u.set(s.t.y,s.t.z,s.t.x).addScaledVector(s.t,-(s.t.x*s.t.y+s.t.y*s.t.z+s.t.z*s.t.x));
+            u.normalize(); v.crossVectors(s.t,u);
             for (let j = 0; j < sides; j++) {
               const a = j/sides*Math.PI*2; n.set(0,0,0).addScaledVector(u,Math.cos(a)).addScaledVector(v,Math.sin(a));
-              points.push(p.x+n.x*r,p.y+n.y*r,p.z+n.z*r); normals.push(n.x,n.y,n.z); colors.push(tint.r,tint.g,tint.b);
+              points.push(s.p.x+n.x*s.r,s.p.y+n.y*s.r,s.p.z+n.z*s.r); normals.push(n.x,n.y,n.z); colors.push(s.c.r,s.c.g,s.c.b);
               if (i) { const a1 = first+i*sides+j, a2 = first+i*sides+(j+1)%sides; faces.push(a1-sides,a2-sides,a1,a2-sides,a2,a1); }
             }
-          }
+          });
         },
         mesh(material) {
           const shape = new T.BufferGeometry();
@@ -81,6 +79,16 @@
           return new T.Mesh(shape,material);
         }
       };
+    }
+    // A simple bent tube, for the trunk and the roots.
+    function bent(from, bend, to, r0, r1, c, steps) {
+      const out = [];
+      for (let i = 0; i <= steps; i++) {
+        const k = i/steps, m = 1-k;
+        out.push({p:new Vector3().addScaledVector(from,m*m).addScaledVector(bend,2*m*k).addScaledVector(to,k*k),
+          t:new Vector3().addScaledVector(from,-m).addScaledVector(bend,m-k).addScaledVector(to,k).normalize(),r:r0+(r1-r0)*k**.7,c});
+      }
+      return out;
     }
     // One leaf, a unit long, folded along the middle with a lighter and a darker half like the leaves of the landing page.
     const leafShape = (() => {
@@ -112,8 +120,8 @@
       const map = new T.CanvasTexture(disc); map.colorSpace = "srgb";
       const floor = new T.Mesh(new T.CircleGeometry(430,64),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,fog:false})); floor.rotation.x = -Math.PI/2; floor.position.y = GROUND;
       const wood = tubes(), brown = new T.Color(BARK[0]), at = (a,r,y) => new Vector3(Math.cos(a)*r,y,Math.sin(a)*r);
-      wood.add(new Vector3(0,GROUND-4,0),new Vector3(7,GROUND*.5,-5),new Vector3(0,4,0),38,25,brown,14,14);
-      for (let i = 0; i < 7; i++) { const a = i*.9+chance(i,4)*.35, far = 105+chance(i,5)*60; wood.add(at(a,8,GROUND+58),at(a,34,GROUND+2),at(a+.2,far,GROUND-3),17,3,brown,8,7); }
+      wood.add(bent(new Vector3(0,GROUND-4,0),new Vector3(0,GROUND*.5,0),new Vector3(0,.5,0),38,25,brown,14),14,new Vector3(1,0,0));
+      for (let i = 0; i < 7; i++) { const a = i*.9+chance(i,4)*.35, far = 105+chance(i,5)*60; wood.add(bent(at(a,8,GROUND+58),at(a,34,GROUND+2),at(a+.2,far,GROUND-3),17,3,brown,10),8,new Vector3(0,1,0)); }
       const bush = [];
       for (let i = 0; i < 190; i++) {
         const a = chance(i,6)*Math.PI*2, far = 85+chance(i,7)**.7*270, lean = at(chance(i,8)*Math.PI*2,.55*chance(i,9),1).normalize();
@@ -127,36 +135,66 @@
       state = next; layout(next);
       if (grown) { scene.remove(grown); grown.traverse(item => { if (item.geometry && item.geometry !== leafShape && item.geometry !== budShape) item.geometry.dispose(); item.material?.dispose(); item.dispose?.(); }); }
       grown = new T.Group();
-      const {ids, root, parent, depth, count, color, children, frontier, terminal, path} = next, quiet = path.size > 0;
-      const wood = tubes(), lit = tubes(), tint = new T.Color(), widths = new Map([[root,25]]), foliage = [], bright = [], buds = [], brightBuds = [];
+      const {ids, root, parent, depth, count, color, children, frontier, terminal, path, kept} = next, quiet = path.size > 0;
+      const wood = tubes(), lit = tubes(), pale = tubes(), foliage = [], bright = [], grey = [], brightBuds = [];
+      const wide = id => Math.max(.75,24*Math.sqrt(count[id]/count[root])), radius = new Map([[root,25]]), slope = new Map();
+      const bark = id => new T.Color(BARK[Math.max(0,Math.min(4,depth[id]-depth[root]-1))]), glow = new T.Color(PATH), ash = new T.Color(ASH);
+      // A limb follows the answer with the most compounds from fork to fork as one smooth curve, the way a bough keeps
+      // growing past its side branches. Every other answer starts a limb of its own from inside the one it leaves.
+      const heavy = new Map(), heads = [root];
       for (const id of ids) {
-        const at = places.get(id), chosen = path.has(id);
-        if (id !== root) {
-          const from = places.get(parent[id]), long = from.distanceTo(at), bend = from.clone().addScaledVector(directions.get(parent[id]),long*.42);
-          const wide = Math.max(.75,24*Math.sqrt(count[id]/count[root])), before = widths.get(parent[id]), level = depth[id]-depth[root];
-          widths.set(id,wide); directions.set(id,at.clone().sub(bend).normalize());
-          const thick = wide > 3, bark = tint.set(BARK[Math.min(4,level-1)]);
-          if (chosen) lit.add(from,bend,at,Math.max(4,Math.min(before,wide*1.4)),Math.max(3.4,wide),tint.set(PATH),12,8);
-          else wood.add(from,bend,at,Math.min(before,wide*1.5),wide,bark,thick ? 9 : 5,thick ? 8 : 4);
+        const kids = children(id); if (!kids.length) continue;
+        const most = kids.reduce((a,b) => count[b] > count[a] ? b : a);
+        heavy.set(id,most); for (const kid of kids) if (kid !== most) heads.push(kid);
+      }
+      heads.sort((a,b) => depth[a]-depth[b]); // a limb is drawn before the limbs that leave it
+      for (const head of heads) {
+        const nodes = [head]; while (heavy.has(nodes[nodes.length-1])) nodes.push(heavy.get(nodes[nodes.length-1]));
+        const from = head === root ? null : parent[head], stops = from === null ? nodes : [from,...nodes], last = stops.length-1;
+        if (!last) { directions.set(head,UP.clone()); continue; }
+        const at = stops.map(id => places.get(id)), pull = at.map((p,i) => i && i < last ? at[i+1].clone().sub(at[i-1]).multiplyScalar(.5) : new Vector3());
+        const reachOut = at[1].distanceTo(at[0]);
+        // A side limb leaves along its parent before it bends its own way.
+        if (from === null) pull[0].copy(UP).multiplyScalar(reachOut);
+        else pull[0].copy(slope.get(from)).multiplyScalar(.6).addScaledVector(at[1].clone().sub(at[0]).normalize(),.4).normalize().multiplyScalar(reachOut);
+        pull[last].copy(at[last]).sub(at[last-1]);
+        const thick = stops.map((id,i) => i || from === null ? (id === root ? 25 : wide(id)) : Math.min(radius.get(from)*.8,wide(head)*1.3));
+        const tint = stops.map((id,i) => bark(i || from === null ? id : head));
+        const sides = thick[0] > 6 ? 12 : thick[0] > 2 ? 8 : 6, frame = new Vector3(1,0,0);
+        stops.forEach((id,i) => { if (i || from === null) { radius.set(id,thick[i]); slope.set(id,pull[i].clone().normalize()); directions.set(id,slope.get(id)); } });
+        for (let i = 0; i < last; i++) {
+          const to = stops[i+1], chosen = path.has(to), out = kept && !kept(to), steps = Math.max(thick[i],thick[i+1]) > 3 ? 8 : 5, samples = [];
+          for (let j = 0; j <= steps; j++) {
+            const k = j/steps, k2 = k*k, k3 = k2*k, ease = k2*(3-2*k);
+            const p = new Vector3().addScaledVector(at[i],2*k3-3*k2+1).addScaledVector(pull[i],k3-2*k2+k).addScaledVector(at[i+1],3*k2-2*k3).addScaledVector(pull[i+1],k3-k2);
+            const t = new Vector3().addScaledVector(at[i],6*k2-6*k).addScaledVector(pull[i],3*k2-4*k+1).addScaledVector(at[i+1],6*k-6*k2).addScaledVector(pull[i+1],3*k2-2*k);
+            if (t.lengthSq() < 1e-8) t.copy(at[i+1]).sub(at[i]);
+            const r = thick[i]+(thick[i+1]-thick[i])*ease;
+            samples.push({p,t:t.normalize(),r:chosen ? Math.max(3.6,r) : r,c:chosen ? glow : out ? ash : tint[i].clone().lerp(tint[i+1],k)});
+          }
+          (chosen ? lit : out ? pale : wood).add(samples,sides,frame);
         }
-        const along = directions.get(id), shade = color(id);
-        if (!frontier.has(id)) { if (id !== root) (chosen ? brightBuds : buds).push({at,size:chosen ? 7.5 : Math.max(2.4,widths.get(id)*1.25),tint:shade}); continue; }
+      }
+      for (const id of ids) {
+        const at = places.get(id), chosen = path.has(id), out = kept && !kept(id), along = directions.get(id) || UP, shade = color(id);
+        if (!frontier.has(id)) { if (chosen && id !== root) brightBuds.push({at,size:7.5,tint:shade}); continue; }
         // A branch with more answers to open carries a spray of leaves; a finished path ends in one.
         const spray = terminal(id) ? 1 : 3;
         for (let i = 0; i < spray; i++) {
           const lean = along.clone().add(new Vector3(chance(id,20+i)-.5,chance(id,30+i)-.3,chance(id,40+i)-.5).multiplyScalar(spray > 1 ? 1.5 : .5)).normalize();
-          (chosen ? bright : foliage).push({at,along:lean,size:chosen ? 44 : (spray > 1 ? 20 : 22)+chance(id,50+i)*9,spin:chance(id,60+i)*6.3,tint:shade});
+          (chosen ? bright : out ? grey : foliage).push({at,along:lean,size:chosen ? 44 : (spray > 1 ? 20 : 22)+chance(id,50+i)*9,spin:chance(id,60+i)*6.3,tint:out && !chosen ? ASH : shade});
         }
       }
-      const both = {vertexColors:true,side:T.DoubleSide}, faint = quiet ? .13 : 0;
+      const both = {vertexColors:true,side:T.DoubleSide}, faint = quiet ? .13 : 0, ghost = quiet ? .07 : .2;
       const beads = (list, material) => {
         const mesh = new T.InstancedMesh(budShape,material,list.length), matrix = new T.Matrix4(), none = new T.Quaternion(), size = new Vector3(), shade = new T.Color();
         list.forEach((bud,i) => { mesh.setMatrixAt(i,matrix.compose(bud.at,none,size.setScalar(bud.size))); mesh.setColorAt(i,shade.set(bud.tint)); }); mesh.frustumCulled = false; return mesh;
       };
-      buds.push({at:new Vector3(0,3,0),size:27,tint:BARK[0]}); // closes the top of the trunk
       grown.add(wood.mesh(paint(faint,{vertexColors:true})));
       if (foliage.length) grown.add(leaves(foliage,paint(faint,both)));
-      if (buds.length) grown.add(beads(buds,paint(faint)));
+      // What the filters leave out stays in place as a grey ghost.
+      if (kept) grown.add(pale.mesh(paint(ghost,{vertexColors:true,depthWrite:false})));
+      if (grey.length) grown.add(leaves(grey,paint(ghost,{...both,depthWrite:false})));
       if (quiet) grown.add(lit.mesh(paint(0,{vertexColors:true})));
       if (bright.length) grown.add(leaves(bright,paint(0,both)));
       if (brightBuds.length) grown.add(beads(brightBuds,paint(0)));
