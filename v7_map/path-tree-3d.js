@@ -25,10 +25,10 @@
 
     // Every branch owns a patch of the sky around the trunk. Its answers share that patch by how many compounds they hold,
     // so later branches stay inside their bough and no two boughs cross.
-    function layout({ids, root, children, depth, count}) {
+    function layout({ids, root, children, depth, count, fine}) {
       const patches = new Map([[root,[0,Math.PI*2,-.02,1]]]), away = [0];
       places = new Map([[root,new Vector3()]]); directions = new Map([[root,UP.clone()]]); reach = 0;
-      for (let d = 1; d <= 70; d++) away[d] = away[d-1] + 52 + 125*.8**(d-1);
+      for (let d = 1; d <= 90; d++) away[d] = away[d-1] + (fine ? 34 : 52) + 125*.8**(d-1);
       const share = (list, patch) => {
         if (list.length === 1) { patches.set(list[0],patch); return; }
         const weights = list.map(id => count[id]**.55), half = weights.reduce((a,b) => a+b,0)/2;
@@ -47,7 +47,7 @@
           const a = a0+(a1-a0)*(.5+(chance(id,1)-.5)*.2), z = z0+(z1-z0)*(.5+(chance(id,2)-.5)*.2), flat = Math.sqrt(Math.max(0,1-z*z));
           // The crown twists a little as it rises, or the borders between patches would show as straight gaps.
           const far = away[level]+(away[level+1]-away[level])*(chance(id,3)-.5)*.4;
-          places.set(id,new Vector3(Math.cos(a+z*1.4)*flat,z,Math.sin(a+z*1.4)*flat).multiplyScalar(far)); reach = Math.max(reach,Math.min(far,away[9]));
+          places.set(id,new Vector3(Math.cos(a+z*1.4)*flat,z,Math.sin(a+z*1.4)*flat).multiplyScalar(far)); reach = Math.max(reach,Math.min(far,away[fine ? 20 : 9]));
         }
         if (!kids.length) continue;
         const room = level && level < 4 ? .04 : 0, da = (a1-a0)*room, dz = (z1-z0)*room; // a little air between boughs
@@ -135,9 +135,9 @@
       state = next; layout(next);
       if (grown) { scene.remove(grown); grown.traverse(item => { if (item.geometry && item.geometry !== leafShape && item.geometry !== budShape) item.geometry.dispose(); item.material?.dispose(); item.dispose?.(); }); }
       grown = new T.Group();
-      const {ids, root, parent, depth, count, color, children, frontier, terminal, path, kept} = next, quiet = path.size > 0;
+      const {ids, root, parent, depth, count, color, children, frontier, terminal, path, kept, fine} = next, quiet = path.size > 0;
       const wood = tubes(), lit = tubes(), pale = tubes(), foliage = [], bright = [], grey = [], brightBuds = [];
-      const wide = id => Math.max(.75,24*Math.sqrt(count[id]/count[root])), radius = new Map([[root,25]]), slope = new Map();
+      const wide = id => Math.max(fine ? .55 : .75,24*Math.sqrt(count[id]/count[root])), radius = new Map([[root,25]]), slope = new Map();
       const bark = id => new T.Color(BARK[Math.max(0,Math.min(4,depth[id]-depth[root]-1))]), glow = new T.Color(PATH), ash = new T.Color(ASH);
       // A limb follows the answer with the most compounds from fork to fork as one smooth curve, the way a bough keeps
       // growing past its side branches. Every other answer starts a limb of its own from inside the one it leaves.
@@ -160,10 +160,10 @@
         pull[last].copy(at[last]).sub(at[last-1]);
         const thick = stops.map((id,i) => i || from === null ? (id === root ? 25 : wide(id)) : Math.min(radius.get(from)*.8,wide(head)*1.3));
         const tint = stops.map((id,i) => bark(i || from === null ? id : head));
-        const sides = thick[0] > 6 ? 12 : thick[0] > 2 ? 8 : 6, frame = new Vector3(1,0,0);
+        const sides = thick[0] > 6 ? 12 : thick[0] > 2 ? 8 : fine ? (thick[0] > 1 ? 5 : 3) : 6, frame = new Vector3(1,0,0);
         stops.forEach((id,i) => { if (i || from === null) { radius.set(id,thick[i]); slope.set(id,pull[i].clone().normalize()); directions.set(id,slope.get(id)); } });
         for (let i = 0; i < last; i++) {
-          const to = stops[i+1], chosen = path.has(to), out = kept && !kept(to), steps = Math.max(thick[i],thick[i+1]) > 3 ? 8 : 5, samples = [];
+          const to = stops[i+1], chosen = path.has(to), out = kept && !kept(to), steps = Math.max(thick[i],thick[i+1]) > 3 ? 8 : fine ? (thick[i] > 1 ? 4 : 2) : 5, samples = [];
           for (let j = 0; j <= steps; j++) {
             const k = j/steps, k2 = k*k, k3 = k2*k, ease = k2*(3-2*k);
             const p = new Vector3().addScaledVector(at[i],2*k3-3*k2+1).addScaledVector(pull[i],k3-2*k2+k).addScaledVector(at[i+1],3*k2-2*k3).addScaledVector(pull[i+1],k3-k2);
@@ -182,7 +182,7 @@
         const spray = terminal(id) ? 1 : 3;
         for (let i = 0; i < spray; i++) {
           const lean = along.clone().add(new Vector3(chance(id,20+i)-.5,chance(id,30+i)-.3,chance(id,40+i)-.5).multiplyScalar(spray > 1 ? 1.5 : .5)).normalize();
-          (chosen ? bright : out ? grey : foliage).push({at,along:lean,size:chosen ? 44 : (spray > 1 ? 20 : 22)+chance(id,50+i)*9,spin:chance(id,60+i)*6.3,tint:out && !chosen ? ASH : shade});
+          (chosen ? bright : out ? grey : foliage).push({at,along:lean,size:chosen ? 44 : (fine ? 11 : spray > 1 ? 20 : 22)+chance(id,50+i)*(fine ? 5 : 9),spin:chance(id,60+i)*6.3,tint:out && !chosen ? ASH : shade});
         }
       }
       const both = {vertexColors:true,side:T.DoubleSide}, faint = quiet ? .13 : 0, ghost = quiet ? .07 : .2;
