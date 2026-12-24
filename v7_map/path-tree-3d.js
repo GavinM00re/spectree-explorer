@@ -14,14 +14,15 @@
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(36,1,5,16000), controls = new T.OrbitControls(camera,canvas);
     const ring = document.createElement("div"), tags = ["pt-tag","pt-tag pt-tag-hover"].map(name => Object.assign(document.createElement("div"),{className:name,hidden:true}));
     ring.className = "pt-ring"; ring.hidden = true;
-    renderer.setPixelRatio(Math.min(2,global.devicePixelRatio || 1));
+    const sharp = Math.min(2,global.devicePixelRatio || 1); let coarse = 1, drawn = 1, rest = 0, quick = 0;
+    renderer.setPixelRatio(sharp);
     host.append(canvas,ring,...tags);
     scene.fog = new T.Fog(NIGHT,1000,4000);
     scene.add(new T.HemisphereLight("#fffaf0","#8fa58c",2.7));
     const sun = new T.DirectionalLight("#fff1cf",1.5); sun.position.set(-500,900,600); scene.add(sun);
     Object.assign(controls,{enableDamping:!still.matches,dampingFactor:.09,minDistance:60,maxDistance:9000,maxPolarAngle:Math.PI*.56,autoRotate:!still.matches,autoRotateSpeed:.35});
 
-    let grown = null, state = null, places = new Map(), directions = new Map(), selected = null, hovered = null, flight = 0, dirty = true, shown = true, reach = 800;
+    let grown = null, state = null, places = new Map(), directions = new Map(), selected = null, hovered = null, flight = 0, dirty = true, shown = true, reach = 800, spots = null, peek = false;
 
     // Every branch owns a patch of the sky around the trunk. Its answers share that patch by how many compounds they hold,
     // so later branches stay inside their bough and no two boughs cross.
@@ -58,25 +59,35 @@
     // Tubes gathered into one mesh. A limb is drawn stretch by stretch; `frame` carries the ring's turn from one stretch
     // to the next, so neighbouring stretches meet ring on ring and the bark never twists or tears.
     function tubes() {
-      const points = [], normals = [], colors = [], faces = [], v = new Vector3(), n = new Vector3();
+      const points = [], normals = [], colors = [], faces = [], plain = [], v = new Vector3(), n = new Vector3(); let spared = false;
       return {
-        add(samples, sides, frame) { // samples: [{p, t, r, c}], t a unit tangent
-          const first = points.length/3, u = frame;
+        // samples: [{p, t, r, c}], t a unit tangent. A `straight` stretch may be drawn end to end when it is far away.
+        add(samples, sides, frame, straight) {
+          const first = points.length/3, u = frame, end = samples.length-1;
+          if (straight && end > 1) spared = true;
           samples.forEach((s,i) => {
             u.addScaledVector(s.t,-u.dot(s.t)); if (u.lengthSq() < 1e-8) u.set(s.t.y,s.t.z,s.t.x).addScaledVector(s.t,-(s.t.x*s.t.y+s.t.y*s.t.z+s.t.z*s.t.x));
             u.normalize(); v.crossVectors(s.t,u);
             for (let j = 0; j < sides; j++) {
               const a = j/sides*Math.PI*2; n.set(0,0,0).addScaledVector(u,Math.cos(a)).addScaledVector(v,Math.sin(a));
               points.push(s.p.x+n.x*s.r,s.p.y+n.y*s.r,s.p.z+n.z*s.r); normals.push(n.x,n.y,n.z); colors.push(s.c.r,s.c.g,s.c.b);
-              if (i) { const a1 = first+i*sides+j, a2 = first+i*sides+(j+1)%sides; faces.push(a1-sides,a2-sides,a1,a2-sides,a2,a1); }
+              if (i) {
+                const a1 = first+i*sides+j, a2 = first+i*sides+(j+1)%sides; faces.push(a1-sides,a2-sides,a1,a2-sides,a2,a1);
+                if (!straight) plain.push(a1-sides,a2-sides,a1,a2-sides,a2,a1); else if (i === end) { const b1 = first+j, b2 = first+(j+1)%sides; plain.push(b1,b2,a1,b2,a2,a1); }
+              }
             }
           });
         },
+        get empty() { return !faces.length; },
         mesh(material) {
           const shape = new T.BufferGeometry();
           for (const [name,list] of [["position",points],["normal",normals],["color",colors]]) shape.setAttribute(name,new T.BufferAttribute(new Float32Array(list),3));
-          shape.setIndex(new T.BufferAttribute(new Uint32Array(faces),1));
-          return new T.Mesh(shape,material);
+          shape.setIndex(new T.BufferAttribute(new Uint32Array(faces),1)); shape.computeBoundingSphere();
+          const near = new T.Mesh(shape,material); if (!spared) return [near];
+          // The far drawing uses the same points and only fewer of the faces between them.
+          const less = new T.BufferGeometry(); for (const name of ["position","normal","color"]) less.setAttribute(name,shape.getAttribute(name));
+          less.setIndex(new T.BufferAttribute(new Uint32Array(plain),1)); less.boundingSphere = shape.boundingSphere;
+          const far = new T.Mesh(less,material); far.visible = false; crowd.push({near,far,size:9,ball:shape.boundingSphere}); return [near,far];
         }
       };
     }
@@ -101,6 +112,13 @@
       shape.setAttribute("position",new T.BufferAttribute(new Float32Array(points),3)); shape.setAttribute("color",new T.BufferAttribute(new Float32Array(colors),3));
       shape.computeVertexNormals(); return shape;
     })();
+    // The same leaf in two triangles, for leaves too far away to show their outline.
+    const farLeafShape = (() => {
+      const points = [], colors = [], shape = new T.BufferGeometry();
+      for (const side of [-1,1]) { points.push(0,0,0,side*.26,.5,.078,0,1,0); const shade = side < 0 ? 1 : .74; for (let i = 0; i < 3; i++) colors.push(shade,shade,shade); }
+      shape.setAttribute("position",new T.BufferAttribute(new Float32Array(points),3)); shape.setAttribute("color",new T.BufferAttribute(new Float32Array(colors),3));
+      shape.computeVertexNormals(); return shape;
+    })();
     const budShape = new T.IcosahedronGeometry(1,1);
     const paint = (faded, extra) => new T.MeshLambertMaterial({transparent:!!faded,opacity:faded || 1,...extra});
     function leaves(list, material) { // [{at, along, size, spin, tint}]
@@ -110,6 +128,23 @@
         mesh.setMatrixAt(i,matrix.compose(leaf.at,turn,size.setScalar(leaf.size))); mesh.setColorAt(i,tint.set(leaf.tint));
       });
       mesh.frustumCulled = false; return mesh;
+    }
+    // Leaves of one part of the crown, kept in two drawings: every leaf in full when it is near, in two triangles when it is far.
+    // Both share the same places and tints, and a part that is out of view is not drawn at all.
+    let crowd = [];
+    function cluster(list, material) {
+      const near = leaves(list,material), far = new T.InstancedMesh(farLeafShape,material,list.length); let size = 0;
+      far.instanceMatrix = near.instanceMatrix; far.instanceColor = near.instanceColor;
+      near.computeBoundingSphere(); far.boundingSphere = near.boundingSphere; near.frustumCulled = far.frustumCulled = true; far.visible = false;
+      for (const leaf of list) size = Math.max(size,leaf.size);
+      crowd.push({near,far,size,ball:near.boundingSphere}); return [near,far];
+    }
+    function detail() {
+      const scale = host.clientHeight/(2*Math.tan(camera.fov*Math.PI/360));
+      for (const {near,far,size,ball} of crowd) {
+        const away = Math.max(1,camera.position.distanceTo(ball.center)-ball.radius), close = size/away*scale > 12;
+        near.visible = close; far.visible = !close;
+      }
     }
 
     function ground() {
@@ -127,16 +162,22 @@
         const a = chance(i,6)*Math.PI*2, far = 85+chance(i,7)**.7*270, lean = at(chance(i,8)*Math.PI*2,.55*chance(i,9),1).normalize();
         bush.push({at:at(a,far,GROUND-4),along:lean,size:34+chance(i,10)*50,spin:chance(i,11)*6.3,tint:GREENS[i%4]});
       }
-      group.add(floor,wood.mesh(paint(0,{vertexColors:true})),leaves(bush,paint(0,{vertexColors:true,side:T.DoubleSide}))); return group;
+      group.add(floor,...wood.mesh(paint(0,{vertexColors:true})),leaves(bush,paint(0,{vertexColors:true,side:T.DoubleSide}))); return group;
     }
     scene.add(ground());
 
     function grow(next) {
       state = next; layout(next);
-      if (grown) { scene.remove(grown); grown.traverse(item => { if (item.geometry && item.geometry !== leafShape && item.geometry !== budShape) item.geometry.dispose(); item.material?.dispose(); item.dispose?.(); }); }
-      grown = new T.Group();
+      if (grown) { scene.remove(grown); grown.traverse(item => { if (item.geometry && item.geometry !== leafShape && item.geometry !== farLeafShape && item.geometry !== budShape) item.geometry.dispose(); item.material?.dispose(); item.dispose?.(); }); }
+      grown = new T.Group(); crowd = [];
       const {ids, root, parent, depth, count, color, children, frontier, terminal, path, kept, fine} = next, quiet = path.size > 0;
-      const wood = tubes(), lit = tubes(), pale = tubes(), foliage = [], bright = [], grey = [], brightBuds = [];
+      const lit = tubes(), bright = [], brightBuds = [];
+      // The crown is drawn in parts, a sector of the sky each, so that the parts out of view can be skipped.
+      const parts = new Map(), partOf = id => {
+        const at = places.get(id), key = depth[id]-depth[root] < 2 ? -1 : (Math.floor((Math.atan2(at.z,at.x)+Math.PI)/(Math.PI*2)*16)%16)*8+(at.y > reach*.6 ? 3 : at.y > reach*.3 ? 2 : at.y > reach*.08 ? 1 : 0)*2+(at.length() > reach*.62 ? 1 : 0);
+        if (!parts.has(key)) parts.set(key,{wood:tubes(),pale:tubes(),foliage:[],grey:[]});
+        return parts.get(key);
+      };
       const wide = id => Math.max(fine ? .55 : .75,24*Math.sqrt(count[id]/count[root])), radius = new Map([[root,25]]), slope = new Map();
       const bark = id => new T.Color(BARK[Math.max(0,Math.min(4,depth[id]-depth[root]-1))]), glow = new T.Color(PATH), ash = new T.Color(ASH);
       // A limb follows the answer with the most compounds from fork to fork as one smooth curve, the way a bough keeps
@@ -172,7 +213,7 @@
             const r = thick[i]+(thick[i+1]-thick[i])*ease;
             samples.push({p,t:t.normalize(),r:chosen ? Math.max(3.6,r) : r,c:chosen ? glow : out ? ash : tint[i].clone().lerp(tint[i+1],k)});
           }
-          (chosen ? lit : out ? pale : wood).add(samples,sides,frame);
+          (chosen ? lit : out ? partOf(to).pale : partOf(to).wood).add(samples,sides,frame,fine && !chosen && thick[i] <= 1.2);
         }
       }
       for (const id of ids) {
@@ -182,7 +223,7 @@
         const spray = terminal(id) ? 1 : 3;
         for (let i = 0; i < spray; i++) {
           const lean = along.clone().add(new Vector3(chance(id,20+i)-.5,chance(id,30+i)-.3,chance(id,40+i)-.5).multiplyScalar(spray > 1 ? 1.5 : .5)).normalize();
-          (chosen ? bright : out ? grey : foliage).push({at,along:lean,size:chosen ? 44 : (fine ? 11 : spray > 1 ? 20 : 22)+chance(id,50+i)*(fine ? 5 : 9),spin:chance(id,60+i)*6.3,tint:out && !chosen ? ASH : shade});
+          (chosen ? bright : out ? partOf(id).grey : partOf(id).foliage).push({at,along:lean,size:chosen ? 44 : (fine ? 11 : spray > 1 ? 20 : 22)+chance(id,50+i)*(fine ? 5 : 9),spin:chance(id,60+i)*6.3,tint:out && !chosen ? ASH : shade});
         }
       }
       const both = {vertexColors:true,side:T.DoubleSide}, faint = quiet ? .13 : 0, ghost = quiet ? .07 : .2;
@@ -190,14 +231,20 @@
         const mesh = new T.InstancedMesh(budShape,material,list.length), matrix = new T.Matrix4(), none = new T.Quaternion(), size = new Vector3(), shade = new T.Color();
         list.forEach((bud,i) => { mesh.setMatrixAt(i,matrix.compose(bud.at,none,size.setScalar(bud.size))); mesh.setColorAt(i,shade.set(bud.tint)); }); mesh.frustumCulled = false; return mesh;
       };
-      grown.add(wood.mesh(paint(faint,{vertexColors:true})));
-      if (foliage.length) grown.add(leaves(foliage,paint(faint,both)));
-      // What the filters leave out stays in place as a grey ghost.
-      if (kept) grown.add(pale.mesh(paint(ghost,{vertexColors:true,depthWrite:false})));
-      if (grey.length) grown.add(leaves(grey,paint(ghost,{...both,depthWrite:false})));
-      if (quiet) grown.add(lit.mesh(paint(0,{vertexColors:true})));
+      const bark0 = paint(faint,{vertexColors:true}), leaf0 = paint(faint,both), bark1 = paint(ghost,{vertexColors:true,depthWrite:false}), leaf1 = paint(ghost,{...both,depthWrite:false});
+      for (const part of parts.values()) {
+        if (!part.wood.empty) grown.add(...part.wood.mesh(bark0));
+        if (part.foliage.length) grown.add(...cluster(part.foliage,leaf0));
+        // What the filters leave out stays in place as a grey ghost.
+        if (!part.pale.empty) grown.add(...part.pale.mesh(bark1));
+        if (part.grey.length) grown.add(...cluster(part.grey,leaf1));
+      }
+      if (quiet) grown.add(...lit.mesh(paint(0,{vertexColors:true})));
       if (bright.length) grown.add(leaves(bright,paint(0,both)));
       if (brightBuds.length) grown.add(beads(brightBuds,paint(0)));
+      // Where every answer that can be pointed at stands, in one flat list, so that finding the one under the pointer is quick.
+      const live = quiet ? ids.filter(id => path.has(id)) : ids; spots = {ids:Int32Array.from(live),at:new Float32Array(live.length*3)};
+      live.forEach((id,i) => { const at = places.get(id); spots.at[i*3] = at.x; spots.at[i*3+1] = at.y; spots.at[i*3+2] = at.z; });
       scene.add(grown); hovered = null; dirty = true;
     }
 
@@ -249,13 +296,16 @@
 
     const spot = new Vector3();
     const project = id => { const at = places.get(id); if (!at) return null; spot.copy(at).project(camera); return spot.z > 1 ? null : {x:(spot.x+1)/2*host.clientWidth,y:(1-spot.y)/2*host.clientHeight,z:spot.z}; };
-    function nearest(x, y, within) {
-      let best = null, score = Infinity; if (!state) return null;
-      for (const id of state.ids) {
-        if (state.path.size && !state.path.has(id)) continue; // faded branches do not answer
-        const p = project(id); if (!p) continue;
-        const off = Math.hypot(p.x-x,p.y-y); if (off > within) continue;
-        const rank = off+(p.z-.9)*400; if (rank < score) { score = rank; best = id; }
+    const view = new T.Matrix4();
+    function nearest(x, y, within) { // faded branches are not in the list and do not answer
+      let best = null, score = Infinity; if (!spots) return null;
+      camera.updateMatrixWorld(); const m = view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).elements, w = host.clientWidth/2, h = host.clientHeight/2, {ids,at} = spots;
+      for (let i = 0, j = 0; i < ids.length; i++, j += 3) {
+        const px = at[j], py = at[j+1], pz = at[j+2], deep = m[3]*px+m[7]*py+m[11]*pz+m[15]; if (deep <= 0) continue;
+        const sx = (1+(m[0]*px+m[4]*py+m[8]*pz+m[12])/deep)*w-x; if (sx > within || sx < -within) continue;
+        const sy = (1-(m[1]*px+m[5]*py+m[9]*pz+m[13])/deep)*h-y; if (sy > within || sy < -within) continue;
+        const z = (m[2]*px+m[6]*py+m[10]*pz+m[14])/deep, off = Math.hypot(sx,sy); if (z > 1 || off > within) continue;
+        const rank = off+(z-.9)*400; if (rank < score) { score = rank; best = ids[i]; }
       }
       return best;
     }
@@ -271,9 +321,9 @@
     canvas.addEventListener("pointerdown",e => { cancelAnimationFrame(flight); controls.autoRotate = false; down = down ? {many:true} : {x:e.clientX,y:e.clientY,moved:false}; });
     canvas.addEventListener("pointermove",e => {
       if (down && Math.hypot(e.clientX-down.x,e.clientY-down.y) > 6) down.moved = true;
-      if (e.pointerType === "mouse" && !e.buttons) { point = e; dirty = true; }
+      if (e.pointerType === "mouse" && !e.buttons) { point = e; peek = true; } // looking for the leaf under the pointer needs no new picture
     });
-    canvas.addEventListener("pointerleave",() => { point = null; if (hovered !== null) { hovered = null; dirty = true; } });
+    canvas.addEventListener("pointerleave",() => { point = null; if (hovered !== null) { hovered = null; mark(); } });
     addEventListener("pointercancel",() => { down = null; });
     addEventListener("pointerup",e => {
       const was = down; down = null; if (!was || was.moved || was.many || e.target !== canvas) return;
@@ -282,27 +332,46 @@
     });
     canvas.addEventListener("wheel",() => { cancelAnimationFrame(flight); controls.autoRotate = false; },{passive:true});
     canvas.addEventListener("webglcontextrestored",() => { dirty = true; });
-    controls.addEventListener("change",() => { dirty = true; });
+    // The last of a glide moves the picture by less than can be seen; those frames are not drawn.
+    const stood = new Vector3(), aimed = new Vector3();
+    controls.addEventListener("change",() => {
+      const span = camera.position.distanceTo(controls.target) || 1;
+      if (camera.position.distanceTo(stood) < span*3e-5 && controls.target.distanceTo(aimed) < span*3e-5) return;
+      stood.copy(camera.position); aimed.copy(controls.target); dirty = true;
+    });
 
     function resize() {
       const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
       renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); dirty = true;
     }
+    function sharpen(part) { if (part === drawn) return; drawn = part; renderer.setPixelRatio(Math.max(.75,sharp*part)); resize(); }
     function draw() {
       const far = camera.position.distanceTo(controls.target); scene.fog.near = far*.95; scene.fog.far = far+reach*2.6;
-      renderer.render(scene,camera);
+      detail(); renderer.render(scene,camera);
     }
     new ResizeObserver(() => { resize(); if (shown && dirty) { dirty = false; draw(); mark(); } }).observe(host); resize();
     let before = performance.now(), slow = 0;
     requestAnimationFrame(function frame(now) {
       requestAnimationFrame(frame); const passed = Math.min(.1,(now-before)/1000); before = now;
       if (!shown || document.hidden) return;
-      // A computer that cannot keep up gets a coarser picture, and the tree stands still until it is turned by hand.
-      slow = passed > .055 ? slow+1 : Math.max(0,slow-1);
-      if (slow > 25) { slow = 0; controls.autoRotate = false; if (renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); resize(); } }
-      controls.update(passed); if (!dirty) return; dirty = false;
-      if (point) { const box = canvas.getBoundingClientRect(); hovered = nearest(point.clientX-box.left,point.clientY-box.top,14); canvas.style.cursor = hovered === null ? "grab" : "pointer"; }
-      draw(); mark();
+      controls.update(passed);
+      const look = () => { if (!point) return; const box = canvas.getBoundingClientRect(); hovered = nearest(point.clientX-box.left,point.clientY-box.top,14); canvas.style.cursor = hovered === null ? "grab" : "pointer"; };
+      if (!dirty) {
+        // Once the tree has stood still for a moment it is drawn again at full sharpness.
+        if (drawn < 1 && now-rest > 140) { sharpen(1); draw(); mark(); }
+        if (peek) { peek = false; look(); mark(); }
+        return;
+      }
+      dirty = false; peek = false;
+      // A computer that cannot keep up while the tree moves gets a slightly softer picture for as long as it moves, and no longer.
+      // A tree that turns by itself stops turning instead, so it is never soft without being touched.
+      if (now-rest < 120) {
+        slow = passed > .034 ? slow+1 : Math.max(0,slow-1); quick = passed < .013 ? quick+1 : 0;
+        if (slow > 8) { slow = 0; if (controls.autoRotate) controls.autoRotate = false; else coarse = Math.max(.5,coarse-.17); }
+        if (quick > 90) { quick = 0; coarse = Math.min(1,coarse+.17); }
+        sharpen(coarse);
+      }
+      rest = now; look(); draw(); mark();
     });
 
     return {
@@ -310,7 +379,7 @@
       select(id) { selected = id; dirty = true; },
       zoom(by) { const way = camera.position.clone().sub(controls.target); fly(controls.target.clone(),controls.target.clone().add(way.setLength(Math.max(60,Math.min(9000,way.length()/by))))); },
       show(value) { shown = value; host.style.visibility = value ? "" : "hidden"; dirty = true; if (value) resize(); },
-      png: () => new Promise(done => { renderer.setClearColor(NIGHT,1); draw(); canvas.toBlob(blob => { renderer.setClearColor(0,0); dirty = true; done(blob); }); }),
+      png: () => new Promise(done => { sharpen(1); renderer.setClearColor(NIGHT,1); draw(); canvas.toBlob(blob => { renderer.setClearColor(0,0); dirty = true; done(blob); }); }),
       at: project
     };
   }

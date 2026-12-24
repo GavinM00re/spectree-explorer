@@ -821,8 +821,8 @@
     },
     {
       "path": "v7_map/path-tree-3d.js",
-      "bytes": 23736,
-      "sha256": "6e3f529401f63b3a9ebfe4b76d428a9872ee8acfd5319bfa6a5c531b93f42930"
+      "bytes": 29536,
+      "sha256": "69ba18300b07b86ce4acbab85190274156a92229f6e3f7a6f790b9f13e1d3b24"
     },
     {
       "path": "v7_map/path-tree.css",
@@ -842,7 +842,7 @@
     {
       "path": "v7_map/paths.html",
       "bytes": 1394,
-      "sha256": "09ec77480b6a753e8186c6f46dfd78e6e85c2e5d9dffa3cb0faab1d3fc98010c"
+      "sha256": "9c41f40f0a3d4221c13e5900ce6df99216960488c85d45d00293f17c86e36887"
     },
     {
       "path": "v7_map/polish.css",
