@@ -19,7 +19,7 @@ window.SpecTreeShadows = (back, front, still, art) => {
     const k = view.phone ? between(.28, .33) : between(.36, .45), left = -view.x / view.s, right = (view.w - view.x) / view.s;
     const half = (right - left) / 2 + 420 * k + 40, radius = half * (view.phone ? 2.1 : 1.75);
     const y = view.top + (view.phone ? 40 : 10) + height * (FLOOR - 40 - view.top - 500 * k - (view.phone ? 40 : 10));
-    const el = add(back, "ape", `<path fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" d="M0 0V${radius}q12 ${tail * .5} -4 ${tail}"/><g class="body"><g transform="rotate(${tilt}) scale(${k}) translate(${-gx} ${-gy})">${flat(art.spr[who][pose])}<ellipse cx="200" cy="200" rx="190" ry="270" fill="transparent"/></g></g>`);
+    const el = add(back, "ape", `<path fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" d="M0 0V${radius}q12 ${tail * .5} -4 ${tail}"/><g class="body"><g transform="rotate(${tilt}) scale(${k}) translate(${-gx} ${-gy})">${flat(art.spr[who][pose])}<ellipse cx="200" cy="200" rx="247" ry="351" fill="transparent"/></g></g>`);
     pass = {el, who, k, mx: (MIDDLE[0] - gx) * k, my: (MIDDLE[1] - gy) * k, tilt: tilt * Math.PI / 180, side, radius, x: (left + right) / 2, y: y - radius, reach: Math.asin(half / radius), time: 0, length: view.phone ? 3.6 : 4.8, angle: 0, speed: 0, held: true, body: el.querySelector(".body")};
     // Settled before the swing starts: whether this one slips, and where. That is anywhere in the middle half of the screen.
     const quarter = (right - left) / 4;

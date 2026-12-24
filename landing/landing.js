@@ -25,7 +25,7 @@
     {cid: 1548943, name: "Capsaicin", text: "Chilli heat. Birds can’t feel it", side: 1, art:
       `<path d="M62 30C58 16 66 8 78 8" fill="none" stroke="#2e8b57" stroke-width="8" stroke-linecap="round"/><path d="M40 36C38 74 62 112 106 118 92 100 90 70 88 38Z" fill="#e23b2e"/><path d="M50 44C50 68 60 88 74 100" fill="none" stroke="#ff8a75" stroke-width="7" stroke-linecap="round"/><path d="M36 40C40 24 88 24 92 42 82 36 76 48 66 40 56 48 46 36 36 40Z" fill="#3aa861"/>`},
     {cid: 6452133, name: "Glucovanillin", text: "Turns into vanilla flavour as the pods cure", side: -1, art:
-      `<g stroke="#4b7d2c" stroke-width="10" stroke-linecap="round" fill="none"><path d="M52 66C44 88 44 104 48 122"/><path d="M66 68C66 90 68 106 74 120"/></g><g fill="#fff2b8">${[0, 72, 144, 216, 288].map(r => `<path transform="translate(62 52) rotate(${r})" d="M0 0C-16-16-12-42 0-48 12-42 16-16 0 0Z"/>`).join("")}</g><circle cx="62" cy="52" r="13" fill="#f5b82e"/><circle cx="62" cy="54" r="6" fill="#d98a2b"/>`},
+      `<g stroke="#4b7d2c" stroke-width="10" stroke-linecap="round" fill="none"><path d="M52 66C44 88 44 104 48 122"/><path d="M66 68C66 90 68 106 74 120"/></g><g transform="translate(62 50) scale(.98)">${art.flowers.vanilla}</g>`},
     {cid: 101744, name: "Cinchonidine", text: "From cinchona bark, the source of quinine", side: 1, art:
       `<rect x="38" y="16" width="54" height="104" rx="12" fill="#8a4a2c"/><path d="M50 16h16v104H50z" fill="#a35c39"/><path d="M72 40c16 2 24 12 22 34-2 14-10 20-20 20Z" fill="#f0b98a"/><g stroke="#64331d" stroke-width="4" stroke-linecap="round"><path d="M46 36v14M58 62v16M46 90v12"/></g>${leaf(90, 40, -40, "#3aa861")}`},
     {cid: 14896, name: "Beta-pinene", text: "A scent trees release into the air", side: -1, art:
