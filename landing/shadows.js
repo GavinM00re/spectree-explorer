@@ -1,7 +1,7 @@
 "use strict";
 // Orangutan shadows that swing past on vines behind the opening screen. A click makes one lose its grip, and now and then one slips by itself.
 window.SpecTreeShadows = (back, front, still, art) => {
-  const FLOOR = 2885, GRAVITY = 2300, SLIPS = 1 / 20, MIDDLE = [200, 250];
+  const FLOOR = 2885, GRAVITY = 2300, SLIPS = 1 / 10, MIDDLE = [200, 250];
   const NS = "http://www.w3.org/2000/svg", between = (a, b) => a + Math.random() * (b - a);
   const add = (parent, name, inner) => { const e = document.createElementNS(NS, "svg"); e.setAttribute("class", name); e.innerHTML = inner; parent.append(e); return e; };
   // The five orangutans' own drawings, filled in with one flat colour. The ground shadow is left out.
