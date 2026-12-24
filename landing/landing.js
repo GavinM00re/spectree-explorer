@@ -250,15 +250,14 @@
   });
   addEventListener("pageshow", e => { if (e.persisted && body.classList.contains("leaving")) { body.classList.remove("leaving"); pan = phase === "open" ? 0 : 1; dive = 0; brush.reset(); draw(); } }); // the Back button, with the page kept as it was
 
-  // Through the brush to the tree view: the scene slides toward the sign and past it while dark leaves close over the screen.
+  // Through the brush to the tree view: one long slide to the right, and the last of the brush fills the screen.
   const brush = window.SpecTreeBrush(false);
   post.addEventListener("click", e => {
     if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || still.matches) return;
     e.preventDefault(); if (body.classList.contains("leaving")) return;
     body.classList.add("leaving");
     const from = pan;
-    tween(1700, u => { dive = ease(u); pan = from; draw(); });
-    setTimeout(() => brush.close().then(() => { location.href = post.href; }), 850);
+    tween(2400, u => { dive = ease(u); pan = from; draw(); brush.slide(dive); if (u === 1) brush.arrive().then(() => { location.href = post.href; }); });
   });
 
   // A button with a short explanation. Hovering shows it; a click or tap keeps it open.
@@ -362,15 +361,15 @@
   }
   function draw() {
     const w = innerWidth, h = innerHeight, phone = w <= 760;
-    const near = Math.max(h / (phone ? 1000 : 760), w / 1400), back = phone ? .3 : 0, s = near * (1 - back * dig) * (1 + .2 * dive); // a phone steps back underground, to fit the roots
+    const near = Math.max(h / (phone ? 1000 : 760), w / 1400), back = phone ? .3 : 0, s = near * (1 - back * dig); // a phone steps back underground, to fit the roots
     const base = along(PATH, t), y = grounded ? FLOOR : base + (quick ? 0 : along(DROP, t)) + lag, half = h / 2 / s;
     let c = aim(base, h, phone, s);
     c += (roots.middle(half) - c) * dig;
     // The trunk makes room for the choices on the forest floor, then returns for the climb.
     const low = Math.max(0, 1 - t / .6), stand = phone ? w * (.32 + .18 * low) : w * (.5 + .18 * pan * low);
-    // On the way to the tree view the scene slides left, until the sign has passed the middle.
+    // On the way to the tree view the scene slides left, past the sign and all the way into the brush.
     const size = phone ? Math.min(1, 116 / (155 * near)) : 1, sign = Math.min(1172, 700 + w / 2 / near - 84 * size - 6);
-    const trunk = stand + (w * .4 - (sign - 700) * s - stand) * dive, x = trunk - 700 * s;
+    const trunk = stand - brush.reach() * dive, x = trunk - 700 * s;
     trunkEdge = trunk - 58 * s;
     for (const l of layers) {
       const k = l.dataset.k, f = still.matches ? 1 : k === "far" ? art.FF : k === "fore" ? art.FG : 1;

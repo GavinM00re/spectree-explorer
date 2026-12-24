@@ -2,7 +2,16 @@
 (function (global) {
   "use strict";
 
-  const COLORS = {MS:"#5089c4", IR:"#d69a36", "1H":"#da7873", "13C":"#a181c7", terminal:"#459f94"};
+  const COLORS = {MS:"#6cc3ea", IR:"#f7b733", "1H":"#f2789f", "13C":"#b9a0ee", terminal:"#8fd35f"};
+  // Every node is a leaf that points away from the trunk. Cytoscape cannot turn a node, so the outline itself is drawn in one of 24 directions.
+  const LEAF = [[1,0],[.55,.36],[.05,.5],[-.5,.36],[-1,0],[-.5,-.36],[.05,-.5],[.55,-.36]];
+  const LEAVES = Array.from({length:24},(_,i)=>{
+    const turn = i*Math.PI/12, c = Math.cos(turn), s = Math.sin(turn);
+    return LEAF.map(([x,y])=>`${(x*c-y*s).toFixed(3)} ${(x*s+y*c).toFixed(3)}`).join(" ");
+  });
+  const leafAt = ({x,y}) => LEAVES[(Math.round(Math.atan2(y,x)*12/Math.PI)+24)%24];
+  const BARK = ["#7a4a2e","#8a5636","#9a6440","#a9734c","#b5825b"], bark = depth => BARK[Math.min(BARK.length-1,depth)];
+  const PATH = "#ff9a2e";
   const REASONS = {1:"Posterior threshold reached", 2:"60-answer limit", 3:"No useful question remains"};
   const DTYPES = {int32:Int32Array, uint32:Uint32Array, int16:Int16Array, uint16:Uint16Array, uint8:Uint8Array, float64:Float64Array};
   const REQUIRED = ["parent","q","answer","depth","count","terminalReason","topIndex","p1","lo","compoundLeaf","orderedCompounds"];
@@ -205,15 +214,15 @@
     };
     host.classList.add("pt-viewer");
     host.innerHTML = `<div class="pt-graph" role="img" aria-label="Radial v7 stored-reading decision tree. Branches spread outward in all directions. Drag to pan, scroll to zoom; search or use the branch inspector to navigate."></div>
-      <div class="pt-top"><div class="pt-title"><span class="pt-eyebrow">FULL LIBRARY · 360° DECISION PATHS</span><h1>Full-library decision tree</h1><p class="pt-coverage" role="status">Opening the path tree…</p></div>
+      <div class="pt-top"><div class="pt-title"><h1>The full decision tree</h1><p class="pt-coverage" role="status">Opening the path tree…</p></div>
         <div class="pt-search-wrap"><label for="pt-compound-search">Find a compound in the tree</label><div class="pt-search-input"><span aria-hidden="true">⌕</span><input id="pt-compound-search" class="pt-search" type="search" aria-label="Find a compound in the tree" placeholder="Name, formula or PubChem CID" autocomplete="off" disabled><button class="pt-clear-search" title="Clear search" aria-label="Clear search">×</button></div><div class="pt-search-results" role="list"></div></div></div>
-      <div class="pt-scope" hidden><button data-pt-action="all">← Whole tree</button><span class="pt-scope-label"></span></div>
-      <div class="pt-selection" hidden><span></span><button data-pt-action="fit-path">Fit path</button><button data-pt-action="clear-path" aria-label="Clear highlighted path">×</button></div>
+      <div class="pt-chips"><div class="pt-scope" hidden><button data-pt-action="all">← Whole tree</button><span class="pt-scope-label"></span></div>
+      <div class="pt-selection" hidden><span></span><button data-pt-action="fit-path">Fit path</button><button data-pt-action="clear-path" aria-label="Clear highlighted path">×</button></div></div>
       <div class="pt-toolbar"><button data-pt-action="zoom-in" aria-label="Zoom in">+</button><button data-pt-action="zoom-out" aria-label="Zoom out">−</button><span class="pt-zoom">100%</span><button data-pt-action="fit">Fit tree</button><button data-pt-action="reset">Reset</button><button data-pt-action="details">Details</button><button data-pt-action="export" title="Download the current view as a PNG">↓ PNG</button><label>Labels<select class="pt-labels"><option value="auto">Auto</option><option value="all">All</option><option value="off">Off</option></select></label><label class="pt-auto"><input type="checkbox" checked> Reveal on zoom</label></div>
-      <div class="pt-legend"><span><i style="background:${COLORS.MS}"></i>MS</span><span><i style="background:${COLORS.IR}"></i>IR</span><span><i style="background:${COLORS["1H"]}"></i>¹H</span><span><i style="background:${COLORS["13C"]}"></i>¹³C</span><span><i style="background:${COLORS.terminal}"></i>Endpoint</span><small>Outward = later decisions · Thicker = more readings</small></div>
-      <div class="pt-mini"><canvas width="210" height="130" aria-label="Tree overview; click to pan"></canvas><div class="pt-mini-viewport"></div><span>TREE OVERVIEW</span></div>
-      <div class="pt-bottom"><span class="pt-graph-count"></span><span>Drag to pan · Scroll to zoom · Double-click to expand</span></div>
-      <aside class="pt-inspector" aria-label="Branch details" hidden><div class="pt-inspector-head"><span class="pt-eyebrow">BRANCH INSPECTOR</span><button data-pt-action="close-details" aria-label="Close branch details">×</button></div><div class="pt-detail-content"></div></aside>
+      <div class="pt-corner"><div class="pt-legend">${[["MS","MS"],["IR","IR"],["1H","¹H"],["13C","¹³C"],["terminal","End"]].map(([key,name])=>`<span><svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><polygon points="${LEAVES[21]}" fill="${COLORS[key]}" stroke="#17383a" stroke-width=".1" stroke-linejoin="round"/></svg>${name}</span>`).join("")}<small>Leaf color shows the next question. Thicker branches hold more compounds.</small></div>
+        <div class="pt-mini"><canvas width="416" height="258" aria-label="Tree overview; click to pan"></canvas><div class="pt-mini-viewport"></div></div></div>
+      <div class="pt-bottom"><span class="pt-graph-count"></span><span>Drag to move, scroll to zoom, double-click a leaf to open it</span></div>
+      <aside class="pt-inspector" aria-label="Branch details" hidden><div class="pt-inspector-head"><span>Branch details</span><button data-pt-action="close-details" aria-label="Close branch details">×</button></div><div class="pt-detail-content"></div></aside>
       <div class="pt-loading"><span class="pt-loader"></span><h2>Opening all stored paths</h2><p>Reading the complete v7 path index.</p><button data-pt-action="retry" hidden>Retry</button></div><div class="pt-notice" role="status" hidden></div>`;
 
     function notice(text) {
@@ -226,28 +235,33 @@
     function status() {
       if (!projected) return;
       const whole = scope === model.root;
-      element("pt-coverage").textContent = whole ? `All ${fmt(model.compoundCount)} stored readings represented · IR + MS + ¹H + ¹³C NMR` : `${fmt(model.count[scope])} readings in this branch · full library: ${fmt(model.compoundCount)}`;
+      element("pt-coverage").textContent = whole ? `The paths to all ${fmt(model.compoundCount)} compounds, from the trunk outward` : `${fmt(model.count[scope])} of ${fmt(model.compoundCount)} compounds are on this branch`;
       const aggregates = projected.frontier.filter(id => model.q[id] >= 0).length;
-      element("pt-graph-count").textContent = `${fmt(projected.ids.length)} visible ${projected.ids.length===1?"node":"nodes"} · ${fmt(aggregates)} expandable ${aggregates===1?"branch":"branches"} · ${fmt(projected.covered)} readings represented`;
+      element("pt-graph-count").textContent = `${fmt(projected.ids.length)} leaves shown, ${fmt(aggregates)} open further`;
       element("pt-scope").hidden = whole;
       element("pt-scope-label").textContent = `Branch after ${model.depth[scope]} ${model.depth[scope]===1?"answer":"answers"} · ${fmt(model.count[scope])} readings`;
       options.onStatus?.({visibleNodes:projected.ids.length,aggregateNodes:aggregates,representedCount:projected.covered,totalCount:model.compoundCount,scope});
     }
     function styles() {
       return [
-        {selector:"node",style:{width:"data(size)",height:"data(size)","background-color":"data(color)","border-width":0,label:"data(label)","font-family":"Segoe UI, Arial, sans-serif","font-size":11,color:"#405768","text-valign":"bottom","text-margin-y":5,"min-zoomed-font-size":9,"overlay-opacity":0}},
-        {selector:"edge",style:{width:"data(width)","line-color":"data(color)",opacity:.68,"curve-style":"unbundled-bezier","control-point-distances":0,"control-point-weights":.5,"target-arrow-shape":"none",label:"data(label)","font-size":10,"min-zoomed-font-size":10,"text-rotation":"autorotate",color:"#526c7a","text-background-color":"#fff","text-background-opacity":.85,"text-background-padding":2,"overlay-opacity":0}},
-        {selector:".pt-aggregate",style:{shape:"diamond","border-color":"#fff","border-width":.7}},
-        {selector:".pt-terminal",style:{shape:"ellipse"}},
-        {selector:".pt-root",style:{width:30,height:30,"border-width":2,"border-color":"#fff","font-size":15,"font-weight":600,"min-zoomed-font-size":6}},
-        {selector:".pt-muted",style:{opacity:.12}},
-        {selector:"edge.pt-path",style:{"line-color":"#a76c00",opacity:1,width:8,"z-index":10,"target-arrow-shape":"triangle","target-arrow-color":"#a76c00","arrow-scale":.65}},
-        {selector:"node.pt-path",style:{"border-width":1.5,"border-color":"#a76c00",width:12,height:12,opacity:1,"z-index":11}},
-        {selector:".pt-selected",style:{"border-width":3,"border-color":"#173c51",width:14,height:14,label:"data(label)","font-size":13,"font-weight":600,"min-zoomed-font-size":0,"text-background-color":"#fff","text-background-opacity":.94,"text-background-padding":4,"z-index":20,opacity:1}},
+        {selector:"node",style:{width:"data(size)",height:"data(size)",shape:"polygon","shape-polygon-points":"data(leaf)","background-color":"data(color)","border-width":0,label:"data(label)","font-family":"Fredoka, Trebuchet MS, sans-serif","font-size":"data(font)","font-weight":500,color:"#fff7e6","text-outline-color":"#17393a","text-outline-width":2,"text-valign":"bottom","text-margin-y":5,"min-zoomed-font-size":9,"overlay-opacity":0}},
+        {selector:"edge",style:{width:"data(width)","line-color":"data(bark)","line-cap":"round","curve-style":"unbundled-bezier","control-point-distances":"data(bend)","control-point-weights":.5,"target-arrow-shape":"none",label:"data(label)","font-family":"Nunito, Trebuchet MS, sans-serif","font-size":10,"font-weight":700,"min-zoomed-font-size":10,"text-rotation":"autorotate",color:"#fff7e6","text-outline-color":"#17393a","text-outline-width":2,"overlay-opacity":0}},
+        {selector:".pt-root",style:{shape:"ellipse",width:96,height:96,"background-color":"#8a5636","border-width":10,"border-color":"#6b3f2a","min-zoomed-font-size":6,"z-index":5}},
+        {selector:".pt-muted",style:{opacity:.1}},
+        {selector:"edge.pt-path",style:{"line-color":PATH,width:9,"z-index":10}},
+        {selector:"node.pt-path",style:{width:34,height:34,"z-index":11}},
+        {selector:".pt-root.pt-path",style:{width:60,height:60}},
+        // A pale disc behind the leaf, not a border: Cytoscape 3.33 fails on a border around a custom outline.
+        {selector:".pt-selected",style:{"underlay-color":"#fff7e6","underlay-opacity":.95,"underlay-padding":7,"underlay-shape":"ellipse",width:40,height:40,label:"data(label)","text-outline-width":3,"min-zoomed-font-size":0,"z-index":20,opacity:1}},
         {selector:".pt-all-labels",style:{"min-zoomed-font-size":0}},
         {selector:".pt-auto-hidden",style:{label:""}},
         {selector:".pt-no-labels",style:{label:""}}
       ];
+    }
+    // Branches bow a little, alternately to each side, so they look grown rather than ruled.
+    function bendOf(parent,id) {
+      const a=projected.positions.get(parent),b=projected.positions.get(id);
+      return (id%2?1:-1)*Math.min(26,.07*Math.hypot(b.x-a.x,b.y-a.y));
     }
     function graphElements() {
       const output = [], rootCount = model.count[scope], inPath = selectedK !== null;
@@ -255,12 +269,13 @@
         const q = model.q[id], terminal = q < 0, aggregated = !terminal && !expanded.has(id), question = meta.questions[q];
         const color = terminal ? COLORS.terminal : COLORS[question?.tech] || "#8295a1";
         let label = terminal ? `${fmt(model.count[id])} ${model.count[id] === 1 ? "reading" : "readings"} · endpoint` : `${question?.id || `Question ${q}`} · ${fmt(model.count[id])}`;
-        if (id === model.root) label = `${fmt(model.compoundCount)} stored readings`;
+        if (id === selectedNode && selectedK !== null && terminal) label = named(selectedK);
+        if (id === model.root) label = `${fmt(model.compoundCount)} compounds`;
         const classes = [terminal?"pt-terminal":"",aggregated?"pt-aggregate":"",id===scope?"pt-root":"",id===selectedNode?"pt-selected":"",selectedPath.has(id)?"pt-path":inPath?"pt-muted":""].filter(Boolean).join(" ");
-        output.push({group:"nodes",data:{id:nodeId(id),treeId:id,label,color,count:model.count[id],size:aggregated?8:terminal?4.5:5},position:projected.positions.get(id),classes});
+        output.push({group:"nodes",data:{id:nodeId(id),treeId:id,label,font:11,color,count:model.count[id],size:aggregated?26:terminal?20:18,leaf:leafAt(projected.positions.get(id))},position:projected.positions.get(id),classes});
         if (id === scope) continue;
-        const parent = model.parent[id], parentQ = model.q[parent], edgeColor = COLORS[meta.questions[parentQ]?.tech] || color;
-        output.push({group:"edges",data:{id:`pt-edge-${id}`,source:nodeId(parent),target:nodeId(id),treeId:id,color:edgeColor,width:.8+7*Math.sqrt(model.count[id]/rootCount),label:answerText(parentQ,model.answer[id])},classes:selectedPath.has(id)?"pt-path":inPath?"pt-muted":""});
+        const parent = model.parent[id], parentQ = model.q[parent];
+        output.push({group:"edges",data:{id:`pt-edge-${id}`,source:nodeId(parent),target:nodeId(id),treeId:id,bark:bark(model.depth[parent]-model.depth[scope]),bend:bendOf(parent,id),width:1.6+26*Math.sqrt(model.count[id]/rootCount),label:answerText(parentQ,model.answer[id])},classes:selectedPath.has(id)?"pt-path":inPath?"pt-muted":""});
       }
       return output;
     }
@@ -290,8 +305,9 @@
         cy.edges(".pt-path").removeClass("pt-auto-hidden");
         const zoom=cy.zoom(),width=cy.width(),height=cy.height(),candidates=[],grid=new Map();
         cy.nodes().forEach(node=>{
-          const selected=node.hasClass("pt-selected"),root=node.hasClass("pt-root"),forced=selected||root;
-          const position=node.renderedPosition(),font=selected?13:root?15:11;
+          const selected=node.hasClass("pt-selected"),root=node.hasClass("pt-root"),forced=selected||root&&selectedK===null;
+          const position=node.renderedPosition(),font=forced?Math.max(11,16/cy.zoom()):11; // the trunk and the chosen leaf stay readable at any zoom
+          if(node.data("font")!==font)node.data("font",font);
           if(forced)node.removeClass("pt-auto-hidden");
           if(position.x<0||position.x>width||position.y<0||position.y>height||(!forced&&(font*zoom<9||node.hasClass("pt-muted"))))return;
           const labelWidth=Math.max(30,String(node.data("label")).length*font*.56*zoom+14),labelHeight=Math.max(22,font*zoom+12);
@@ -394,17 +410,17 @@
       const members=[]; const from=model.lo[id]+memberPage*pageSize, to=Math.min(model.lo[id]+count,from+pageSize);
       for(let i=from;i<to;i++)members.push(model.orderedCompounds[i]);
       const detail=(label,value)=>`<div class="pt-detail-row"><span>${label}</span><strong>${value}</strong></div>`;
-      element("pt-detail-content").innerHTML=`<span class="pt-type" style="--pt-color:${COLORS[question?.tech]||COLORS.terminal}">${id===model.root?"ROOT":terminal?"DECISION ENDPOINT":"QUESTION BRANCH"}</span>
+      element("pt-detail-content").innerHTML=`<span class="pt-type" style="--pt-color:${COLORS[question?.tech]||COLORS.terminal}">${id===model.root?"Trunk":terminal?"End of a path":`${{"1H":"¹H","13C":"¹³C"}[question?.tech]||escape(question?.tech||"")} question`}</span>
         <h2>${terminal?"End of this decision path":escape(question?.id||"Stored reading tree")}</h2>
-        <details class="pt-help"><summary>How to explore</summary><p>Drag the blank canvas to move around. Scroll or pinch to zoom; the + and − buttons work too.</p><p>Select a dot to see its question, then choose an answer branch below to follow the next step. Search for a compound to highlight its stored path. Use <strong>Fit tree</strong> to see the current view, or <strong>Reset</strong> to return to the whole tree.</p></details>
+        <details class="pt-help"><summary>How to explore</summary><p>Drag the blank canvas to move around. Scroll or pinch to zoom; the + and − buttons work too.</p><p>Select a leaf to see its question, then choose an answer branch below to follow the next step. Search for a compound to highlight its stored path. Use <strong>Fit tree</strong> to see the current view, or <strong>Reset</strong> to return to the whole tree.</p></details>
         <div class="pt-stats"><div><b>${fmt(count)}</b><span>stored ${count===1?"reading":"readings"}</span></div><div><b>${model.depth[id]}</b><span>answers so far</span></div></div>
-        ${terminal?`<p class="pt-question">${escape(REASONS[model.terminalReason[id]]||"Path ended")}</p>`:`<div class="pt-small-label">NEXT QUESTION · ${escape(question?.tech||"")}</div><p class="pt-question">${escape(question?.text||"")}</p>`}
-        <div class="pt-detail-actions">${!terminal?`<button data-pt-action="${expanded.has(id)?"collapse":"expand"}" data-node="${id}">${expanded.has(id)?"Collapse branch":"Expand next answers"}</button><button data-pt-action="branch" data-node="${id}">Open branch ↗</button>`:""}<button data-pt-action="focus" data-node="${id}">Locate node</button></div>
+        ${terminal?`<p class="pt-question">${escape(REASONS[model.terminalReason[id]]||"Path ended")}</p>`:`<div class="pt-small-label">Next question</div><p class="pt-question">${escape(question?.text||"")}</p>`}
+        <div class="pt-detail-actions">${!terminal?`<button data-pt-action="${expanded.has(id)?"collapse":"expand"}" data-node="${id}">${expanded.has(id)?"Collapse branch":"Expand next answers"}</button><button data-pt-action="branch" data-node="${id}">Open branch ↗</button>`:""}<button data-pt-action="focus" data-node="${id}">Find on the tree</button></div>
         <div class="pt-detail-list">${detail("Share of the full library",percent(count/model.compoundCount))}${detail("Distinct decision endpoints",fmt(result.endpoints))}${top>=0?detail("Leading candidate after this history",`<button class="pt-text-button" data-pt-compound="${top}">${escape(named(top))}</button>`):""}${Number.isFinite(model.p1[id])?detail("Leading model posterior",percent(model.p1[id])):""}</div>
-        ${!terminal?`<div class="pt-small-label">OBSERVED ANSWER BRANCHES</div><div class="pt-answer-list">${children(model,id).map(child=>`<button data-pt-action="inspect-child" data-node="${child}"><span>${escape(answerText(q,model.answer[child]))}</span><b>${fmt(model.count[child])}</b></button>`).join("")}</div>`:""}
+        ${!terminal?`<div class="pt-small-label">Answers</div><div class="pt-answer-list">${children(model,id).map(child=>`<button data-pt-action="inspect-child" data-node="${child}"><span>${escape(answerText(q,model.answer[child]))}</span><b>${fmt(model.count[child])}</b></button>`).join("")}</div>`:""}
         <details class="pt-history" ${history.length<7?"open":""}><summary>Answer history · ${history.length-1} decisions</summary><ol>${history.slice(1).map((n,i)=>{const parent=model.parent[n],prev=meta.questions[model.q[parent]];return `<li><button data-pt-action="history" data-node="${parent}" style="--pt-color:${COLORS[prev?.tech]||COLORS.terminal}"><span>${i+1} · ${escape(prev?.id||"")}</span><strong>${escape(answerText(model.q[parent],model.answer[n]))}</strong><small>${escape(prev?.text||"")}</small></button></li>`;}).join("")||"<li>No answers yet; this is the root.</li>"}</ol></details>
         <details class="pt-outcomes"><summary>Outcomes for these stored readings</summary>${Object.entries(REASONS).map(([code,text])=>detail(text,fmt(result.reasons[code]||0))).join("")}${detail("Leading prediction equals source identity",`${fmt(result.matches)} / ${fmt(count)}`)}<p class="pt-note">These are outcomes for the stored simulated readings, not a measured accuracy estimate or calibrated confidence.</p></details>
-        <div class="pt-small-label">COMPOUNDS IN THIS BRANCH</div><div class="pt-members">${members.map(k=>`<button data-pt-compound="${k}" class="${k===selectedK?"pt-member-selected":""}"><strong>${escape(named(k))}</strong><span>CID ${escape(library.id[k])} · ${escape(library.formula[k])}</span></button>`).join("")}</div><div class="pt-pages"><button data-pt-action="members-prev" ${memberPage===0?"disabled":""}>←</button><span>${fmt(memberPage*pageSize+1)}–${fmt(Math.min(count,(memberPage+1)*pageSize))} of ${fmt(count)}</span><button data-pt-action="members-next" ${memberPage>=pages-1?"disabled":""}>→</button></div>
+        <div class="pt-small-label">Compounds in this branch</div><div class="pt-members">${members.map(k=>`<button data-pt-compound="${k}" class="${k===selectedK?"pt-member-selected":""}"><strong>${escape(named(k))}</strong><span>CID ${escape(library.id[k])} · ${escape(library.formula[k])}</span></button>`).join("")}</div><div class="pt-pages"><button data-pt-action="members-prev" ${memberPage===0?"disabled":""}>←</button><span>${fmt(memberPage*pageSize+1)}–${fmt(Math.min(count,(memberPage+1)*pageSize))} of ${fmt(count)}</span><button data-pt-action="members-next" ${memberPage>=pages-1?"disabled":""}>→</button></div>
         <p class="pt-note">Each source compound contributes its canonical v7 simulated test reading, draw 0. Branches show the actual adaptive question and answer histories observed across the full library. Other possible answer combinations are not included. Node spacing is for navigation; line width encodes reading count.</p>`;
       openInspector();
       scheduleLabels();
@@ -456,7 +472,7 @@
       const box=cy.nodes().boundingBox({includeLabels:false,includeOverlays:false}), scale=Math.min((canvas.width-14)/Math.max(1,box.w),(canvas.height-16)/Math.max(1,box.h));
       miniTransform={scale,ox:(canvas.width-box.w*scale)/2-box.x1*scale,oy:(canvas.height-box.h*scale)/2-box.y1*scale};
       const {ox,oy}=miniTransform;ctx.clearRect(0,0,canvas.width,canvas.height);
-      cy.edges().forEach(e=>{const a=e.source().position(),b=e.target().position();ctx.strokeStyle=e.hasClass("pt-path")?"#a76c00":e.data("color");ctx.globalAlpha=e.hasClass("pt-muted")?.13:.48;ctx.lineWidth=e.hasClass("pt-path")?1.1:.45;ctx.beginPath();ctx.moveTo(a.x*scale+ox,a.y*scale+oy);ctx.lineTo(b.x*scale+ox,b.y*scale+oy);ctx.stroke();});
+      cy.edges().forEach(e=>{const a=e.source().position(),b=e.target().position();ctx.strokeStyle=e.hasClass("pt-path")?PATH:e.target().data("color");ctx.globalAlpha=e.hasClass("pt-muted")?.16:.6;ctx.lineWidth=e.hasClass("pt-path")?1.6:.5;ctx.beginPath();ctx.moveTo(a.x*scale+ox,a.y*scale+oy);ctx.lineTo(b.x*scale+ox,b.y*scale+oy);ctx.stroke();});
       ctx.globalAlpha=1;updateViewport();
     }
     function updateViewport() {
@@ -481,7 +497,7 @@
     }
     function exportPng() {
       if(!cy)return null;
-      return cy.png({output:"blob",bg:"#ffffff",full:false,scale:Math.min(2,global.devicePixelRatio||1)});
+      return cy.png({output:"blob",bg:"#1f4a4a",full:false,scale:Math.min(2,global.devicePixelRatio||1)});
     }
     function downloadImage() {
       const blob=exportPng();if(!blob)return;
