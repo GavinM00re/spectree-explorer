@@ -24,6 +24,19 @@
   const wings = ["left", "right"].map(side => { const w = document.createElement("div"); w.className = `wing ${side}`; main.append(w); return w; });
   const shade = document.createElement("div"); shade.className = "layer"; shade.dataset.k = "shade"; main.before(shade); layers.push(shade);
 
+  // A wooden sign on the forest floor leads to the whole decision tree. It stands at the origin of its own small drawing, in scene units.
+  const post = document.createElement("a"); post.className = "post"; post.href = "v7_map/paths.html"; post.setAttribute("aria-label", "Tree View: the full decision tree");
+  post.innerHTML = `<svg viewBox="-110 -230 220 240" aria-hidden="true">
+    <path fill="#6b4124" d="M-15 -196Q0 -203 14 -195L17 2H-17Z"/><path fill="#83522e" d="M-15 -196Q-8 -200 -2 -199L-3 2H-17Z"/>
+    <g class="board"><path fill="#5d371e" d="M-98 -170Q-50 -176 0 -172T99 -173L103 -128Q104 -122 97 -121L96 -78Q50 -72 0 -76T-95 -74L-99 -118Q-104 -121 -102 -128Z"/>
+    <path fill="#a06a3c" d="M-99 -177Q-50 -182 0 -178T99 -180Q104 -153 100 -129Q50 -125 0 -128T-101 -127Q-104 -152 -99 -177Z"/><path fill="#94602f" d="M-95 -124Q-50 -122 0 -125T97 -125Q100 -102 95 -81Q50 -78 0 -81T-97 -79Q-100 -102 -95 -124Z"/>
+    <g fill="none" stroke="#7f4f28" stroke-width="2.6" stroke-linecap="round"><path d="M-88 -168Q-50 -172 -18 -169M30 -171Q62 -173 88 -170M-90 -136Q-60 -134 -34 -136M20 -135Q58 -133 90 -137M-86 -115Q-72 -116 -58 -114M58 -90Q74 -88 86 -90M-88 -88Q-74 -90 -60 -87M62 -115Q76 -117 88 -114"/></g>
+    <g fill="#4a2b17"><circle cx="-90" cy="-153" r="3.4"/><circle cx="90" cy="-154" r="3.4"/><circle cx="-87" cy="-102" r="3.4"/><circle cx="87" cy="-103" r="3.4"/></g>
+    <g fill="none" stroke="#fff7e6" stroke-width="3.6" stroke-linecap="round"><path d="M0 -117L-26 -103M0 -117L26 -103M-26 -103L-39 -89M-26 -103L-13 -89M26 -103L13 -89M26 -103L39 -89"/></g>
+    <g fill="#fff7e6"><circle cy="-117" r="5.5"/><circle cx="-26" cy="-103" r="5"/><circle cx="26" cy="-103" r="5"/><circle cx="-39" cy="-89" r="4.4"/><circle cx="-13" cy="-89" r="4.4"/><circle cx="13" cy="-89" r="4.4"/><circle cx="39" cy="-89" r="4.4"/></g>
+    <text y="-141" text-anchor="middle">Tree View</text></g>
+    <path fill="#1f6a3a" d="M-40 6Q-34 -14 -40 -26Q-26 -14 -25 0Q-22 -20 -12 -34Q-13 -14 -9 0Q-4 -12 4 -20Q3 -8 7 0Q12 -22 24 -32Q20 -14 24 0Q30 -12 40 -18Q34 -6 38 6Z"/><path fill="#2f8a45" d="M-30 8Q-28 -6 -34 -14Q-20 -8 -17 3Q-13 -10 -4 -14Q-6 -4 -2 4Q6 -12 14 -16Q11 -4 15 4Q22 -6 32 -8Q26 0 28 8Z"/></svg>`;
+  main.append(post);
   const stops = [...document.querySelectorAll(".stop")];
 
   let ou = null, pose = "", quick = false;
@@ -355,6 +368,10 @@
     }
     $("scene").style.background = base < 1440 ? "#e6f3fb" : "#17302f"; // the sky shows behind the crown
     ou.style.top = `${y}px`; ou.style.opacity = shown || t > .3 ? 1 : 0;
+    // The sign stands to the right of the trunk, closer and smaller where the window is narrow.
+    const size = phone ? Math.min(1, 108 / (200 * near)) : 1;
+    post.style.transform = `translate(${Math.min(1166, 700 + w / 2 / near - 100 * size - 10).toFixed(1)}px,2976px) scale(${size.toFixed(3)})`;
+    post.style.display = c + half > 2745 && c - half < 2976 ? "" : "none"; // off screen, the keyboard skips it too
     $("hint").style.left = `${trunk}px`;
     document.body.classList.toggle("hinting", phase === "open" && body.classList.contains("chosen") && t < .12 && !dig);
     document.body.classList.toggle("quiet", phase !== "open" && !folding && !shown && t < .25);

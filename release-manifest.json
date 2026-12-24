@@ -587,7 +587,7 @@
     {
       "path": "index.html",
       "bytes": 13714,
-      "sha256": "9c67f7bb464fd40d13e975ec1385f8bd56d0f5f5047d896ec27f9693e8d09e38"
+      "sha256": "108229a3e0c7e7d45cc3cff4ae38d4c4df361c2157c4c0e9ed36da64d78df792"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -616,13 +616,13 @@
     },
     {
       "path": "landing/landing.css",
-      "bytes": 19913,
-      "sha256": "602f78e5a7ab4d100cdb5eabc8099b9d202912140c6418e4cbe915c58643759d"
+      "bytes": 20719,
+      "sha256": "1c69e27a5f14e6b50213dfd402f83b850c2fad4145d2531fd729a14a60eb7ab5"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 30235,
-      "sha256": "ef81039be2999fb81eb11889200d787e59b9ea448dcd1fff5dd218482cde4994"
+      "bytes": 32882,
+      "sha256": "bdb3f116b12863920ad4a89c0196422c4c6614d0abb300cc8dfbf7fe5185db1f"
     },
     {
       "path": "landing/lesson.js",
@@ -811,8 +811,8 @@
     },
     {
       "path": "v7_map/paths.html",
-      "bytes": 2017,
-      "sha256": "f630e4acbe579bce2a2031fb5efbeb485273601bfb3bc569de47c94f3f6fcc4f"
+      "bytes": 2127,
+      "sha256": "e6e6b66a6dab68cb8a737c469856338355bb757e1a8f3f559ea706f53e5450b5"
     },
     {
       "path": "v7_map/polish.css",
