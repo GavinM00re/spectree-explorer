@@ -5,7 +5,8 @@
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const RUNS = [
-    {file: "runs/ethyl_acetate.json", title: "Ethyl acetate", blurb: "A worked example: formula, 13C, DEPT, IR, COSY and HMBC leave two esters; one ADEQUATE answer proves one."},
+    {file: "runs/ethyl_acetate_yesno.json", title: "Ethyl acetate, yes/no questions", blurb: "The formula, one peak list, then yes/no questions only, chosen by the engine. Answered from the known structure (ideal spectra, no missing peaks) until one structure is proved."},
+    {file: "runs/ethyl_acetate.json", title: "Ethyl acetate, table answers", blurb: "The same compound entered as tables: formula, 13C, DEPT, IR, COSY and HMBC leave two esters; one ADEQUATE answer proves one."},
     {file: "runs/reserpine_historical_B.json", title: "Reserpine from peak assignments", blurb: "Compound C with the historical inputs and rules R1–R4. Conditional: the rules were written knowing the answer."}
   ];
   const TECH = {HRMS: "HRMS", "13C": "Carbon NMR", DEPT: "DEPT", HSQC: "HSQC", "1H": "Proton NMR", COSY: "COSY", HMBC: "HMBC", IR: "Infrared", "1,1-ADEQUATE": "1,1-ADEQUATE", H2BC: "H2BC", "15N HMBC": "15N HMBC", D2O: "D2O exchange"};
@@ -33,6 +34,8 @@
 
   const climb = window.SpecTreeClimb ? window.SpecTreeClimb.mount($("climb")) : null;
   let engine = null, sid = null, view = null, run = null, frame = 0, chosen = null, busy = false, seconds = 20;
+  const asked = new Map(); // qid -> wording, so the path steps can say what was asked
+  const YESNO = "yesno";
 
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   const fmt = n => Number(n).toLocaleString("en-US");
@@ -57,7 +60,7 @@
       if (health) { engine = base; seconds = health.time_limit_s; $("v8-time").value = seconds; break; }
     }
     $("v8-engine").classList.toggle("on", Boolean(engine));
-    $("v8-engine-text").textContent = engine ? "v8 engine connected on this computer" : "v8 engine not running: stored runs only";
+    $("v8-engine-text").textContent = engine ? "v8 engine connected on this computer" : "v8 engine not running on this computer: the formula step and the stored runs still work";
     $("v8-offline").hidden = Boolean(engine);
     $("v8-start-form").classList.toggle("v8-disabled", !engine);
     $("v8-formula").disabled = $("v8-start-button").disabled = !engine;
@@ -94,7 +97,7 @@
       if (!res.ok) throw new Error(`Could not load ${r.title}.`);
       run = await res.json(); sid = null; frame = 0;
       $("v8-mode").textContent = "STORED RUN · " + r.title.toUpperCase();
-      $("v8-sub").textContent = `Recorded ${run.recorded} with the v8 engine (${run.settings.time_limit_s} s per step, tiers ${run.settings.tiers.join(", ")}). Click Next to replay each answer.`;
+      $("v8-sub").textContent = `Recorded ${run.recorded} with the v8 engine (${run.settings.time_limit_s} s per step, tiers ${run.settings.tiers.join(", ")}).${run.answered_from ? ` Answers come from ${run.answered_from}.` : ""} Click Next to replay each answer.`;
       enter(run.frames[0], "start");
     } catch (e) { showError(e.message); }
   }
@@ -105,10 +108,20 @@
   });
   function startSession(formula) {
     const time_limit_s = Math.max(1, Math.min(300, Number($("v8-time").value) || 20));
-    const tiers = $("v8-tier2").checked ? [1, 2] : [1];
+    const filters = [...document.querySelectorAll("#v8-filters input:checked")].map(c => c.value);
+    const tiers = $("v8-tier2").checked || filters.length ? [1, 2] : [1];
+    const questions = $("v8-tables").checked ? "tables" : YESNO;
     busyDo(`Counting every structure for ${formula}…`, async () => {
-      const v = await api("/v8/sessions", "POST", {formula, time_limit_s, tiers});
-      run = null; sid = v.id; seconds = time_limit_s;
+      let v = await api("/v8/sessions", "POST", {formula, time_limit_s, tiers, questions});
+      run = null; sid = v.id; seconds = time_limit_s; asked.clear();
+      // Each structural filter you switched on is one yes/no answer, recorded as a tier-2 assumption.
+      for (const name of filters) {
+        const qid = "yn:" + JSON.stringify(["filter", name]);
+        const q = (v.filters || []).find(x => x.qid === qid);
+        asked.set(qid, q ? q.wording : name);
+        $("v8-status").textContent = `Adding the assumption: ${q ? q.wording : name}`;
+        v = await api(`/v8/sessions/${sid}/answer`, "POST", {qid, answer: "yes"});
+      }
       $("v8-mode").textContent = "LIVE ENGINE · " + v.formula;
       $("v8-sub").textContent = "Every structure that fits your answers so far. Counts are proved unless they say “at least”.";
       enter(v, "start");
@@ -119,7 +132,7 @@
     if (sid && engine) api(`/v8/sessions/${sid}`, "DELETE").catch(() => {});
     sid = null; run = null; view = null; chosen = null;
     $("v8-start").hidden = false; $("v8-work").hidden = true; $("v8-formula-phase").hidden = true; fstate = null; showError("");
-    $("v8-mode").textContent = "STRUCTURE SOLVER";
+    $("v8-mode").textContent = "STRUCTURE SOLVER"; asked.clear();
     $("v8-sub").textContent = "Builds every structure that fits your formula and spectra. No library.";
     if (climb) climb.update({height: 0, neff: 0, phase: "ask", via: "start", label: "Enter a mass to start"});
   }
@@ -162,8 +175,8 @@
       const q = (view.next_questions || []).find(x => x.qid === a.qid);
       $("v8-tech").textContent = TECH[q ? q.modality : ""] || a.qid.split(/[.:]/)[0].toUpperCase();
       $("v8-question").textContent = q ? q.wording : a.qid;
-      $("v8-hint").textContent = "The answer recorded for this run:";
-      form.append(answerTable(a.answer));
+      $("v8-hint").textContent = q && q.help ? `${q.help} The answer recorded for this run:` : "The answer recorded for this run:";
+      form.append(answerTable(a.answer, a.qid));
       return;
     }
     $("v8-step").textContent = `Answer ${view.answers.length}`;
@@ -179,13 +192,14 @@
     chosen = q.qid;
     $("v8-tech").textContent = TECH[q.modality] || q.modality;
     $("v8-question").textContent = q.wording;
-    $("v8-hint").textContent = HINTS[q.qid] || (q.kind === "next" ? nextHint(q) : q.kind === "assignment" ? "Pick the atom you have confirmed. The counts show how many structures would be left." : "");
+    $("v8-hint").textContent = q.kind === "yesno" || q.kind === "peaks" ? [q.help, q.ranking].filter(Boolean).join(" ") :
+      HINTS[q.qid] || (q.kind === "next" ? nextHint(q) : q.kind === "assignment" ? "Pick the atom you have confirmed. The counts show how many structures would be left." : "");
     form.append(buildForm(q));
     const others = (view.next_questions || []).filter(x => x.qid !== q.qid);
     $("v8-other").hidden = !others.length;
     $("v8-other-list").replaceChildren(...others.map(x => {
       const b = el("button", "", `${TECH[x.modality] || x.modality}: ${x.wording}`); b.type = "button";
-      b.onclick = () => { chosen = x.qid; $("v8-other").open = false; renderQuestion(); };
+      b.onclick = () => { chosen = x.qid; $("v8-other").open = false; renderQuestion(); setControls(); };
       return b;
     }));
   }
@@ -198,6 +212,22 @@
   let collect = () => null;
   function buildForm(q) {
     const box = el("div");
+    if (q.kind === "peaks") return peakForm(box);
+    if (q.kind === "yesno") {
+      // One click answers: the next question follows right away.
+      const group = el("div", "identify-answers v8-yesno"); group.setAttribute("role", "group"); group.setAttribute("aria-label", "Answer");
+      for (const [label, value] of [["Yes", "yes"], ["No", "no"], ["Not sure", "unsure"]]) {
+        const b = el("button", "", label); b.type = "button";
+        b.onclick = () => { if (!busy) send(value); };
+        group.append(b);
+      }
+      box.append(group);
+      if (q.exact && q.if_yes !== undefined) box.append(el("p", "v8-note", q.if_no === null || q.if_no === undefined
+        ? `Yes leaves ${fmt(q.if_yes)} of ${fmt(q.structures)} structures. No leaves all of them.`
+        : `Yes leaves ${fmt(q.if_yes)}, no leaves ${fmt(q.if_no)}, of ${fmt(q.structures)} structures.`));
+      collect = () => { throw new Error("Choose Yes, No or Not sure."); };
+      return box;
+    }
     if (q.kind === "next") {
       let pick = null;
       const group = el("div", "identify-answers"); group.setAttribute("role", "radiogroup");
@@ -286,7 +316,35 @@
       return v;
     };
   }
-  function answerTable(answer) {
+  // "128.5x2" is a line that holds two carbons. Commas, semicolons, spaces or new lines separate the shifts.
+  function parseShifts(text, carbons) {
+    const out = [];
+    for (const token of text.split(/[\s,;]+/).filter(Boolean)) {
+      const m = token.match(/^(-?\d+(?:\.\d+)?)(?:[x×*](\d+))?$/i);
+      if (!m) throw new Error(`“${token}” is not a shift. Write numbers such as 128.5, or 128.5x2 for a line with two carbons.`);
+      if (m[2] && !carbons) throw new Error("A carbon count (x2) only applies to 13C lines.");
+      out.push(m[2] ? {shift: Number(m[1]), carbons: Number(m[2])} : Number(m[1]));
+    }
+    return out;
+  }
+  function peakForm(box) {
+    const nC = (view.atoms || []).filter(a => a.element === "C").length;
+    const c = el("textarea", "v8-peaks"); c.id = "v8-c13"; c.rows = 3; c.placeholder = "For example: 14.2, 21.0, 60.4, 171.1";
+    const hText = el("textarea", "v8-peaks"); hText.id = "v8-h1"; hText.rows = 2; hText.placeholder = "Optional. For example: 1.26, 2.05, 4.12";
+    const lc = el("label", "", `13C shifts in ppm (${nC} carbons in the formula)`); lc.htmlFor = c.id;
+    const lh = el("label", "", "1H shifts in ppm, one per signal (optional; lets COSY and HMBC questions name protons)"); lh.htmlFor = hText.id;
+    box.append(lc, c, lh, hText, el("p", "v8-note", "Type only what you measured. Nothing is predicted or filled in for you."));
+    collect = () => {
+      const c13 = parseShifts(c.value, true), h1 = parseShifts(hText.value, false);
+      if (!c13.length) throw new Error("Enter at least one 13C shift.");
+      return {c13, h1};
+    };
+    setTimeout(() => c.focus(), 0);
+    return box;
+  }
+  function answerTable(answer, qid) {
+    if (typeof qid === "string" && qid.startsWith("yn:") && answer && answer.c13) return el("p", "v8-answer", `13C: ${answer.c13.map(x => x.shift !== undefined ? `${x.shift}×${x.carbons}` : x).join(", ")}${answer.h1 && answer.h1.length ? ` · 1H: ${answer.h1.join(", ")}` : ""}`);
+    if (answer === "yes" || answer === "no" || answer === "unsure") return el("p", "v8-answer", answer === "unsure" ? "Not sure" : answer === "yes" ? "Yes" : "No");
     if (!Array.isArray(answer)) return el("p", "v8-answer", typeof answer === "object" ? (answer && answer.present ? "Yes, observed" : JSON.stringify(answer)) : String(answer));
     const list = el("ol", "v8-answer-list");
     for (const row of answer) list.append(el("li", "", Object.entries(row).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(" | ") : v}`).join(" · ")));
@@ -343,20 +401,35 @@
     steps.forEach((h, i) => {
       const a = view.answers[i] || {qid: h.qid};
       const n = h.counts.exact ? fmt(h.counts.n_classes) : `≥ ${fmt(h.counts.lower_bound_classes)}`;
-      const li = el("li"); li.append(el("strong", "", a.qid === "hrms.formula" ? `Formula ${a.answer}` : a.qid === "case.load" ? `Loaded case ${a.answer}` : a.qid), el("span", "", `${n} structure${n === "1" ? "" : "s"} · ${h.state.replace("_", " ").toLowerCase()}`));
+      const li = el("li"); li.append(el("strong", "", stepLabel(a)), el("span", "", `${n} structure${n === "1" ? "" : "s"} · ${h.state.replace("_", " ").toLowerCase()}`));
       list.append(li);
     });
+  }
+  function stepLabel(a) {
+    if (a.qid === "hrms.formula") return `Formula ${a.answer}`;
+    if (a.qid === "case.load") return `Loaded case ${a.answer}`;
+    if (a.qid === 'yn:["peaks"]') return "Peak list entered";
+    const said = a.answer === null ? "Skipped" : a.answer === "yes" ? "Yes" : a.answer === "no" ? "No" : a.answer === "unsure" ? "Not sure" : "";
+    const words = asked.get(a.qid) || (run && wordingIn(a.qid)) || a.qid;
+    return said ? `${words} ${said}` : words;
+  }
+  function wordingIn(qid) {
+    for (const f of run.frames) { const q = (f.next_questions || []).find(x => x.qid === qid); if (q) return q.wording; }
+    return null;
   }
   function setControls() {
     const done = view && ["PROVED_UNIQUE", "INFEASIBLE"].includes(view.status.state);
     if (run) {
       $("v8-back").disabled = busy || frame === 0;
       $("v8-next").disabled = busy || frame >= run.frames.length - 1;
-      $("v8-skip").hidden = true;
+      $("v8-skip").hidden = true; $("v8-next").hidden = false;
     } else {
-      $("v8-skip").hidden = false;
+      const q = view && !done ? current() : null;
+      $("v8-skip").hidden = Boolean(q && q.kind === "yesno"); // Not sure is the skip
+      $("v8-next").hidden = Boolean(q && q.kind === "yesno");
       $("v8-back").disabled = busy || !view || view.answers.length <= 1;
-      $("v8-next").disabled = $("v8-skip").disabled = busy || !view || done || !current();
+      $("v8-next").disabled = $("v8-skip").disabled = busy || !view || done || !q;
+      document.querySelectorAll(".v8-yesno button").forEach(b => { b.disabled = busy; });
     }
   }
 
@@ -364,6 +437,7 @@
   function send(answer) {
     const q = current();
     if (!q) return;
+    asked.set(q.qid, q.wording);
     busyDo(`Proving what this answer allows… (up to about ${Math.round(seconds * 3)} s)`, async () => {
       const v = await api(`/v8/sessions/${sid}/answer`, "POST", {qid: q.qid, answer});
       chosen = null; show(v, "answer");
@@ -465,6 +539,8 @@
     startSession(formula);
   };
 
+  $("v8-to-v7").addEventListener("click", () => { try { localStorage.setItem("spectree-engine", "v7"); } catch (e) { /* optional */ } });
+  $("v8-offline-v7").addEventListener("click", () => { try { localStorage.setItem("spectree-engine", "v7"); } catch (e) { /* optional */ } location.href = $("v8-to-v7").href; });
   setupMass();
   listRuns();
   if (climb) climb.update({height: 0, neff: 0, phase: "ask", via: "start", label: "Enter a mass to start"});

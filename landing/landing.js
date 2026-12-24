@@ -276,7 +276,7 @@
     document.addEventListener("pointerdown", e => { if (!button.contains(e.target) && !tip.contains(e.target)) open(false); });
     return {button, tip, open};
   }
-  const infos = [...document.querySelectorAll(".info")].map(button => {
+  const infos = [...document.querySelectorAll(".info:not(.own)")].map(button => {
     const tip = $(button.getAttribute("aria-controls")), row = button.parentNode;
     return explains(button, tip, on => {
       if (on) {
@@ -290,6 +290,51 @@
       row.classList.toggle("told", on);
     });
   });
+  // The solving engine, in the corner of the climb screen. v7 matches a library in the browser; v8 needs the engine on this computer.
+  // Both climbs and both data links follow it. The choice is kept, like the climber.
+  {
+    const box = $("engine"), picks = [...box.querySelectorAll("[data-engine]")], state = $("engine-state");
+    const links = [...document.querySelectorAll("a[data-v8]")];
+    for (const a of links) a.dataset.v7 = a.getAttribute("href");
+    let probed = false;
+    const probe = async () => { // asked only once v8 is chosen, so visitors who stay on v7 never reach for this computer
+      if (probed) return; probed = true; state.textContent = "looking for the engine…"; state.className = "engine-state";
+      const bases = [...new Set([...(location.protocol.startsWith("http") ? [location.origin] : []), "http://127.0.0.1:8791"])];
+      for (const base of bases) {
+        const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 1500);
+        try {
+          const r = await fetch(base + "/v8/health", {signal: ctrl.signal, cache: "no-store"});
+          if (r.ok && (await r.json()).format === "spectree8-web-v1") { state.textContent = "engine found"; state.className = "engine-state on"; return; }
+        } catch (e) { /* not here */ } finally { clearTimeout(timer); }
+      }
+      state.textContent = "engine not running"; state.className = "engine-state off"; probed = false;
+    };
+    const use = (engine, save) => {
+      press(picks, picks.find(b => b.dataset.engine === engine));
+      for (const a of links) a.setAttribute("href", engine === "v8" ? a.dataset.v8 : a.dataset.v7);
+      body.dataset.engine = engine;
+      if (save) store("spectree-engine", engine);
+      if (engine === "v8") probe(); else { state.textContent = ""; state.className = "engine-state"; }
+    };
+    use(store("spectree-engine") === "v8" ? "v8" : "v7", false);
+    for (const b of picks) b.onclick = () => use(b.dataset.engine, true);
+    // The two buttons act as one switch: arrow keys move between them.
+    box.querySelector(".engine-pick").addEventListener("keydown", e => {
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+      e.preventDefault(); const next = picks[(picks.indexOf(document.activeElement) + 1) % 2] || picks[0];
+      next.focus(); use(next.dataset.engine, true);
+    });
+    const button = box.querySelector(".info"), tip = $("engine-tip");
+    const own = explains(button, tip, on => {
+      if (on) {
+        const b = button.getBoundingClientRect(), r = tip.getBoundingClientRect();
+        tip.style.setProperty("--x", `${(b.x + b.width / 2 - r.x).toFixed(1)}px`); tip.style.setProperty("--y", `${(b.y + b.height / 2 - r.y).toFixed(1)}px`);
+        for (const other of infos) other.open(false);
+      }
+      box.classList.toggle("told", on);
+    });
+    infos.push(own);
+  }
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") for (const {button, tip, open} of infos) { if (tip.contains(document.activeElement)) button.focus(); open(false); }
   });

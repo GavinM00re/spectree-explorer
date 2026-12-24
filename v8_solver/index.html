@@ -8,14 +8,14 @@
   <link rel="stylesheet" href="../v7_map/styles.css?v=1fbbd1c4">
   <link rel="stylesheet" href="../v7_map/mode-nav.css?v=d8ad6efb">
   <link rel="stylesheet" href="../v7_map/identification.css?v=046d6fca">
-  <link rel="stylesheet" href="../v7_map/climb.css?v=d4a07477">
+  <link rel="stylesheet" href="../v7_map/climb.css?v=fd08304b">
   <link rel="stylesheet" href="../v7_map/polish.css?v=fc87367e">
-  <link rel="stylesheet" href="solver.css?v=e0dc4e0e">
+  <link rel="stylesheet" href="solver.css?v=6fa31aab">
   <script defer src="../v7_map/vendor/smiles-drawer-1.2.0.min.js?v=c7050f9a"></script>
-  <script defer src="../v7_map/climb-art.js?v=bee328c1"></script>
+  <script defer src="../v7_map/climb-art.js?v=90a10ec6"></script>
   <script defer src="../v7_map/climb.js?v=720f67f2"></script>
   <script defer src="formulas.js?v=7ce05eb1"></script>
-  <script defer src="solver.js?v=cb9465a2"></script>
+  <script defer src="solver.js?v=18eeaca9"></script>
 </head>
 <body class="identification-page climbing v8-page">
   <a class="skip-link" href="#v8-main">Skip to content</a>
@@ -28,7 +28,7 @@
       <div class="identify-grid">
         <div id="climb"></div>
         <section class="identify-inspector" aria-label="Structure solver" data-climb-avoid>
-          <div id="v8-engine" class="v8-engine" role="status"><span class="v8-dot"></span><span id="v8-engine-text">Looking for the v8 engine…</span></div>
+          <div id="v8-engine" class="v8-engine" role="status"><span class="v8-dot"></span><span id="v8-engine-text">Looking for the v8 engine…</span><span class="v8-which"><span class="v8-badge">Engine: v8</span><a id="v8-to-v7" href="../v7_map/identification.html?mode=own">Switch to v7</a></span></div>
 
           <section id="v8-start" class="identify-question-card v8-start">
             <div class="identify-question-meta"><span class="identify-tech">Step 1 · Mass</span><span>Formula first</span></div>
@@ -54,11 +54,19 @@
             <details class="v8-settings"><summary>Search settings</summary>
               <label for="v8-time">Seconds per proof step</label><input id="v8-time" type="number" min="1" max="300" value="20">
               <label class="v8-check"><input id="v8-tier2" type="checkbox"> Also use tier 2 rules (named shift rules with known exceptions)</label>
+              <fieldset id="v8-filters" class="v8-elements v8-filters"><legend>Structural assumptions (tier 2, all off)</legend>
+                <label class="v8-check"><input type="checkbox" value="no_oo"> Assume there is no O–O bond (no peroxide)</label>
+                <label class="v8-check"><input type="checkbox" value="no_allene"> Assume no carbon has two double bonds to carbon (no allene)</label>
+                <label class="v8-check"><input type="checkbox" value="no_triple"> Assume there is no triple bond anywhere (no alkyne or nitrile)</label>
+                <p class="v8-note">Each one you switch on is listed as an assumption in the answers. Not available yet, because the engine has no ring constraints: no cages or bridged rings, no 3- or 4-membered rings, no triple bond inside a ring.</p>
+              </fieldset>
+              <label class="v8-check"><input id="v8-tables" type="checkbox"> Enter tables instead of yes/no questions (carbon lines, DEPT, HSQC, COSY, HMBC)</label>
             </details>
             <div id="v8-offline" class="v8-offline" hidden>
-              <p><strong>The engine is not running on this computer.</strong> The formula step works without it, but the bond-matrix steps need it. In the SpecTree folder's <code>v8</code> directory, run:</p>
-              <pre>.\.venv\Scripts\python.exe -m spectree8.web</pre>
-              <p>Then reload this page. Or open a stored run below, which needs no engine.</p>
+              <p><strong>The v8 engine is not running on this computer.</strong> The formula step works without it, but the bond-matrix steps need it. In PowerShell, in the SpecTree folder's <code>v8</code> directory, run:</p>
+              <pre>$env:PYTHONPATH = (Get-Location).Path; .\.venv\Scripts\python.exe -m spectree8.web</pre>
+              <p>Then reload this page. Or open a stored run below, which needs no engine, or go back to the library engine.</p>
+              <button id="v8-offline-v7" type="button">Switch to v7</button>
             </div>
             <div class="v8-runs"><div class="section-eyebrow">STORED RUNS</div><div id="v8-run-list" class="v8-run-list"></div></div>
           </section>
