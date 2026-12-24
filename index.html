@@ -10,11 +10,8 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
 <meta name="theme-color" content="#1f4a4a">
 <link rel="icon" type="image/svg+xml" href="landing/valentino.svg">
 <link rel="apple-touch-icon" href="landing/valentino.png">
-<link rel="stylesheet" href="landing/landing.css?v=730b4fe9">
-<link rel="stylesheet" href="landing/passage.css?v=b26230b5">
-<script src="landing/passage.js?v=2dda65d7"></script>
-<script>/* Back from the Learn more page: wait for the jungle to be drawn, so the transition does not open on an empty one. */
-try { if (sessionStorage.getItem("spectree-left-off")) document.head.insertAdjacentHTML("beforeend", '<link rel="expect" href="#drawn" blocking="render">'); } catch (e) { /* storage is optional */ }</script>
+<link rel="stylesheet" href="landing/landing.css?v=93676ba2">
+<link rel="stylesheet" href="landing/school.css?v=d0a60069">
 </head>
 <body>
 <div id="scene" aria-hidden="true"></div>
@@ -42,7 +39,7 @@ try { if (sessionStorage.getItem("spectree-left-off")) document.head.insertAdjac
       <div class="two" id="two" role="group" aria-labelledby="pick-title"></div>
       <div class="pick" id="who">
         <h2 id="who-title">Pick your orangutan</h2><button class="info" type="button" aria-label="Who are they?" aria-expanded="false" aria-controls="who-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.01"/></svg></button>
-        <div class="tip" id="who-tip"><p>These five are named after orangutans from the series <i>Orangutan Jungle School</i>. Your pick changes only the drawing, not how the model performs.</p><a class="more" href="orangutan-jungle-school.html">Learn more</a></div>
+        <div class="tip" id="who-tip"><p>These five are named after orangutans from the series <i>Orangutan Jungle School</i>. Your pick changes only the drawing, not how the model performs.</p><button class="more" type="button" aria-haspopup="dialog">Learn more</button></div>
       </div>
       <div class="fan" id="fan" role="group" aria-labelledby="who-title"></div>
       <div class="row" id="ready"><a class="go" href="v7_map/identification.html?mode=guided&amp;cid=2519">Try a guided climb</a><button class="up" id="up" type="button" data-go="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M12 7v13"/></svg>Scroll up to climb</button></div>
@@ -87,7 +84,7 @@ try { if (sessionStorage.getItem("spectree-left-off")) document.head.insertAdjac
   <section class="under" id="under" aria-label="About SpecTree">
     <svg class="forks" aria-hidden="true"></svg>
     <button class="node" id="project" type="button" aria-expanded="false">About the Project</button>
-    <a class="node" id="bosf" href="orangutan-jungle-school.html">About BOSF</a>
+    <button class="node" id="bosf" type="button" aria-haspopup="dialog">About BOSF</button>
     <button class="choice" type="button" aria-expanded="false" aria-controls="about-goal">Goal of the project</button>
     <button class="choice" type="button" aria-expanded="false" aria-controls="about-start">How the project started</button>
     <button class="choice" type="button" aria-expanded="false" aria-controls="about-me">About Me</button>
@@ -98,13 +95,27 @@ try { if (sessionStorage.getItem("spectree-left-off")) document.head.insertAdjac
   </section>
 </main>
 <div id="track"></div>
+<dialog class="sheet" id="school" aria-labelledby="school-title">
+  <div class="sheet-top"><button class="shut" id="shut" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="page">
+    <h2 id="school-title">Orangutan Jungle School</h2>
+    <div class="coins" id="coins"></div>
+    <p class="credit" id="credit" hidden></p>
+    <p>Orangutan Jungle School is a television series about orphaned orangutans learning to live in the wild again. It is filmed in Kalimantan, Indonesia, at the Nyaru Menteng rescue and rehabilitation center, which is run by the Borneo Orangutan Survival (BOS) Foundation. There, human surrogate mothers teach the young orangutans the skills they need before a possible return to the forest.</p>
+    <p>SpecTree’s five orangutans, Valentino, Beni, Alba, Cinta and Meryl, are original drawings named after orangutans from the series.</p>
+    <p class="note"><b>SpecTree is not affiliated with Orangutan Jungle School or the BOS Foundation.</b> Neither of them made, sponsored or endorsed this project.</p>
+    <h3>Help the real orangutans</h3>
+    <p>Donations go directly to the BOS Foundation through its own website. SpecTree does not collect or receive any money.</p>
+    <p class="ways"><a class="donate" href="https://www.orangutan.or.id/donate" target="_blank" rel="noopener">Donate to the BOS Foundation</a><a href="https://orangutanjungleschool.com/story/" target="_blank" rel="noopener">Visit the series website</a></p>
+  </div>
+</dialog>
 <noscript><p class="nojs">This page needs JavaScript. <a href="v7_map/">Open SpecTree</a></p></noscript>
 <script src="v7_map/climb-art.js?v=7b6f5510"></script>
 <script src="landing/shadows.js?v=7eaf7e10"></script>
 <script src="landing/birds-art.js?v=162fcb4e"></script>
 <script src="landing/birds.js?v=9a295a52"></script>
 <script src="landing/roots.js?v=d530f6c2"></script>
-<script src="landing/landing.js?v=5c1a3877"></script>
-<i id="drawn" hidden></i>
+<script src="landing/school.js?v=ede88647"></script>
+<script src="landing/landing.js?v=1d31fd76"></script>
 </body>
 </html>

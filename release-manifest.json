@@ -586,8 +586,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 8420,
-      "sha256": "1a59db13eb02734befae549cd88acfdd23f611974075397c8bdf6815726f3a02"
+      "bytes": 9646,
+      "sha256": "0b26f430d84e8e06f50f304e163421e5ee92374dece1839e67871d248fa2b5fe"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -598,11 +598,6 @@
       "path": "landing/NUNITO-LICENSE",
       "bytes": 4491,
       "sha256": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015"
-    },
-    {
-      "path": "landing/about.css",
-      "bytes": 2448,
-      "sha256": "f934ae7d66c811ff916cd380b47d409527031c7fab47283021feea2aa8f17304"
     },
     {
       "path": "landing/birds-art.js",
@@ -621,13 +616,13 @@
     },
     {
       "path": "landing/landing.css",
-      "bytes": 18227,
-      "sha256": "730b4fe92fa47307745fc321a14ad6fc87b82cd8556aaec4a43367d4dc608834"
+      "bytes": 18188,
+      "sha256": "93676ba25bb301cfd286511367078851a91e8815743cff87fa3294c7786a5184"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 31262,
-      "sha256": "5c1a387718830a63ce5aa9ca9fbd8bb0a545e8e1d8f861d7bbae729e007be695"
+      "bytes": 29960,
+      "sha256": "1d31fd76270ea53255b6d32d18a02e9f82c2cd4c243fae32552d463fcd1697ff"
     },
     {
       "path": "landing/nunito-latin-wght-normal.woff2",
@@ -635,14 +630,14 @@
       "sha256": "ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793"
     },
     {
-      "path": "landing/passage.css",
-      "bytes": 871,
-      "sha256": "b26230b5271b0dc5f768829f4da370318b2aceeeebd81dfe9d21bf9f477a06c2"
+      "path": "landing/school.css",
+      "bytes": 3766,
+      "sha256": "d0a60069ffd3ab639c2b22c9ee01b844bcdf66679c6bbb31fac43b1d3a84d94e"
     },
     {
-      "path": "landing/passage.js",
-      "bytes": 1065,
-      "sha256": "2dda65d72ec78f5f23ac8bbbec6d8a1990cf082ef466f36b6e9a6a8d55eb3254"
+      "path": "landing/school.js",
+      "bytes": 4294,
+      "sha256": "ede886474ac4c12e690d21cf1e1540500fb3a23ce170ece38c3f68e7bbc50997"
     },
     {
       "path": "landing/photos/alba.jpg",
@@ -691,8 +686,8 @@
     },
     {
       "path": "orangutan-jungle-school.html",
-      "bytes": 4264,
-      "sha256": "ebd39c7e0dea2dd37f9bd185c6477c08bb35d28c18f7b99d552718274d12f912"
+      "bytes": 832,
+      "sha256": "32d5985facbb142d3ab44d1133e48faa718485bc0af8cc2ed5aeff3eb5a2af53"
     },
     {
       "path": "scripts/stamp-release.cjs",
