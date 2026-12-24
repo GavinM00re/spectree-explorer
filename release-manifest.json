@@ -586,8 +586,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 9646,
-      "sha256": "0b26f430d84e8e06f50f304e163421e5ee92374dece1839e67871d248fa2b5fe"
+      "bytes": 9954,
+      "sha256": "9b8d1718be8abc74ed7dbb1bc962aff789804f490870fa1bc105b735bda422c5"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -616,13 +616,13 @@
     },
     {
       "path": "landing/landing.css",
-      "bytes": 18188,
-      "sha256": "93676ba25bb301cfd286511367078851a91e8815743cff87fa3294c7786a5184"
+      "bytes": 18651,
+      "sha256": "1236dafd6c4701b9b9829096812f771ecb6bca03812708da55f3cfdfe759dab8"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 29960,
-      "sha256": "1d31fd76270ea53255b6d32d18a02e9f82c2cd4c243fae32552d463fcd1697ff"
+      "bytes": 30768,
+      "sha256": "a39bc08e4599af68e2539e29d93c6e2a1dfdceee9328ef3e38aac16c50762e69"
     },
     {
       "path": "landing/nunito-latin-wght-normal.woff2",
@@ -631,13 +631,13 @@
     },
     {
       "path": "landing/school.css",
-      "bytes": 3766,
-      "sha256": "d0a60069ffd3ab639c2b22c9ee01b844bcdf66679c6bbb31fac43b1d3a84d94e"
+      "bytes": 3910,
+      "sha256": "9a65509073b8ad2aa7d54002290dda841f65227fecd5ad1ec01b9682378fa8d3"
     },
     {
       "path": "landing/school.js",
-      "bytes": 4294,
-      "sha256": "ede886474ac4c12e690d21cf1e1540500fb3a23ce170ece38c3f68e7bbc50997"
+      "bytes": 4053,
+      "sha256": "bcf246bbdbb02f02c4b7c482bab9fb82f2410eebfe5547adfada1782ba3ccc02"
     },
     {
       "path": "landing/photos/alba.jpg",

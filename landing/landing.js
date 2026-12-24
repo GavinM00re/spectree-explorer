@@ -142,10 +142,11 @@
     go(0);
     (function wait() { if (t < .005 || performance.now() > limit) done(); else requestAnimationFrame(wait); })();
   });
-  async function callClimber(key) {
+  // On the introduction nobody has chosen yet: the climber just walks in, and nothing is remembered for the app.
+  async function callClimber(key, guest) {
     wanted = key;
     if (key) {
-      store("spectree-climber", key); store("spectree-kind", art.kinds.gibbon.includes(key) ? "gibbon" : "orangutan");
+      if (!guest) { store("spectree-climber", key); store("spectree-kind", art.kinds.gibbon.includes(key) ? "gibbon" : "orangutan"); }
       document.body.classList.add("chosen"); lock(false);
     }
     if (moving) return;
@@ -159,7 +160,7 @@
       if (!wanted) { main.append(dress(was)); draw(); await leave(old, was); continue; } // back to the opening: nobody on stage
       const next = dress(shown);
       next.style.transform = "translate(25px)"; wings[0].append(next); draw();
-      await Promise.all([first ? null : leave(old, was), enter(next, shown)]);
+      await Promise.all([first ? null : leave(old, was), enter(next, guest ? "" : shown)]);
     }
     moving = grounded = false;
     const behind = FLOOR - along(PATH, t) - (quick ? 0 : along(DROP, t));
@@ -200,6 +201,7 @@
   begin.onclick = () => {
     if (body.classList.contains("under")) return;
     if (phase !== "open" || folding) return;
+    if (body.classList.contains("chosen")) { body.classList.remove("chosen"); callClimber(null); lock(true); go(0); } // the introduction's climber makes way for a real choice
     const label = begin.firstElementChild, was = label.getBoundingClientRect(), intro = $("intro"), at = intro.getBoundingClientRect();
     Object.assign(intro.style, {position: "fixed", left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px`});
     document.body.append(intro); // fades where it stood while the hero is laid out again
@@ -375,7 +377,15 @@
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; t = where(); draw(); }); } };
   const go = (level, jump) => scrollTo({top: range() * (1 - level / LAST), behavior: jump || locked() || still.matches ? "instant" : "smooth"});
 
-  // About the Project moves the view underground. The page itself does not scroll, so the climb stays locked.
+  // Introduction skips the choices: a climber walks in and starts up the tree, and the page scrolls from there.
+  $("tour").onclick = async () => {
+    if (phase !== "open" || folding || digging || under()) return;
+    const saved = store("spectree-climber"), key = wanted || (art.spr[saved] ? saved : "valentino");
+    await callClimber(key, true);
+    if (phase === "open" && shown === key && t < .05 && !digging && !under()) go(1);
+  };
+
+  // More Info moves the view underground. The page itself does not scroll there.
   const under = () => body.classList.contains("under"), project = $("project");
   // Choosing it splits its root three ways. One of the three is open at a time, like the branches of a decision tree.
   const choices = [...document.querySelectorAll(".choice")];
@@ -389,9 +399,9 @@
   async function moveTo(depth) {
     if (digging || dig === depth || (depth && phase !== "open")) return;
     digging = true; const from = dig;
-    if (depth) body.classList.add("under"); else split(false);
+    if (depth) { lock(true); go(0); body.classList.add("under"); } else split(false);
     await tween(1300, u => { dig = from + (depth - from) * ease(u); draw(); });
-    if (!depth) body.classList.remove("under");
+    if (!depth) { body.classList.remove("under"); lock(!body.classList.contains("chosen")); }
     digging = false; (depth ? project : $("dig")).focus({preventScroll: true});
   }
   $("dig").onclick = () => moveTo(1);

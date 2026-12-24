@@ -10,8 +10,8 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
 <meta name="theme-color" content="#1f4a4a">
 <link rel="icon" type="image/svg+xml" href="landing/valentino.svg">
 <link rel="apple-touch-icon" href="landing/valentino.png">
-<link rel="stylesheet" href="landing/landing.css?v=93676ba2">
-<link rel="stylesheet" href="landing/school.css?v=d0a60069">
+<link rel="stylesheet" href="landing/landing.css?v=1236dafd">
+<link rel="stylesheet" href="landing/school.css?v=9a655090">
 </head>
 <body>
 <div id="scene" aria-hidden="true"></div>
@@ -30,7 +30,8 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
     <div class="ask" id="ask">
       <svg id="twigs" aria-hidden="true"></svg>
       <button class="begin" id="begin" type="button"><span>Start the climb</span></button>
-      <button class="dig" id="dig" type="button">About the Project</button>
+      <button class="dig" id="tour" type="button">Introduction</button>
+      <button class="dig" id="dig" type="button">More Info</button>
       <div class="yn"><span id="yes">Yes</span><button id="no" type="button" aria-label="No, go back to the start">No</button></div>
       <div class="pick" id="pick">
         <h2 id="pick-title">Pick your climber</h2><button class="info" type="button" aria-label="What is the difference?" aria-expanded="false" aria-controls="pick-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.01"/></svg></button>
@@ -42,7 +43,7 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
         <div class="tip" id="who-tip"><p>These five are named after orangutans from the series <i>Orangutan Jungle School</i>. Your pick changes only the drawing, not how the model performs.</p><button class="more" type="button" aria-haspopup="dialog">Learn more</button></div>
       </div>
       <div class="fan" id="fan" role="group" aria-labelledby="who-title"></div>
-      <div class="row" id="ready"><a class="go" href="v7_map/identification.html?mode=guided&amp;cid=2519">Try a guided climb</a><button class="up" id="up" type="button" data-go="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M12 7v13"/></svg>Scroll up to climb</button></div>
+      <div class="row" id="ready"><a class="go" href="v7_map/identification.html?mode=guided&amp;cid=2519">Guided Climb</a><a class="go alt" href="v7_map/identification.html?mode=own">Personal Data</a><button class="cue" id="up" type="button" data-go="1" aria-label="Scroll up to climb" title="Scroll up to climb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M12 7v13"/></svg></button></div>
     </div>
   </section>
 
@@ -103,6 +104,7 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
     <p class="credit" id="credit" hidden></p>
     <p>Orangutan Jungle School is a television series about orphaned orangutans learning to live in the wild again. It is filmed in Kalimantan, Indonesia, at the Nyaru Menteng rescue and rehabilitation center, which is run by the Borneo Orangutan Survival (BOS) Foundation. There, human surrogate mothers teach the young orangutans the skills they need before a possible return to the forest.</p>
     <p>SpecTree’s five orangutans, Valentino, Beni, Alba, Cinta and Meryl, are original drawings named after orangutans from the series.</p>
+    <p class="note">I like Orangutans (a lot) and wanted to include them in the project given the decision tree architecture.</p>
     <p class="note"><b>SpecTree is not affiliated with Orangutan Jungle School or the BOS Foundation.</b> Neither of them made, sponsored or endorsed this project.</p>
     <h3>Help the real orangutans</h3>
     <p>Donations go directly to the BOS Foundation through its own website. SpecTree does not collect or receive any money.</p>
@@ -115,7 +117,7 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
 <script src="landing/birds-art.js?v=162fcb4e"></script>
 <script src="landing/birds.js?v=9a295a52"></script>
 <script src="landing/roots.js?v=d530f6c2"></script>
-<script src="landing/school.js?v=ede88647"></script>
-<script src="landing/landing.js?v=1d31fd76"></script>
+<script src="landing/school.js?v=bcf246bb"></script>
+<script src="landing/landing.js?v=a39bc08e"></script>
 </body>
 </html>
