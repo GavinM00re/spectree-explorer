@@ -586,8 +586,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 13714,
-      "sha256": "614cce419b334083f98ce310347e193c309e425057c4aaa0b78f99a575523e33"
+      "bytes": 13826,
+      "sha256": "b2d631fcce5bf01511d2af9418b9859283f8f02955dec12aca36576c02cda63c"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -616,13 +616,13 @@
     },
     {
       "path": "landing/landing.css",
-      "bytes": 20634,
-      "sha256": "69d9fc62c6dde05e1a3c1302ae04a2d9b3a108d53511dc05e1ebe49180612e50"
+      "bytes": 20619,
+      "sha256": "6f29fac6089762137ec49ac17d2248c03246e27c353a791e642a5eb47264b742"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 48533,
-      "sha256": "0f1b7e33929a89cab6bdde3e460bd351e4b4c3c8ca1dc3348e84014dcc017e27"
+      "bytes": 49633,
+      "sha256": "cca5f8eff7cad16306eb403300099913123b8056dc1bbf5d5f07b4ca0e40ed65"
     },
     {
       "path": "landing/lesson.js",
@@ -670,6 +670,16 @@
       "sha256": "84edb39c986781ef8523d7fd4066a2a53bb9ad47a9081a863ce131e4d8c69128"
     },
     {
+      "path": "landing/brush.css",
+      "bytes": 1562,
+      "sha256": "16a2700281b9ce0a82a023a967c632d907737af23357c13e5a37977bf55a22e5"
+    },
+    {
+      "path": "landing/brush.js",
+      "bytes": 3014,
+      "sha256": "a73da05ef2302d3cdf6190d7bd8b3251f0fcf51211c88e6d1fdd6c34c57575d5"
+    },
+    {
       "path": "landing/roots.js",
       "bytes": 9805,
       "sha256": "d530f6c23a4a389c9d2c70516c6b6174d57c31043170032662d1f92091c9a834"
@@ -706,8 +716,8 @@
     },
     {
       "path": "v7_map/climb-art.js",
-      "bytes": 864088,
-      "sha256": "bee328c1637620d7c72531b4954f153e0486020966b71a38decd89270aa4a1f5"
+      "bytes": 883685,
+      "sha256": "90a10ec69648a2f24c3052b5d2e751fc49c39c4780ae43d60a9bfd5930c9bc92"
     },
     {
       "path": "v7_map/climb.css",
@@ -772,7 +782,7 @@
     {
       "path": "v7_map/identification.html",
       "bytes": 6166,
-      "sha256": "a9a64644f88fbe55504c3756297a4895d0d3786191f62f6b966ec6c7ee62b12c"
+      "sha256": "76bddd38228333e534956b9eeb54f405f454c1fbfed5b972bbc75e5dac653495"
     },
     {
       "path": "v7_map/identification.js",
@@ -801,18 +811,18 @@
     },
     {
       "path": "v7_map/path-tree.js",
-      "bytes": 46350,
-      "sha256": "872ba281cac6d4be22fbb3a22fa79f46ae04cd12428734e5841a08261c59df4c"
+      "bytes": 47053,
+      "sha256": "2a145bd030eeb01ba628ae9fd5f760666529a91cd3d0943313b399dec1199372"
     },
     {
       "path": "v7_map/paths-page.js",
-      "bytes": 1659,
-      "sha256": "f159f0d6e29f603a7cbc67143aa67b1544bee3ccb7f5bf707df4d4d8ffc175dc"
+      "bytes": 2254,
+      "sha256": "8b2bf3642079f2b82414724b43a11e3c0238fb5a7f0545f1816d83b02fe88461"
     },
     {
       "path": "v7_map/paths.html",
-      "bytes": 2127,
-      "sha256": "e6e6b66a6dab68cb8a737c469856338355bb757e1a8f3f559ea706f53e5450b5"
+      "bytes": 2309,
+      "sha256": "433e098f7762f87a036efb73289a2c789a354010877e129dc216297c96f91ea0"
     },
     {
       "path": "v7_map/polish.css",

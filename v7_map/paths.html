@@ -9,15 +9,17 @@
   <link rel="stylesheet" href="path-tree.css?v=eeb5a9ed">
   <link rel="stylesheet" href="mode-nav.css?v=d8ad6efb">
   <link rel="stylesheet" href="polish.css?v=fc87367e">
+  <link rel="stylesheet" href="../landing/brush.css?v=16a27002">
   <style>
     @view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
     html,body{height:100%;overflow:hidden}#path-tree{height:calc(100dvh - 52px);min-height:400px}.paths-return{color:#d8e6df;text-decoration:none;border:1px solid #587279;border-radius:5px;padding:5px 10px}.paths-return:hover{background:#284851}.paths-boot{display:grid;place-content:center;text-align:center;height:100%;color:#556d77}.paths-boot p{max-width:480px}.paths-boot code{font-size:12px}.paths-boot button{justify-self:center}@media(max-width:600px){.brand>span:not(.brand-divider){display:none}.top-meta{gap:7px}.paths-return{font-size:10px}}
   </style>
   <script defer src="vendor/cytoscape-3.33.1.min.js?v=f55947f3"></script>
-  <script defer src="path-tree.js?v=872ba281"></script>
-  <script defer src="paths-page.js?v=f159f0d6"></script>
+  <script defer src="path-tree.js?v=2a145bd0"></script>
+  <script defer src="paths-page.js?v=8b2bf364"></script>
 </head>
 <body>
+  <script src="../landing/brush.js?v=a73da05e"></script><script>window.SpecTreeCover = SpecTreeBrush(true);</script>
   <a class="skip-link" href="#path-tree">Skip to content</a>
   <header class="topbar">
     <a class="brand" href="../" aria-label="SpecTree home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 24V8h18M7 16h12M19 16v8"/></svg><strong>SpecTree</strong><span class="version">v7</span></a>

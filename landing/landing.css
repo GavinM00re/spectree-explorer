@@ -172,7 +172,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-off
 .post{transition:opacity .4s,visibility .4s}body:not([data-phase=open]) .post{opacity:0;visibility:hidden}body:not([data-phase=open]) .post svg{pointer-events:none}
 .post svg{position:absolute;left:-110px;top:-160px;width:220px;height:170px;overflow:visible;pointer-events:auto;cursor:pointer}
 .post .board{transform-origin:0 0;transition:transform .3s cubic-bezier(.3,1.6,.5,1),filter .2s}
-.post:hover .board,.post:focus-visible .board{transform:translateX(5px) scale(1.04);filter:brightness(1.12)}
+.post:hover .board,.post:focus-visible .board{transform:rotate(-7deg);filter:brightness(1.1)}
 .post:focus-visible .board>path:first-child{stroke:#ffc27d;stroke-width:8}
 .nojs{position:relative;z-index:9;padding:30vh 24px;color:var(--cream)}.nojs a{color:inherit}
 
