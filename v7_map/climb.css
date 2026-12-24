@@ -1,4 +1,7 @@
-.climb{--s:.5;position:relative;height:330px;overflow:hidden;border-radius:12px;background:#1f4a4a;border:1px solid #dde6e9;isolation:isolate;font-family:ui-rounded,"Arial Rounded MT Bold","Nunito","Trebuchet MS",system-ui,sans-serif;color:#17383a}
+/* The landing page's lettering */
+@font-face{font-family:Fredoka;src:url(../landing/fredoka-latin-wght-normal.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Nunito;src:url(../landing/nunito-latin-wght-normal.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+.climb{--s:.5;position:relative;height:330px;overflow:hidden;border-radius:12px;background:#1f4a4a;border:1px solid #dde6e9;isolation:isolate;font-family:Nunito,"Trebuchet MS",system-ui,sans-serif;color:#17383a}
 .climb-layer{position:absolute;left:0;top:0;width:1400px;height:3000px;transform-origin:0 0;transition:transform .9s cubic-bezier(.45,.05,.3,1);pointer-events:none}
 .climb-layer>svg{position:absolute;left:0;top:0;width:1400px;height:3000px;overflow:visible}
 .climb-ou{position:absolute;left:616px;top:2760px;width:201.6px;height:222.6px;transition:top .9s cubic-bezier(.45,.05,.3,1)}
@@ -14,7 +17,7 @@
 .climb-meter{position:absolute;right:9px;top:10px;bottom:10px;width:9px;border-radius:99px;border:2px solid #fff7e6;background:linear-gradient(#d6eaf7 0 10%,#9cc9e8 10% 25.5%,#8fcfa0 25.5% 45.5%,#2e8b57 45.5% 65.5%,#2a6660 65.5% 85.5%,#1f4a4a 85.5%)}
 .climb-dot{position:absolute;left:50%;top:100%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:#f28c28;border:2px solid #fff7e6;transition:top .9s cubic-bezier(.45,.05,.3,1)}
 .climb.quick .climb-layer,.climb.quick .climb-ou,.climb.quick .climb-dot{transition-duration:.5s}
-.climb-choose{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:auto;padding:16px;background:#1f4a4a;color:#fff7e6;text-align:center;font-family:ui-rounded,"Arial Rounded MT Bold","Nunito","Trebuchet MS",system-ui,sans-serif}
+.climb-choose{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:auto;padding:16px;background:#1f4a4a;color:#fff7e6;text-align:center;font-family:Nunito,"Trebuchet MS",system-ui,sans-serif}
 .climb-choose h2{margin:0 0 4px;font-size:clamp(26px,4vw,38px);color:inherit}
 .climb-choose p{margin:0 0 20px;font-size:17px;color:inherit}
 .climb-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,290px));gap:16px;justify-content:center}
@@ -43,34 +46,70 @@ body.climbing .identify-main{max-width:none;padding:0}
 body.climbing .identify-grid{display:block}
 body.climbing .identify-grid>.climb{position:fixed;inset:0;height:auto;border:0;border-radius:0;z-index:0}
 body.climbing .identify-inspector{position:fixed;z-index:2;right:16px;top:16px;bottom:16px;width:min(470px,38vw);max-height:none;overflow:visible;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:0}
-body.climbing .identify-lower{overflow-y:auto;scrollbar-width:thin;border-radius:14px;display:flex;flex-direction:column;gap:12px}
-body.climbing .identify-lower>*{flex:none;margin:0}
-body.climbing .identify-question-card,body.climbing .identify-ranking,body.climbing .identify-history{box-shadow:0 4px 0 rgba(15,46,48,.2)}
 body.climbing .identify-session-heading{position:fixed;z-index:4;left:12px;bottom:12px;margin:0}
 body.climbing .identify-session-heading>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body.climbing .identify-actions{flex-direction:row}
-body.climbing .identify-actions button{background:rgba(255,247,230,.96);border:0;border-radius:99px;color:#17383a;font-weight:600;box-shadow:0 3px 0 rgba(15,46,48,.2)}
-body.climbing .identify-data{display:block;overflow-y:auto;scrollbar-width:thin;padding:12px 16px;border-radius:14px;background:#fff;box-shadow:0 4px 0 rgba(15,46,48,.2)}
+body.climbing .identify-actions button{background:rgba(255,247,230,.96);border:0;min-height:38px;padding:6px 16px;font-size:15px;border-radius:99px;color:#17383a;font-weight:500;}
+/* The panel: two cream cards like the ones on the landing page, spectra on top and the question below */
+body.climbing{--cream:#fff7e6;--ink:#17383a;--soft:#456063;--rule:#ecdcbd;--orange:#f28c28;font:600 15px/1.5 Nunito,"Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
+body.climbing :is(h1,h2,h3,button,.identify-tech,.data-tabs,.climb-hud strong,.climb-choose strong){font-family:Fredoka,"Arial Rounded MT Bold","Trebuchet MS",sans-serif}
+body.climbing :is(.identify-data,.identify-lower){display:block;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#dcc08f transparent;padding:20px 22px;border-radius:26px;background:var(--cream)}
+/* The notes for your own data take only the room they need. */
+body.climbing .identify-inspector:has(.own-data-guide:not([hidden])){grid-template-rows:fit-content(50%) minmax(0,1fr)}
+body.climbing .identify-inspector :is(p,li,summary,label,small,.identify-unit,.section-eyebrow,.molecule-card *){color:var(--soft)}
+body.climbing .identify-inspector :is(p,li,summary,label,table,.identify-unit,.identify-selection,.identify-result-note){font-size:15px;line-height:1.45}
+body.climbing .identify-inspector :is(small,.fine,.identify-note,.molecule-identity,.molecule-source,.molecule-eyebrow,.molecule-name-note,code){font-size:13px;letter-spacing:0;line-height:1.4}
+body.climbing .identify-inspector :is(h2,h3,strong,th){color:var(--ink)}
+body.climbing .identify-inspector h2{font-size:25px;line-height:1.12;font-weight:600;letter-spacing:0;text-wrap:balance}
+body.climbing .identify-inspector h3{font-size:18px;font-weight:600}
+body.climbing .identify-inspector button,body.climbing .identify-result-actions a{min-height:44px;padding:6px 18px;border:0;border-radius:99px;background:#fff;color:var(--ink);font-size:16px;font-weight:500}
+body.climbing .identify-inspector button:hover:not(:disabled),body.climbing .identify-result-actions a:hover{background:#ffe3a3}
+body.climbing .identify-inspector button[aria-pressed=true]{background:var(--orange);color:#2a1503;font-weight:600}
+body.climbing .identify-inspector :is(button,a,summary,input):focus-visible{outline:3px solid #1f4a4a;outline-offset:2px}
+body.climbing .identify-inspector input[type=search]{border:0;border-radius:99px;min-height:44px;padding:8px 18px;font:inherit}
+body.climbing .identify-result-actions a{display:inline-flex;align-items:center;font-family:Fredoka,"Arial Rounded MT Bold",sans-serif}
 body.climbing .synthetic-data,body.climbing .own-data-guide{border:0;padding:0;margin:0;background:none;box-shadow:none}
-body.climbing .own-data-guide h2{margin:4px 0 8px;font-size:21px}
+body.climbing .own-data-guide h2{margin:0 0 8px}
+body.climbing .own-data-guide ul{margin:8px 0;padding-left:20px}
+body.climbing .own-data-guide li{margin:5px 0}
+body.climbing .own-data-guide .identify-note{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--rule)}
 .data-tabs{display:flex;gap:6px;margin-bottom:8px}
-.data-tabs button{flex:1;min-height:36px;padding:4px 6px;border:1px solid #cddcdf;border-radius:99px;background:#f4f8f8;color:#17383a;font-weight:600;font-size:14px;white-space:nowrap}
-.data-tabs button[aria-pressed=true]{background:#1f4a4a;border-color:#1f4a4a;color:#fff}
+body.climbing .data-tabs button{flex:1;min-height:40px;padding:4px 6px;font-size:15px;white-space:nowrap}
 body.climbing .spectrum-block{border:0;padding:0;margin:0;background:none;box-shadow:none}
 body.climbing .synthetic-spectra{display:block}
 .spectrum-block[hidden]{display:none}
-body.climbing .spectrum-block svg{display:block;width:100%;height:auto;max-height:calc(50vh - 150px)}
-.ask-orangutan{width:100%;min-height:44px;margin:4px 0 12px;border:0;border-radius:99px;background:#f28c28;color:#2a1503;font-weight:700}
-.ask-orangutan:hover{background:#ffa64d}
+body.climbing .spectrum-block svg{display:block;width:100%;height:auto;max-height:calc(50vh - 170px);border-radius:16px;background:#fff}
+body.climbing .spectrum-block :is(th,td){border-color:var(--rule)}
+body.climbing .identify-inspector .ask-orangutan{width:100%;margin:4px 0 12px;background:var(--orange);color:#2a1503;font-weight:600}
+body.climbing .identify-inspector .ask-orangutan:hover{background:#ffa64d}
 .synthetic-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .synthetic-tools[hidden]{display:none}
 .synthetic-tools details{flex-basis:100%}
-body.climbing .identify-question-card{padding:14px 18px}
-body.climbing .identify-question-card h2{margin:6px 0 4px;font-size:21px;line-height:1.2}
-body.climbing .identify-question-card .guided-explanation{margin:0 0 8px;padding:6px 10px;font-size:13px}
-body.climbing .identify-answers{max-height:none;overflow:visible;margin:8px 0}
-body.climbing .identify-selection{margin:4px 0 8px}
-body.climbing .identify-controls{position:sticky;bottom:0;z-index:1;margin:0;padding:8px 0;background:#fff}
+body.climbing .identify-lower>*{margin:0;padding:0;border:0;border-radius:0;background:none}
+body.climbing .identify-lower>*+*{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}
+body.climbing .identify-inspector .identify-tech{padding:4px 14px;border-radius:99px;background:#1f4a4a;color:var(--cream);font-size:14px;font-weight:500}
+body.climbing .identify-question-meta{color:var(--soft);font-size:14px}
+body.climbing .identify-question-card h2{margin:12px 0 4px}
+body.climbing .identify-question-card .guided-explanation{margin:0 0 12px;padding:8px 14px;border-radius:16px;background:#ffe3a3;color:var(--ink)}
+body.climbing .identify-unit{margin:0}
+body.climbing .identify-answers{max-height:none;overflow:visible;margin:14px 0;padding:0;gap:8px}
+body.climbing .identify-inspector .identify-answers button{min-width:52px;min-height:48px;padding:8px 16px;border-radius:18px;font-size:18px;text-align:center}
+body.climbing .identify-selection{min-height:0;margin:0 0 8px}
+body.climbing .identify-selection:empty{display:none}
+body.climbing .identify-inspector .identify-status{margin:8px 0;color:var(--ink)}
+body.climbing .identify-question-card .identify-status:not(:empty)::before{background:var(--orange)}
+body.climbing .identify-controls{position:sticky;bottom:-20px;z-index:1;margin:0;padding:10px 0;background:var(--cream)}
+@media(max-height:620px){body.climbing .identify-controls{position:static}}
+body.climbing .identify-controls .identify-finish{display:block;margin:0}
+body.climbing :is(.question-help,.synthetic-hint){margin-top:8px;padding-top:12px;border-top:1px solid var(--rule)}
+body.climbing .identify-ranking :is(li,summary span){border-color:var(--rule);font-size:15px;color:var(--soft)}
+body.climbing .identify-inspector .identify-ranking li>span{color:var(--ink)}
+body.climbing .identify-history li span{font-size:15px;color:#2c6e4a}
+body.climbing .identify-inspector .section-eyebrow{font:600 16px/1.3 Fredoka,"Arial Rounded MT Bold",sans-serif;letter-spacing:0;color:var(--ink)}
+body.climbing .identify-inspector .identify-result-probability{font:600 21px/1.2 Fredoka,"Arial Rounded MT Bold",sans-serif;color:#a54c00}
+body.climbing .identify-inspector .identify-result-comparison{padding:10px 14px;border-radius:16px;background:#ffe3a3;color:var(--ink)}
+body.climbing .molecule-structure{border:0;border-radius:16px}
+body.climbing .identify-inspector .molecule-name{font:600 19px/1.25 Fredoka,"Arial Rounded MT Bold",sans-serif;color:var(--ink)}
 body.climbing .identify-error{position:fixed;z-index:5;left:50%;top:12px;transform:translateX(-50%);max-width:min(560px,90vw)}
 body.climbing .climb-meter{right:calc(min(470px,38vw) + 28px);top:16px;bottom:16px}
 @media(max-width:760px){
@@ -78,7 +117,11 @@ body.climbing .identify-inspector{left:8px;right:8px;top:auto;bottom:8px;width:a
 body.climbing .spectrum-block svg{max-height:22dvh}
 body.climbing .identify-session-heading{left:auto;right:8px;top:8px;bottom:auto}
 body.climbing .identify-actions{flex-direction:column}
-body.climbing .identify-data{padding:8px 12px}
+body.climbing :is(.identify-data,.identify-lower){padding:14px 16px;border-radius:22px}
+body.climbing .identify-controls{position:static}
+body.climbing .identify-inspector:has(.own-data-guide:not([hidden])){grid-template-rows:fit-content(36%) minmax(0,1fr)}
+body.climbing .identify-inspector .identify-answers button{min-height:44px;min-width:48px;padding:6px 12px}
+body.climbing .identify-inspector h2{font-size:21px}
 body.climbing .climb-meter{display:none}
 body.climbing .climb-hud{max-width:56%}
 }

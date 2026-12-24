@@ -1,14 +1,12 @@
 "use strict";
 {
   const art = window.SpecTreeClimbArt, $ = id => document.getElementById(id);
-  const APP = "v7_map/identification.html";
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const N = 105328, LAST = 9;
   // Scene height at each level, and the dip in the treetops where the climber slips.
   // The lesson (stops 1 to 5) and the method (6 to 9) share the climb from the forest floor to the clouds.
   const PATH = [[0, 2760], [1, 2466], [2, 2171], [3, 1877], [4, 1583], [5, 1293], [6, 1007], [7, 740], [8, 510], [9, 270]];
   const SLIP = 7, DROP = [[SLIP + .02, 0], [SLIP + .14, 170], [SLIP + .28, 170], [SLIP + .6, 0]];
-  const SIGN_AT = [0, 5, 6, 7, 8]; // the gap after each of these stops holds a molecule sign
   const along = (points, t) => {
     if (t <= points[0][0]) return points[0][1];
     for (let i = 1; i < points.length; i++) if (t <= points[i][0]) {
@@ -19,39 +17,14 @@
   };
   const svg = (inner, box) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${inner}</svg>`;
 
-  // Rainforest molecules met on the way up. Each one is in the library and its guided climb finds it.
-  const leaf = (x, y, r, c) => `<path transform="translate(${x} ${y}) rotate(${r})" fill="${c}" d="M0 0C14-16 40-16 54 0 40 16 14 16 0 0Z"/>`;
-  const FINDS = [
-    {cid: 969516, name: "Curcumin", text: "Makes turmeric root yellow", side: -1, art:
-      `${leaf(62, 52, -115, "#58c472")}${leaf(68, 50, -60, "#2f9e58")}<g fill="#d98a2b"><rect x="20" y="60" width="92" height="34" rx="17"/><rect x="28" y="72" width="26" height="46" rx="13" transform="rotate(18 41 95)"/><rect x="74" y="70" width="25" height="48" rx="12" transform="rotate(-20 86 94)"/></g><circle cx="108" cy="77" r="13" fill="#ffc53d"/><g stroke="#b56d1c" stroke-width="3" stroke-linecap="round"><path d="M46 62v12M64 61v10M80 62v12"/></g>`},
-    {cid: 1548943, name: "Capsaicin", text: "Chilli heat. Birds can’t feel it", side: 1, art:
-      `<path d="M62 30C58 16 66 8 78 8" fill="none" stroke="#2e8b57" stroke-width="8" stroke-linecap="round"/><path d="M40 36C38 74 62 112 106 118 92 100 90 70 88 38Z" fill="#e23b2e"/><path d="M50 44C50 68 60 88 74 100" fill="none" stroke="#ff8a75" stroke-width="7" stroke-linecap="round"/><path d="M36 40C40 24 88 24 92 42 82 36 76 48 66 40 56 48 46 36 36 40Z" fill="#3aa861"/>`},
-    {cid: 6452133, name: "Glucovanillin", text: "Turns into vanilla flavour as the pods cure", side: -1, art:
-      `<g stroke="#4b7d2c" stroke-width="10" stroke-linecap="round" fill="none"><path d="M52 66C44 88 44 104 48 122"/><path d="M66 68C66 90 68 106 74 120"/></g><g transform="translate(62 50) scale(.98)">${art.flowers.vanilla}</g>`},
-    {cid: 101744, name: "Cinchonidine", text: "From cinchona bark, the source of quinine", side: 1, art:
-      `<rect x="38" y="16" width="54" height="104" rx="12" fill="#8a4a2c"/><path d="M50 16h16v104H50z" fill="#a35c39"/><path d="M72 40c16 2 24 12 22 34-2 14-10 20-20 20Z" fill="#f0b98a"/><g stroke="#64331d" stroke-width="4" stroke-linecap="round"><path d="M46 36v14M58 62v16M46 90v12"/></g>${leaf(90, 40, -40, "#3aa861")}`},
-    {cid: 14896, name: "Beta-pinene", text: "A scent trees release into the air", side: -1, art:
-      `<path d="M65 4 98 52H82L108 92H22L48 52H32Z" fill="#2e8b57"/><path d="M65 4 98 52H82L108 92H65Z" fill="#24734a"/><rect x="57" y="90" width="16" height="26" rx="5" fill="#6b3a24"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M4 40c10-10 18 8 28-2M98 28c10-10 16 8 28-2M2 70c8-8 12 5 20-2"/></g>`}
-  ];
-
   $("scene").innerHTML = ["sky", "far", "main", "fore"].map(k => `<div class="layer" data-k="${k}">${svg(art[k] + (k === "main" ? `<path d="M-900 2990H2300V3700H-900Z" fill="#17302f"/>${art.turf}` : ""), "0 0 1400 3000")}</div>`).join("");
   const layers = [...document.querySelectorAll(".layer")], main = layers[2];
   if (art.sway) art.sway(main.querySelector("svg"));
   // The wings are clipped along the edges of the trunk, so a climber inside one looks as if it is behind the tree.
   const wings = ["left", "right"].map(side => { const w = document.createElement("div"); w.className = `wing ${side}`; main.append(w); return w; });
   const shade = document.createElement("div"); shade.className = "layer"; shade.dataset.k = "shade"; main.before(shade); layers.push(shade);
-  if (window.SpecTreeBirds) window.SpecTreeBirds(main, still);
 
-  // Signs sit above the scene so that they can be read and clicked; they track the tree in screen space.
-  const signs = FINDS.map(f => {
-    const a = document.createElement("a");
-    a.className = "sign"; a.href = `${APP}?mode=guided&cid=${f.cid}`; a.style.position = "fixed"; a.style.zIndex = 2;
-    a.innerHTML = `${svg(f.art, "0 0 130 130")}<span><b>${f.name}</b>${f.text}<u>Climb to it</u></span>`;
-    a.querySelector("svg").setAttribute("aria-hidden", "true");
-    return a;
-  });
   const stops = [...document.querySelectorAll(".stop")];
-  signs.forEach((a, i) => stops[SIGN_AT[i]].after(a));
 
   let ou = null, pose = "", quick = false;
   const setPose = p => { if (p !== pose) { pose = p; for (const e of ou.children) e.classList.toggle("on", e.dataset.p === p); } };
@@ -345,12 +318,32 @@
     setPose(t > LAST - .25 ? "celebrate" : t < .25 ? "idle" : !quick && t > SLIP + .08 && t < SLIP + .34 ? "shrug" : "ask");
   }
   const whole = px => Math.round(px * devicePixelRatio) / devicePixelRatio;
+  // The scene height at the middle of the screen, for a climber at this height.
+  const aim = (base, h, phone, s) => {
+    const c = base + 110 + (h * .5 - h * (phone ? (h < 720 ? .22 : .3) : .58)) / s;
+    return phone ? c : Math.min(3040 - h / 2 / s, c);
+  };
+  // How a box in the scene fares over the whole climb: whether it is ever on screen, and how deep it gets behind an info panel or the climber, in pixels.
+  function sight(x0, y0, x1, y1) {
+    const w = innerWidth, h = innerHeight, phone = w <= 760, s = Math.max(h / (phone ? 1000 : 760), w / 1400), trunk = w * (phone ? .32 : .5);
+    const gap = 8, l = trunk + (x0 - 700) * s, r = trunk + (x1 - 700) * s; // a little air around the bird
+    if (l < 0 || r > w) return {seen: false, behind: 0};
+    // The climber passes in front of anything near the trunk.
+    let seen = false, behind = Math.max(0, Math.min(x1 - 625, 810 - x0) * s);
+    for (let t = .6; t <= LAST + .001; t += .04) {
+      const c = aim(along(PATH, t), h, phone, s), top = h / 2 + (y0 - c) * s, low = h / 2 + (y1 - c) * s, i = Math.round(t), el = stops[i];
+      if (top > 0 && low < h) seen = true;
+      if (low < 0 || top > h || Math.abs(t - i) > .4) continue;
+      const y = el.offsetTop - (phone ? 0 : el.offsetHeight / 2) + (still.matches ? 0 : (t - i) * (Math.abs(t - i) > .26 ? 90 : 45));
+      behind = Math.max(behind, gap + Math.min(r - el.offsetLeft, el.offsetLeft + el.offsetWidth - l, low - y, y + el.offsetHeight - top));
+    }
+    return {seen, behind};
+  }
   function draw() {
     const w = innerWidth, h = innerHeight, phone = w <= 760;
     const near = Math.max(h / (phone ? 1000 : 760), w / 1400), back = phone ? .3 : 0, s = near * (1 - back * dig); // a phone steps back underground, to fit the roots
     const base = along(PATH, t), y = grounded ? FLOOR : base + (quick ? 0 : along(DROP, t)) + lag, half = h / 2 / s;
-    let c = base + 110 + (h * .5 - h * (phone ? (h < 720 ? .22 : .3) : .58)) / s;
-    if (!phone) c = Math.min(3040 - half, c);
+    let c = aim(base, h, phone, s);
     c += (roots.middle(half) - c) * dig;
     // The trunk makes room for the choices on the forest floor, then returns for the climb.
     const low = Math.max(0, 1 - t / .6), trunk = phone ? w * (.32 + .18 * low) : w * (.5 + .18 * pan * low), x = trunk - 700 * s;
@@ -379,14 +372,6 @@
     stops.forEach((el, i) => {
       const o = show(el, t - i, .26, .38);
       el.style.setProperty("--dy", still.matches ? "0px" : `${((t - i) * 90 * (o < 1 ? 1 : .5)).toFixed(1)}px`);
-    });
-    signs.forEach((el, i) => {
-      const g = SIGN_AT[i]; show(el, t - g - .5, .13, .2);
-      const sy = h / 2 + (along(PATH, g + .5) + 90 - c) * s;
-      const sw = phone ? Math.min(180, w * .5) : 250, reach = Math.min(330 * s, w * .28);
-      el.style.width = `${sw}px`;
-      el.style.left = `${phone ? w - sw - 36 : trunk + FINDS[i].side * reach - sw / 2}px`;
-      el.style.top = `${sy}px`; el.style.transform = "translateY(-50%)";
     });
     document.body.classList.toggle("high", base < 1336);
   }
@@ -441,8 +426,9 @@
   let size = innerHeight + "x" + innerWidth;
   addEventListener("resize", () => {
     const next = innerHeight + "x" + innerWidth;
-    if (next !== size) { size = next; for (const i of infos) i.open(false); const keep = t; go(keep, true); t = keep; draw(); twigs(); }
+    if (next !== size) { size = next; for (const i of infos) i.open(false); const keep = t; go(keep, true); t = keep; draw(); twigs(); if (birds) birds.settle(); }
   });
+  const birds = window.SpecTreeBirds ? window.SpecTreeBirds(main, still, sight) : null;
   history.scrollRestoration = "manual";
   go(0, true); t = 0; draw(); setPose("idle");
 
@@ -450,5 +436,5 @@
   const school = window.SpecTreeSchool($("school"), art, still);
   for (const el of [document.querySelector(".more"), $("bosf")]) el.addEventListener("click", school.open);
   addEventListener("load", () => { if (t < .02) { go(0, true); queue(); } });
-  if (document.fonts) document.fonts.ready.then(twigs);
+  if (document.fonts) document.fonts.ready.then(() => { twigs(); if (birds) birds.settle(); });
 }

@@ -26,8 +26,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 7479,
-      "sha256": "25ee1eb6927bff03bfbd511f76c1f3e3d8fa9a9b81a4676f5427dd31446441b4"
+      "bytes": 7509,
+      "sha256": "3fc1d04b6d39e7ed48f1e4279598b90e604e0c14a6e72bac5bc19f5ebdaabb8d"
     },
     {
       "path": "akinator_v7/molecules/chunk_000.js",
@@ -587,7 +587,7 @@
     {
       "path": "index.html",
       "bytes": 13714,
-      "sha256": "0c1c8e1ccad87a3198406d948c82481f7fb27e31f835f2c08938db41c8a27301"
+      "sha256": "9c67f7bb464fd40d13e975ec1385f8bd56d0f5f5047d896ec27f9693e8d09e38"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -606,8 +606,8 @@
     },
     {
       "path": "landing/birds.js",
-      "bytes": 5553,
-      "sha256": "9a295a5224ea016fe58f8d7a79d99ccd5d61f4d7e630a249d97fbb12d7407e5e"
+      "bytes": 6937,
+      "sha256": "cb2da8ac42b27912a3efba8e5435c3886bb5bdb41723324d16024426ce0cf6fb"
     },
     {
       "path": "landing/fredoka-latin-wght-normal.woff2",
@@ -616,13 +616,13 @@
     },
     {
       "path": "landing/landing.css",
-      "bytes": 20489,
-      "sha256": "8f603848be816c42a67f7d44bef1525435cc02c342a69d1446b2571718cb9028"
+      "bytes": 19913,
+      "sha256": "602f78e5a7ab4d100cdb5eabc8099b9d202912140c6418e4cbe915c58643759d"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 32358,
-      "sha256": "b72137a21fc269df02188167b646fa8eccceee822631f141afcc07bea5bda02b"
+      "bytes": 30235,
+      "sha256": "ef81039be2999fb81eb11889200d787e59b9ea448dcd1fff5dd218482cde4994"
     },
     {
       "path": "landing/lesson.js",
@@ -711,8 +711,8 @@
     },
     {
       "path": "v7_map/climb.css",
-      "bytes": 8399,
-      "sha256": "d4a07477ab043a96fda4337b160ede521e20496d2851608a9a59b9dbc8cdcd9f"
+      "bytes": 13130,
+      "sha256": "fd08304b06ce1093a324e6d5bb71e1093fd7b07bbe6d4d97ea8c51893f5536eb"
     },
     {
       "path": "v7_map/climb.js",
@@ -771,13 +771,13 @@
     },
     {
       "path": "v7_map/identification.html",
-      "bytes": 6274,
-      "sha256": "63f93427cdcbb1171c8b059d905c3c600e2a836a3be8188ae9f49ff80fa4e405"
+      "bytes": 6166,
+      "sha256": "a9a64644f88fbe55504c3756297a4895d0d3786191f62f6b966ec6c7ee62b12c"
     },
     {
       "path": "v7_map/identification.js",
       "bytes": 26774,
-      "sha256": "5cf9b28cf05fe47aaaaabdb6059b261959362e265b0e8ae599ee533e1909d6e3"
+      "sha256": "06bd77c28887e381fbc59a6f814e5d305b3bb5b31431058a2f83f03f43601276"
     },
     {
       "path": "v7_map/mode-nav.css",
