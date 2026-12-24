@@ -10,7 +10,7 @@ window.SpecTreeBirds = (layer, still) => {
   // The branches, each from the trunk out to its tip, and this visit's flowers, from climb-art.js. Limbs are about 64 thick
   // at the bottom of the tree and 13 at the top. Birds keep to the upper limbs and the crown, away from where its boughs meet.
   const art = window.SpecTreeClimbArt || {}, limbs = art.limbs || [], boughs = art.boughs || [], TAKEN = [...(art.blooms || [])];
-  const HIGH = [...limbs.map((l, n) => ({line: l.points, wide: 64 - 51 * n / 9, from: .14, h: l.h})).filter(l => l.h > .45), ...boughs.map(b => ({line: b.points, wide: b.width, from: .45}))];
+  const HIGH = [...limbs.map((l, n) => ({line: l.points, wide: 64 - 51 * n / 9, from: .35, h: l.h})).filter(l => l.h > .45), ...boughs.map(b => ({line: b.points, wide: b.width, from: .45}))];
   const COUNT = Math.round((limbs.length + boughs.length) / 8);
   // Somewhere from near the trunk to near the tip, clear of the flowers, or the clearest of several tries.
   const spot = ({line, from}) => {

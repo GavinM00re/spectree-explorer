@@ -587,7 +587,7 @@
     {
       "path": "index.html",
       "bytes": 8420,
-      "sha256": "903d0f46d5e913dd21eff64faca5c1863faa44b05c8f407e29503f29a9acaf36"
+      "sha256": "a85d931e96a5056e7b9b05f23b05909ad7d4e583db5a944a7f0c51f05b036b1a"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -612,7 +612,7 @@
     {
       "path": "landing/birds.js",
       "bytes": 5553,
-      "sha256": "5054a6e90f01f923136aa3844a840676869c0a6d25fd1e426778519dd2673906"
+      "sha256": "9a295a5224ea016fe58f8d7a79d99ccd5d61f4d7e630a249d97fbb12d7407e5e"
     },
     {
       "path": "landing/fredoka-latin-wght-normal.woff2",
