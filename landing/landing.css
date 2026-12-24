@@ -211,6 +211,7 @@ body:not([data-phase=open]) .hero{top:40vh;bottom:auto;left:14px;right:14px;widt
 .dig{font-size:17px;padding:7px 18px}.node{font-size:17px;padding:.5em 1em;border-radius:24px;max-width:7.2em;white-space:normal;text-align:center}.choice{font-size:14px;padding:.5em .6em;border-radius:20px;width:calc((100vw - 44px)/3);box-sizing:border-box;min-height:44px;white-space:normal}.card{padding:14px 16px;font-size:15px;line-height:1.4}.surface{bottom:14px}
 }
 @media(max-height:760px) and (min-width:761px){#intro h1{font-size:38px}#intro p{font-size:16px}}
+@media(max-height:460px) and (min-width:761px){#intro h1{font-size:30px;margin-bottom:8px}#intro p{font-size:15px;margin-bottom:12px}}
 @media(max-width:760px) and (max-height:720px){#intro h1{font-size:29px}#intro p{font-size:15px;line-height:1.35}body:not([data-phase=open]) .hero{top:37vh}}
 @media(max-width:380px){.mark{font-size:19px}.top{gap:8px}}
 @media(prefers-reduced-motion:reduce){.up svg,.cue svg,.nudge,#twigs .grow{animation:none}.top,#intro,.ou,.hero *,.under #hero,.card,.node,.choice,.forks{transition:none!important}}
