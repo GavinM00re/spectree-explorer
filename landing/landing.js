@@ -3,10 +3,12 @@
   const art = window.SpecTreeClimbArt, $ = id => document.getElementById(id);
   const APP = "v7_map/identification.html";
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const N = 105328, LAST = 5;
+  const N = 105328, LAST = 9;
   // Scene height at each level, and the dip in the treetops where the climber slips.
-  const PATH = [[0, 2760], [1, 2230], [2, 1700], [3, 1180], [4, 700], [5, 270]];
-  const DROP = [[3.02, 0], [3.14, 170], [3.28, 170], [3.6, 0]];
+  // The lesson (stops 1 to 5) and the method (6 to 9) share the climb from the forest floor to the clouds.
+  const PATH = [[0, 2760], [1, 2466], [2, 2171], [3, 1877], [4, 1583], [5, 1293], [6, 1007], [7, 740], [8, 510], [9, 270]];
+  const SLIP = 7, DROP = [[SLIP + .02, 0], [SLIP + .14, 170], [SLIP + .28, 170], [SLIP + .6, 0]];
+  const SIGN_AT = [0, 5, 6, 7, 8]; // the gap after each of these stops holds a molecule sign
   const along = (points, t) => {
     if (t <= points[0][0]) return points[0][1];
     for (let i = 1; i < points.length; i++) if (t <= points[i][0]) {
@@ -49,7 +51,7 @@
     return a;
   });
   const stops = [...document.querySelectorAll(".stop")];
-  stops.forEach((s, i) => { if (signs[i]) s.after(signs[i]); });
+  signs.forEach((a, i) => stops[SIGN_AT[i]].after(a));
 
   let ou = null, pose = "", quick = false;
   const setPose = p => { if (p !== pose) { pose = p; for (const e of ou.children) e.classList.toggle("on", e.dataset.p === p); } };
@@ -306,8 +308,8 @@
   $("spectra").innerHTML = [
     ["Mass spec", "How heavy it is, and how it breaks", sticks(ms.map(([x, y]) => [x / 210, y / 100]), "#c2440c")],
     ["Infrared", "Which bonds are inside", `<path d="M6 12C30 12 34 13 40 20 44 26 46 13 54 12H78C84 12 84 50 88 50 91 50 91 30 94 30 97 30 97 54 101 54 105 54 104 18 109 18 113 18 112 38 116 38 120 38 119 16 124 16 128 16 128 28 132 28 136 28 136 14 144 14" fill="none" stroke="#2e7d6b" stroke-width="3" stroke-linejoin="round"/>`],
-    ["Proton NMR", "Where the hydrogens sit", sticks(h1.map(([d, n]) => [1 - d / 10, n / 3]), "#1b6ca8")],
-    ["Carbon NMR", "How many kinds of carbon", sticks(c13.map(d => [1 - d / 200, .8]), "#7a4a9e")]
+    ["Carbon NMR", "How many kinds of carbon", sticks(c13.map(d => [1 - d / 200, .8]), "#7a4a9e")],
+    ["Proton NMR", "Where the hydrogens sit", sticks(h1.map(([d, n]) => [1 - d / 10, n / 3]), "#1b6ca8")]
   ].map(([n, t, d]) => `<div><p><b>${n}</b>${t}</p>${svg(d, "0 0 150 62")}</div>`).join("");
 
   const run = [["Molecular ion, to the nearest 50?", "200", 28639], ["Carbon peaks at 0–50 ppm?", "3", 12022], ["Carbon peaks at 100–160 ppm?", "4", 6364], ["…seven questions later", "", 75], ["…five more", "", 1]];
@@ -340,7 +342,7 @@
     return o;
   }
   function restPose() {
-    setPose(t > 4.75 ? "celebrate" : t < .25 ? "idle" : !quick && t > 3.08 && t < 3.34 ? "shrug" : "ask");
+    setPose(t > LAST - .25 ? "celebrate" : t < .25 ? "idle" : !quick && t > SLIP + .08 && t < SLIP + .34 ? "shrug" : "ask");
   }
   const whole = px => Math.round(px * devicePixelRatio) / devicePixelRatio;
   function draw() {
@@ -358,7 +360,7 @@
       // Whole screen pixels keep the sliding drawings sharp.
       l.style.transform = `translate(${whole(x)}px,${whole(h / 2 - c * f * s)}px) scale(${s})`;
     }
-    $("scene").style.background = t > 2.5 ? "#e6f3fb" : "#17302f";
+    $("scene").style.background = base < 1440 ? "#e6f3fb" : "#17302f"; // the sky shows behind the crown
     ou.style.top = `${y}px`; ou.style.opacity = shown || t > .3 ? 1 : 0;
     $("hint").style.left = `${trunk}px`;
     document.body.classList.toggle("hinting", phase === "open" && body.classList.contains("chosen") && t < .12 && !dig);
@@ -368,7 +370,7 @@
 
     if (lastY !== null && Math.abs(y - lastY) > .5) {
       travelled += Math.abs(y - lastY);
-      if (!quick && t > 3 && t < 3.16 && y > lastY) setPose("slip");
+      if (!quick && t > SLIP && t < SLIP + .16 && y > lastY) setPose("slip");
       else setPose(Math.floor((still.matches ? 0 : travelled) / 55) % 2 ? "climbB" : "climbA");
       clearTimeout(rest); rest = setTimeout(restPose, 180);
     }
@@ -379,14 +381,14 @@
       el.style.setProperty("--dy", still.matches ? "0px" : `${((t - i) * 90 * (o < 1 ? 1 : .5)).toFixed(1)}px`);
     });
     signs.forEach((el, i) => {
-      show(el, t - i - .5, .13, .2);
-      const sy = h / 2 + (along(PATH, i + .5) + 90 - c) * s;
+      const g = SIGN_AT[i]; show(el, t - g - .5, .13, .2);
+      const sy = h / 2 + (along(PATH, g + .5) + 90 - c) * s;
       const sw = phone ? Math.min(180, w * .5) : 250, reach = Math.min(330 * s, w * .28);
       el.style.width = `${sw}px`;
       el.style.left = `${phone ? w - sw - 36 : trunk + FINDS[i].side * reach - sw / 2}px`;
       el.style.top = `${sy}px`; el.style.transform = "translateY(-50%)";
     });
-    document.body.classList.toggle("high", t > 2.7);
+    document.body.classList.toggle("high", base < 1336);
   }
   let queued = false;
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; t = where(); draw(); }); } };

@@ -12,7 +12,7 @@ if (document.referrer.includes("/v7_map/")) { const l = document.createElement("
 <meta name="theme-color" content="#1f4a4a">
 <link rel="icon" type="image/svg+xml" href="landing/valentino.svg">
 <link rel="apple-touch-icon" href="landing/valentino.png">
-<link rel="stylesheet" href="landing/landing.css?v=0625cd27">
+<link rel="stylesheet" href="landing/landing.css?v=8f603848">
 <link rel="stylesheet" href="landing/school.css?v=9a655090">
 </head>
 <body>
@@ -49,15 +49,68 @@ if (document.referrer.includes("/v7_map/")) { const l = document.createElement("
   </section>
   <button class="up hint" id="hint" type="button" data-go="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M12 7v13"/></svg>Scroll up</button>
 
-  <section class="stop" data-side="right">
-    <h2>Every molecule leaves four kinds of clues</h2>
+  <section class="stop lesson" data-side="right">
+    <h2>What is spectroscopy?</h2>
+    <p>Spectroscopy sends energy into a molecule and records how it responds. A plot of that response is a <b>spectrum</b>.</p>
+    <div class="plot" id="plot-what"></div>
+    <p>Each technique sees a different part of the molecule, so chemists read four of them together:</p>
     <div class="spectra" id="spectra"></div>
-    <p class="fine">Caffeine’s stored readings, which are simulated. The infrared curve is a sketch.</p>
+    <p class="fine">On the way up, we read all four for caffeine. Its readings are simulated.</p>
+  </section>
+
+  <section class="stop lesson" data-side="left">
+    <p class="kind ms">1 of 4 · Mass spectrometry</p>
+    <h2>How heavy it is, and how it breaks</h2>
+    <p>A beam of electrons knocks an electron off the molecule. The charged molecule and its broken pieces are then sorted by mass.</p>
+    <div class="plot" id="plot-ms"></div>
+    <ol class="clues">
+      <li>The last big peak, <b>m/z 194</b>, is the whole molecule (the molecular ion). Caffeine weighs 194.</li>
+      <li>An even mass means an even number of nitrogens (the nitrogen rule). Caffeine has four.</li>
+      <li>The pieces show how it breaks: 194 loses 57 to give 137, which loses CO (28) to give 109, the tallest peak.</li>
+    </ol>
+  </section>
+
+  <section class="stop lesson" data-side="right">
+    <p class="kind ir">2 of 4 · Infrared (IR)</p>
+    <h2>Which bonds are inside</h2>
+    <p>Bonds stretch like springs. Each kind absorbs infrared light at its own frequency, which shows up as a dip.</p>
+    <div class="plot" id="plot-ir"></div>
+    <ol class="clues">
+      <li>No broad dip at 3200–3550: no O–H or N–H. A missing band is a clue too.</li>
+      <li>Small C–H dips near 3100 and 2950.</li>
+      <li>Two strong dips near <b>1700 and 1660</b>: two C=O groups.</li>
+    </ol>
+    <p class="fine">A sketch of caffeine’s typical bands. The fingerprint region below 1500 is unique to each molecule but hard to read by eye, so SpecTree only asks about strong, simple bands.</p>
+  </section>
+
+  <section class="stop lesson" data-side="left">
+    <p class="kind c13">3 of 4 · Carbon NMR (¹³C)</p>
+    <h2>How many kinds of carbon</h2>
+    <p>In a strong magnet, carbon-13 nuclei absorb radio waves. Each kind of carbon gives one peak, and its position (ppm) shows what surrounds it.</p>
+    <div class="plot" id="plot-c13"></div>
+    <ol class="clues">
+      <li>Three peaks near 30 ppm: three CH₃ groups.</li>
+      <li>Four peaks from 105 to 157 ppm: ring carbons, and C=O carbons. A C=O bonded to nitrogen sits lower than one in a ketone.</li>
+      <li>Nothing above 160 ppm, where ketones and aldehydes would be.</li>
+    </ol>
+    <p class="fine">Caffeine has 8 carbons, but only 7 peaks show here: two signals overlap.</p>
+  </section>
+
+  <section class="stop lesson" data-side="right">
+    <p class="kind h1">4 of 4 · Proton NMR (¹H)</p>
+    <h2>Where the hydrogens sit</h2>
+    <p>Hydrogen nuclei work the same way. A signal’s position shows its surroundings, and its size shows how many H it holds.</p>
+    <div class="plot" id="plot-h1"></div>
+    <ol class="clues">
+      <li>Three signals of 3H at 3.3–4.1 ppm: three CH₃ groups. A plain CH₃ sits near 1 ppm; the nitrogen each one is bonded to moves it higher.</li>
+      <li>One H at 7.3 ppm, on the ring.</li>
+      <li>No signals at 0–2 ppm. All four are single peaks, so no H sits next door to another.</li>
+    </ol>
   </section>
 
   <section class="stop" data-side="left">
     <h2>One question at a time</h2>
-    <p>SpecTree picks the question that should narrow the list most. For the orangutan and caffeine, it goes like this:</p>
+    <p>SpecTree turns clues like these into questions, and picks the one that should narrow the list most. For the orangutan and caffeine, it goes like this:</p>
     <ol class="steps" id="steps"></ol>
   </section>
 
@@ -120,7 +173,8 @@ if (document.referrer.includes("/v7_map/")) { const l = document.createElement("
 <script src="landing/birds.js?v=9a295a52"></script>
 <script src="landing/roots.js?v=d530f6c2"></script>
 <script src="landing/school.js?v=bcf246bb"></script>
-<script src="landing/landing.js?v=bc425bee"></script>
+<script src="landing/lesson.js?v=cdbb8199"></script>
+<script src="landing/landing.js?v=b72137a2"></script>
 <i id="drawn" hidden></i>
 </body>
 </html>

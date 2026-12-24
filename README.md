@@ -8,7 +8,7 @@ SpecTree turns spectral evidence into a sequence of questions. Each answer chang
 
 ## Start with the guided example
 
-Open the website, press **Start the climb** and pick a gibbon or an orangutan. Then press **Guided Climb**. To see how the method works first, press **Introduction** and scroll up the tree. The example supplies caffeine's stored answers, so you can follow along with **Next**. Watch the climber rise as the candidates narrow, then see the resulting molecular structure. No account or API key is needed.
+Open the website, press **Start the climb** and pick a gibbon or an orangutan. Then press **Guided Climb**. To see how the method works first, press **Introduction** and scroll up the tree: the landing page first explains what spectroscopy is, then walks through caffeine's mass spectrum, infrared spectrum, carbon NMR and proton NMR with their key features numbered, and then shows how SpecTree turns those clues into questions. The example supplies caffeine's stored answers, so you can follow along with **Next**. Watch the climber rise as the candidates narrow, then see the resulting molecular structure. No account or API key is needed.
 
 The info buttons beside **Pick your climber** and **Pick your orangutan** explain the choices. **More Info** goes underground to the project's story and to a pop-up that describes the real Orangutan Jungle School, states that SpecTree is not affiliated with it, and links to the BOS Foundation's donation page.
 
