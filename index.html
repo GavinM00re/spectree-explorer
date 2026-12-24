@@ -9,7 +9,7 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
 <meta name="description" content="SpecTree identifies molecules from their spectra, one question at a time. Climb from the forest floor to the clouds and see how.">
 <meta name="theme-color" content="#1f4a4a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23153636'/%3E%3Cpath d='M8 23V9h16M8 16h11M19 16v7' fill='none' stroke='%237ee1b5' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="landing/landing.css?v=3f70349f">
+<link rel="stylesheet" href="landing/landing.css?v=4523b6cf">
 </head>
 <body>
 <div id="scene" aria-hidden="true"></div>
@@ -80,20 +80,23 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
     <p class="fine">Built by Gavin Moore. <a href="https://github.com/GavinM00re/spectree-explorer">Source on GitHub</a></p>
   </section>
   <section class="under" id="under" aria-label="About SpecTree">
-    <button class="node" id="project" type="button" aria-expanded="false" aria-controls="project-card">About the Project</button>
+    <svg class="forks" aria-hidden="true"></svg>
+    <button class="node" id="project" type="button" aria-expanded="false">About the Project</button>
     <a class="node" id="bosf" href="orangutan-jungle-school.html">About BOSF</a>
-    <div class="card" id="project-card">
-      <p>SpecTree is a decision tree machine learning model intended to assist chemists (not replace) in chemical structure elucidation. It asks about a molecule’s mass, infrared, proton and carbon spectra, one question at a time, and compares the answers with 105,328 compounds.</p>
-      <p>Built by Gavin Moore. <a href="https://github.com/GavinM00re/spectree-explorer">Source on GitHub</a></p>
-    </div>
+    <button class="choice" type="button" aria-expanded="false" aria-controls="about-goal">Goal of the project</button>
+    <button class="choice" type="button" aria-expanded="false" aria-controls="about-start">How the project started</button>
+    <button class="choice" type="button" aria-expanded="false" aria-controls="about-me">About Me</button>
+    <div class="card" id="about-goal"><p>The goal is to make machine learning accessible and fun while helping combat the idea that people will be replaced by AI. The best AI is one that works with a user, not replaces them.</p></div>
+    <div class="card" id="about-start"><p>The project started as a way to integrate my background in machine learning and current work in chemistry as a project in my organic spectroscopy class.</p></div>
+    <div class="card" id="about-me"><p>My name is Gavin. I’m a PhD student in Materials Science and Engineering. I’m passionate about materials, chemistry, and machine learning.</p></div>
     <button class="up surface" id="surface" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M12 7v13"/></svg>Back to the surface</button>
   </section>
 </main>
 <div id="track"></div>
 <noscript><p class="nojs">This page needs JavaScript. <a href="v7_map/">Open SpecTree</a></p></noscript>
-<script src="v7_map/climb-art.js?v=721b750e"></script>
-<script src="landing/shadows.js?v=4ae89f0d"></script>
-<script src="landing/roots.js?v=e538f606"></script>
-<script src="landing/landing.js?v=a17ceed3"></script>
+<script src="v7_map/climb-art.js?v=9be2e121"></script>
+<script src="landing/shadows.js?v=cab65e7b"></script>
+<script src="landing/roots.js?v=84cddd51"></script>
+<script src="landing/landing.js?v=705da94b"></script>
 </body>
 </html>
