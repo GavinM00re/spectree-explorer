@@ -1,7 +1,7 @@
 "use strict";
-// Orangutan shadows that swing past on vines behind the opening screen. A click makes one lose its grip.
+// Orangutan shadows that swing past on vines behind the opening screen. A click makes one lose its grip, and now and then one slips by itself.
 window.SpecTreeShadows = (back, front, still, art) => {
-  const FLOOR = 2885, GRAVITY = 2300, MIDDLE = [200, 250];
+  const FLOOR = 2885, GRAVITY = 2300, SLIPS = 1 / 20, MIDDLE = [200, 250];
   const NS = "http://www.w3.org/2000/svg", between = (a, b) => a + Math.random() * (b - a);
   const add = (parent, name, inner) => { const e = document.createElementNS(NS, "svg"); e.setAttribute("class", name); e.innerHTML = inner; parent.append(e); return e; };
   // The five orangutans' own drawings, filled in with one flat colour. The ground shadow is left out.
@@ -21,6 +21,9 @@ window.SpecTreeShadows = (back, front, still, art) => {
     const y = view.top + (view.phone ? 40 : 10) + height * (FLOOR - 40 - view.top - 500 * k - (view.phone ? 40 : 10));
     const el = add(back, "ape", `<path fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" d="M0 0V${radius}q12 ${tail * .5} -4 ${tail}"/><g class="body"><g transform="rotate(${tilt}) scale(${k}) translate(${-gx} ${-gy})">${flat(art.spr[who][pose])}<ellipse cx="200" cy="200" rx="190" ry="270" fill="transparent"/></g></g>`);
     pass = {el, who, k, mx: (MIDDLE[0] - gx) * k, my: (MIDDLE[1] - gy) * k, tilt: tilt * Math.PI / 180, side, radius, x: (left + right) / 2, y: y - radius, reach: Math.asin(half / radius), time: 0, length: view.phone ? 3.6 : 4.8, angle: 0, speed: 0, held: true, body: el.querySelector(".body")};
+    // Settled before the swing starts: whether this one slips, and where. That is anywhere in the middle half of the screen.
+    const quarter = (right - left) / 4;
+    pass.slip = Math.random() < SLIPS ? {at: between(left + quarter, right - quarter), from: left + quarter, to: right - quarter} : null;
     const p = pass; p.body.addEventListener("click", () => letGo(p));
     if (still.matches) { p.angle = -side * p.reach * .4; paint(p); }
   }
@@ -28,15 +31,22 @@ window.SpecTreeShadows = (back, front, still, art) => {
     p.el.style.transform = `translate(${p.x}px,${p.y}px) rotate(${p.angle}rad)`;
     p.body.setAttribute("transform", `translate(0 ${p.radius}) rotate(${(p.speed * 16).toFixed(2)})`); // the body trails the vine a little
   }
-  function letGo(p) {
+  // Where the middle of the body is: found from the hand, turned with the pose and then with the vine
+  function middle(p) {
+    const c = Math.cos(p.tilt), n = Math.sin(p.tilt), mx = p.mx * c - p.my * n, reach = p.radius + p.mx * n + p.my * c, r = p.angle;
+    return {reach, x: p.x + mx * Math.cos(r) - reach * Math.sin(r), y: p.y + mx * Math.sin(r) + reach * Math.cos(r)};
+  }
+  function letGo(p, slip) {
     if (!p.held) return;
     p.held = false; p.body.remove(); // the vine swings on without it
     if (still.matches) return;
-    // Middle of the body relative to the hand, turned with the pose and then with the vine
-    const c = Math.cos(p.tilt), n = Math.sin(p.tilt), mx = p.mx * c - p.my * n, my = p.mx * n + p.my * c, r = p.angle, reach = p.radius + my;
+    const {x, y, reach} = middle(p), vy = -170; let vx = -p.speed * reach * .55;
+    if (slip) { // it also lands inside the middle half
+      const time = (-vy + Math.sqrt(vy * vy + 2 * GRAVITY * Math.max(0, FLOOR - y))) / GRAVITY;
+      vx = Math.max((slip.from - x) / time, Math.min((slip.to - x) / time, vx));
+    }
     const el = add(back, "ape", `<g transform="scale(${p.k}) translate(${-MIDDLE[0]} ${-MIDDLE[1]})">${flat(art.spr[p.who][any(FALL)])}</g>`);
-    falling.push({el, k: p.k, x: p.x + mx * Math.cos(r) - reach * Math.sin(r), y: p.y + mx * Math.sin(r) + reach * Math.cos(r),
-      vx: -p.speed * reach * .55, vy: -170, r: r + p.tilt, vr: (p.speed > 0 ? -1 : 1) * between(6, 9), crashed: false});
+    falling.push({el, k: p.k, x, y, vx, vy, r: p.angle + p.tilt, vr: (p.speed > 0 ? -1 : 1) * between(6, 9), crashed: false});
   }
   function crash(f) {
     const greens = ["#58c472", "#2f9e58", "#8cc63f", "#f5a623"];
@@ -55,6 +65,7 @@ window.SpecTreeShadows = (back, front, still, art) => {
     if (pass && !still.matches) {
       const p = pass, u = (p.time += dt) / p.length;
       p.angle = p.side * p.reach * Math.cos(Math.PI * u); p.speed = -p.side * p.reach * Math.PI / p.length * Math.sin(Math.PI * u);
+      if (p.held && p.slip && p.side * (middle(p).x - p.slip.at) >= 0) letGo(p, p.slip);
       if (u >= 1) { p.el.remove(); pass = null; } else paint(p);
     }
     falling = falling.filter(f => {
