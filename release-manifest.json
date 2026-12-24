@@ -586,8 +586,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 10077,
-      "sha256": "1990e688580e756ade8aea94f165d99a61fb1071f4dcf0227c06b98141a96669"
+      "bytes": 10081,
+      "sha256": "caafeabc523d2373110ace4141ae4184abc4fb508d6d7fd2ff676bfd7dcfa180"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -616,13 +616,13 @@
     },
     {
       "path": "landing/landing.css",
-      "bytes": 18754,
-      "sha256": "2750557ee554f2790bb8154c34db914853b92db6698f353b4e4b52544ebde5e7"
+      "bytes": 18806,
+      "sha256": "804c3b0255ccbccfcf0928e0be600b39b7890da9ef8c32afbd16cbb075536fb6"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 30933,
-      "sha256": "8a38eb07212514375725841e812bf51fd350fcf5396767be667ca9fc0de641ab"
+      "bytes": 30986,
+      "sha256": "6a9d50ba3ad88ec6a31c8ab93ab04a06942ec4844f7b7176c0d3c705a1723b9d"
     },
     {
       "path": "landing/nunito-latin-wght-normal.woff2",
@@ -716,8 +716,8 @@
     },
     {
       "path": "v7_map/climb-art.js",
-      "bytes": 862043,
-      "sha256": "7b6f5510ddf2b4689faff6efeeb4593561d18302462efb04a531ae2e12bacee0"
+      "bytes": 864088,
+      "sha256": "bee328c1637620d7c72531b4954f153e0486020966b71a38decd89270aa4a1f5"
     },
     {
       "path": "v7_map/climb.css",
@@ -726,8 +726,8 @@
     },
     {
       "path": "v7_map/climb.js",
-      "bytes": 10582,
-      "sha256": "f9bd2de665c53edeafdb754fecebb9fc3e46f171774b1aa91b9589e9c79c622a"
+      "bytes": 10637,
+      "sha256": "28dd807a9e79415476ffdba73e7829d07a84bd73f6f33921fd0d55b9fb22df15"
     },
     {
       "path": "v7_map/data/library.json",
@@ -787,7 +787,7 @@
     {
       "path": "v7_map/identification.html",
       "bytes": 7830,
-      "sha256": "c83c06e4bccdb40da5617a9d33112c31c7d1f6682dde70d8a24c876caa16bf28"
+      "sha256": "b99f2824c90d6cd378f113630d768aa8ac462bce7f3fdda26f6aa6401410650c"
     },
     {
       "path": "v7_map/identification.js",
@@ -797,7 +797,7 @@
     {
       "path": "v7_map/index.html",
       "bytes": 1591,
-      "sha256": "2330c275ec31a8f1c02052d54b5d53109a93b1c13228a09812a1cb4e0466cb55"
+      "sha256": "60c80e2a68a6c59ccf0dcb616a737b6b306a4a04b92ca331fa5a2f135d486cac"
     },
     {
       "path": "v7_map/mode-nav.css",

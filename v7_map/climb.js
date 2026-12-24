@@ -55,6 +55,7 @@
       `<label class="climb-pick">Climber <select aria-label="Choose a climber"></select></label>` +
       `<div class="climb-meter" aria-hidden="true"><div class="climb-dot"></div></div>`;
     const [sky, far, main, fore] = root.querySelectorAll(".climb-layer");
+    if (art.sway) art.sway(main.querySelector("svg"));
     const ou = root.querySelector(".climb-ou"), say = root.querySelector(".climb-say"), dot = root.querySelector(".climb-dot");
     const [bandText, heightText, leftText] = root.querySelector(".climb-hud").children;
     const picker = root.querySelector("select");

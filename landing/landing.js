@@ -34,6 +34,7 @@
 
   $("scene").innerHTML = ["sky", "far", "main", "fore"].map(k => `<div class="layer" data-k="${k}">${svg(art[k] + (k === "main" ? `<path d="M-900 2990H2300V3700H-900Z" fill="#17302f"/>${art.turf}` : ""), "0 0 1400 3000")}</div>`).join("");
   const layers = [...document.querySelectorAll(".layer")], main = layers[2];
+  if (art.sway) art.sway(main.querySelector("svg"));
   // The wings are clipped along the edges of the trunk, so a climber inside one looks as if it is behind the tree.
   const wings = ["left", "right"].map(side => { const w = document.createElement("div"); w.className = `wing ${side}`; main.append(w); return w; });
   const shade = document.createElement("div"); shade.className = "layer"; shade.dataset.k = "shade"; main.before(shade); layers.push(shade);
