@@ -26,8 +26,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 7299,
-      "sha256": "933f8981cb902aae2fa9e2bc04f26df3f2c208a4a22be04d93e202937a76e1d8"
+      "bytes": 7502,
+      "sha256": "458132356a127fb0857f1cab2cd627d58d54ca629f0a4ce613f0329c31b61568"
     },
     {
       "path": "akinator_v7/molecules/chunk_000.js",
@@ -586,8 +586,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 9646,
-      "sha256": "0b26f430d84e8e06f50f304e163421e5ee92374dece1839e67871d248fa2b5fe"
+      "bytes": 12893,
+      "sha256": "789a19953cc55f3e68d0f08e8c5de6326d7155d27fe6d7b1c91adc96a01b1a7d"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -616,13 +616,18 @@
     },
     {
       "path": "landing/landing.css",
-      "bytes": 18188,
-      "sha256": "93676ba25bb301cfd286511367078851a91e8815743cff87fa3294c7786a5184"
+      "bytes": 19521,
+      "sha256": "8d0d3003929717a3410fecb4ed28d89760030193614aceb125d9b93369f3e2f2"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 29960,
-      "sha256": "1d31fd76270ea53255b6d32d18a02e9f82c2cd4c243fae32552d463fcd1697ff"
+      "bytes": 30320,
+      "sha256": "3db4b3a95feed077a1acf0893f4ad61adc032c3ea0624758d1b57208867d752a"
+    },
+    {
+      "path": "landing/lesson.js",
+      "bytes": 7292,
+      "sha256": "cdbb8199c28c16ae1816717a23201f09f26d73e38cf453744c9a8167a7844bdf"
     },
     {
       "path": "landing/nunito-latin-wght-normal.woff2",
