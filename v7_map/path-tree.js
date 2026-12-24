@@ -311,11 +311,13 @@
         element("pt-filter-toggle").hidden = false; applyFilters(false);
       } catch (error) { console.warn("Filters are unavailable.",error); }
     }
+    // The compound an endpoint stands for: the highlighted one if it ends there, otherwise the first stored reading.
+    const compoundAt = id => selectedK !== null && model.compoundLeaf[selectedK] === id ? selectedK : model.orderedCompounds[model.lo[id]];
     function labelOf(id) {
       const q = model.q[id], count = model.count[id];
       if (id === model.root) return `${fmt(model.compoundCount)} compounds`;
-      if (q < 0 && id === selectedNode && selectedK !== null) return named(selectedK);
-      return q < 0 ? `${fmt(count)} ${count === 1 ? "reading" : "readings"} · endpoint` : `${meta.questions[q]?.id || `Question ${q}`} · ${fmt(count)}`;
+      if (q < 0) return `${named(compoundAt(id))}${count > 1 ? ` +${fmt(count-1)} more` : ""}`;
+      return `${meta.questions[q]?.id || `Question ${q}`} · ${fmt(count)}`;
     }
     function growSpace(fit) {
       if (!space) return;
@@ -579,7 +581,7 @@
       for(let i=from;i<to;i++)members.push(model.orderedCompounds[i]);
       const detail=(label,value)=>`<div class="pt-detail-row"><span>${label}</span><strong>${value}</strong></div>`;
       element("pt-detail-content").innerHTML=`<span class="pt-type" style="--pt-color:${COLORS[question?.tech]||COLORS.terminal}">${id===model.root?"Trunk":terminal?"End of a path":`${{"1H":"¹H","13C":"¹³C"}[question?.tech]||escape(question?.tech||"")} question`}</span>
-        <h2>${terminal?"End of this decision path":escape(question?.id||"Stored reading tree")}</h2>
+        <h2>${terminal?escape(named(compoundAt(id))):escape(question?.id||"Stored reading tree")}</h2>${terminal?`<div class="pt-molecule"></div>${count>1?`<p class="pt-note">This endpoint holds ${fmt(count)} compounds that the stored answers cannot tell apart. The first is shown; all are listed below.</p>`:""}`:""}
         <details class="pt-help"><summary>How to explore</summary><p>Drag the blank canvas to move around. Scroll or pinch to zoom; the + and − buttons work too.</p><p>Select a leaf to see its question, then choose an answer branch below to follow the next step. Search for a compound to highlight its stored path. Use <strong>Fit tree</strong> to see the current view, or <strong>Reset</strong> to return to the whole tree.</p></details>
         <div class="pt-stats"><div><b>${fmt(count)}</b><span>stored ${count===1?"reading":"readings"}</span></div><div><b>${model.depth[id]}</b><span>answers so far</span></div></div>
         ${terminal?`<p class="pt-question">${escape(REASONS[model.terminalReason[id]]||"Path ended")}</p>`:`<div class="pt-small-label">Next question</div><p class="pt-question">${escape(question?.text||"")}</p>`}
@@ -590,6 +592,7 @@
         <details class="pt-outcomes"><summary>Outcomes for these stored readings</summary>${Object.entries(REASONS).map(([code,text])=>detail(text,fmt(result.reasons[code]||0))).join("")}${detail("Leading prediction equals source identity",`${fmt(result.matches)} / ${fmt(count)}`)}<p class="pt-note">These are outcomes for the stored simulated readings, not a measured accuracy estimate or calibrated confidence.</p></details>
         <div class="pt-small-label">Compounds in this branch</div><div class="pt-members">${members.map(k=>`<button data-pt-compound="${k}" class="${k===selectedK?"pt-member-selected":""}"><strong>${escape(named(k))}</strong><span>CID ${escape(library.id[k])} · ${escape(library.formula[k])}</span></button>`).join("")}</div><div class="pt-pages"><button data-pt-action="members-prev" ${memberPage===0?"disabled":""}>←</button><span>${fmt(memberPage*pageSize+1)}–${fmt(Math.min(count,(memberPage+1)*pageSize))} of ${fmt(count)}</span><button data-pt-action="members-next" ${memberPage>=pages-1?"disabled":""}>→</button></div>
         <p class="pt-note">Each source compound contributes its canonical v7 simulated test reading, draw 0. Branches show the actual adaptive question and answer histories observed across the full library. Other possible answer combinations are not included. Node spacing is for navigation; line width encodes reading count.</p>`;
+      if (terminal && global.SpecTreeMolecule) global.SpecTreeMolecule.mount(element("pt-molecule"),{k:compoundAt(id),library});
       openInspector();
       scheduleLabels();
       if(!keepPage)element("pt-inspector").scrollTop=0;
