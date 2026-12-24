@@ -53,7 +53,7 @@ body{--ink:#17383a;--cream:#fff7e6;--soft:#5b7272;--line:#eadcbf;--orange:#f28c2
 .pt-groups button{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:6px 12px;border-radius:14px;text-align:left;font-size:14px;line-height:1.2;white-space:nowrap}.pt-groups b{font:13px Nunito,sans-serif;color:var(--soft)}
 .pt-groups button[aria-pressed=true]{background:var(--orange);color:#2a1503}.pt-groups button[aria-pressed=true] b{color:#2a1503}
 .pt-filter-count{margin:12px 0 10px;font-size:14px}
-.pt-chips{position:absolute;top:158px;left:22px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:min(420px,calc(100% - 44px))}
+.pt-chips{position:absolute;top:72px;left:22px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:min(420px,calc(100% - 44px))}
 .pt-scope,.pt-selection{display:flex;align-items:center;gap:8px;max-width:100%;padding:5px 5px 5px 16px;border-radius:24px;background:#ffe3a3}
 .pt-scope{padding:5px 16px 5px 5px;white-space:nowrap}.pt-selection span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.pt-selection button,.pt-scope button{flex-shrink:0}
 .pt-toolbar{position:absolute;bottom:18px;left:18px;z-index:2;display:flex;align-items:center;gap:4px;padding:6px;background:var(--cream);border-radius:99px}
@@ -108,11 +108,11 @@ body{--ink:#17383a;--cream:#fff7e6;--soft:#5b7272;--line:#eadcbf;--orange:#f28c2
   .tree-head{left:16px;right:16px;justify-content:space-between}
   .pt-top{top:66px;left:16px;right:16px;flex-direction:column-reverse;align-items:stretch;gap:12px}.pt-title{margin:0}.pt-title h1{font-size:24px}
   .pt-search-wrap,.pt-details-open .pt-search-wrap{width:auto}.pt-details-open .pt-title{display:none}
-  .pt-chips{top:204px;left:16px;max-width:calc(100% - 32px)}.pt-details-open .pt-chips{top:124px}
+  .pt-chips{top:124px;left:16px;max-width:calc(100% - 32px)}.pt-details-open .pt-chips{top:124px}
   .pt-toolbar{left:10px;right:10px;bottom:10px;justify-content:space-between}.pt-toolbar button{padding:6px 9px;font-size:14px;white-space:nowrap}.pt-view{margin:0}.pt-view button{min-width:38px}.pt-toolbar [data-pt-action=reset]{display:none}
   .pt-bottom{display:none}.pt-corner{left:10px;right:10px;bottom:68px;width:auto;padding:10px 14px}.pt-legend{margin:0;justify-content:space-between;gap:4px 8px}.pt-mini{display:none}
 }
-@media(max-height:480px){.pt-details-open .pt-title{display:none}.pt-details-open .pt-chips{top:66px}.pt-filters{max-height:calc(100dvh - 84px)}.pt-inspector{width:330px}.pt-details-open .pt-graph{right:344px}.pt-details-open .pt-top{right:360px}.pt-details-open .pt-search-wrap{width:250px}.pt-viewer .pt-filter-toggle{padding:0 14px}.pt-details-open .pt-toolbar .pt-zoom{display:none}.pt-corner,.pt-bottom{display:none}.pt-title h1{font-size:22px}.pt-title p{display:none}.pt-chips{top:108px}}
+@media(max-height:480px){.pt-details-open .pt-title{display:none}.pt-details-open .pt-chips{top:66px}.pt-filters{max-height:calc(100dvh - 84px)}.pt-inspector{width:330px}.pt-details-open .pt-graph{right:344px}.pt-details-open .pt-top{right:360px}.pt-details-open .pt-search-wrap{width:250px}.pt-viewer .pt-filter-toggle{padding:0 14px}.pt-details-open .pt-toolbar .pt-zoom{display:none}.pt-corner,.pt-bottom{display:none}.pt-title h1{font-size:22px}.pt-title p{display:none}.pt-chips{top:66px}}
 .pt-viewer .pt-entire[aria-pressed=true]{background:var(--orange);color:#2a1503}.pt-entire{white-space:nowrap}.pt-whole .pt-mini,.pt-whole .pt-auto,.pt-whole .pt-toolbar label{display:none}
 @media(max-width:400px){.pt-viewer .pt-entire{padding:6px 9px}.pt-toolbar{gap:2px}}
 .pt-trace{position:absolute;z-index:7;left:50%;bottom:78px;width:min(560px,calc(100% - 24px));padding:16px 18px 12px;border-radius:22px;background:var(--cream);transform:translateX(-50%);box-shadow:0 8px 28px #0a241c80}
@@ -128,3 +128,5 @@ body{--ink:#17383a;--cream:#fff7e6;--soft:#5b7272;--line:#eadcbf;--orange:#f28c2
 .pt-tracing .pt-corner,.pt-tracing .pt-graph-count,.pt-tracing .pt-hint{display:none}
 @media(prefers-reduced-motion:reduce){.pt-trace-answer{animation:none}.pt-trace-bar i{transition:none}}
 @media(max-height:480px){.pt-trace{bottom:60px;padding:10px 14px 8px}.pt-trace h3{font-size:16px;margin:4px 0 2px}.pt-trace-bar{margin:8px 0 6px}}
+/* The heading stays for screen readers; the picture needs no caption. */
+.pt-viewer .pt-title>*{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.pt-viewer .pt-title{margin:0}.pt-viewer .pt-search-wrap{margin-left:auto}
