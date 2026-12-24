@@ -385,10 +385,7 @@
   });
   const split = on => { body.classList.toggle("split", on); project.setAttribute("aria-expanded", on); if (!on) tell(null); };
   project.onclick = () => split(!body.classList.contains("split"));
-  for (const c of choices) {
-    c.onclick = () => tell(c);
-    c.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && c.getAttribute("aria-expanded") !== "true") tell(c); });
-  }
+  for (const c of choices) c.onclick = () => tell(c.getAttribute("aria-expanded") === "true" ? null : c);
   async function moveTo(depth) {
     if (digging || dig === depth || (depth && phase !== "open")) return;
     digging = true; const from = dig;
