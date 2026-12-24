@@ -11,8 +11,8 @@
     },
     {
       "path": ".github/ISSUE_TEMPLATE/bug_report.md",
-      "bytes": 452,
-      "sha256": "b6b3fff7cd3e87f3df5f97c9e78e63f6b0cb34f7ae3b4adab0a7d860ee1c54b7"
+      "bytes": 448,
+      "sha256": "bb5dfa4c845b63784c3110ed3642bf54ff7f19b7c4ab03c54ff215b5140d7960"
     },
     {
       "path": ".github/workflows/pages.yml",
@@ -26,8 +26,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 7299,
-      "sha256": "933f8981cb902aae2fa9e2bc04f26df3f2c208a4a22be04d93e202937a76e1d8"
+      "bytes": 7239,
+      "sha256": "f6e051715734538ee4dbaaa04cbbe632f0ef4719d7188baabe9ca0034f840da3"
     },
     {
       "path": "akinator_v7/molecules/chunk_000.js",
@@ -561,8 +561,8 @@
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "bytes": 3153,
-      "sha256": "b250108feb10a0e185866d7fbe0ae1e30fb6ab95b972545ce86059bde9af7698"
+      "bytes": 2941,
+      "sha256": "60881421f0e43c894a6d298dfb1a8e85307046bfcbc3a42d456073cf4c850371"
     },
     {
       "path": "docs/DATA.md",
@@ -571,8 +571,8 @@
     },
     {
       "path": "docs/LAUNCH.md",
-      "bytes": 3503,
-      "sha256": "02d492fc8cbb1206879f2308e9d3e4f464ecb6ecb5a4c224aac894a645560b6e"
+      "bytes": 3472,
+      "sha256": "873e7003717b2b0dbc7b5a3d810332401133d43a3829018e84a72e224168ce2b"
     },
     {
       "path": "docs/THIRD_PARTY.md",
@@ -581,13 +581,13 @@
     },
     {
       "path": "docs/images/home-preview.png",
-      "bytes": 75498,
-      "sha256": "8fccc428763954e0e212aeea4ecc9252532c83dd2a2f379eea2bae333d1afd81"
+      "bytes": 105467,
+      "sha256": "cb8f8e2b2e1b2843fec0ab28ca0d81405c5d03cc6940c89348d7c0b0e5044314"
     },
     {
       "path": "index.html",
-      "bytes": 10081,
-      "sha256": "caafeabc523d2373110ace4141ae4184abc4fb508d6d7fd2ff676bfd7dcfa180"
+      "bytes": 10467,
+      "sha256": "531cab224d31f2403fd2a59076152e1757ab5f8e7868f961f58f8ed00e3bfa9d"
     },
     {
       "path": "landing/FREDOKA-LICENSE",
@@ -616,13 +616,13 @@
     },
     {
       "path": "landing/landing.css",
-      "bytes": 18806,
-      "sha256": "804c3b0255ccbccfcf0928e0be600b39b7890da9ef8c32afbd16cbb075536fb6"
+      "bytes": 19156,
+      "sha256": "0625cd2704f9f3ff61bda57d75d1bd200f2a708bdaabf8e72661a34969c49e59"
     },
     {
       "path": "landing/landing.js",
-      "bytes": 30986,
-      "sha256": "6a9d50ba3ad88ec6a31c8ab93ab04a06942ec4844f7b7176c0d3c705a1723b9d"
+      "bytes": 31998,
+      "sha256": "bc425beece66f233196dedf95fef221aad073c106087dc4467598360c88895b3"
     },
     {
       "path": "landing/nunito-latin-wght-normal.woff2",
@@ -685,11 +685,6 @@
       "sha256": "3998b0661a2d8e13f86a4e1fd2eed5bb9d552c319cfd2c46679b63828722154a"
     },
     {
-      "path": "orangutan-jungle-school.html",
-      "bytes": 832,
-      "sha256": "32d5985facbb142d3ab44d1133e48faa718485bc0af8cc2ed5aeff3eb5a2af53"
-    },
-    {
       "path": "scripts/stamp-release.cjs",
       "bytes": 1986,
       "sha256": "c999bac49617e77dd63642003415a998652ce74a0a786afc4fea58e77ce995c2"
@@ -701,18 +696,8 @@
     },
     {
       "path": "serve.cjs",
-      "bytes": 1469,
-      "sha256": "1c516555e19e86e7d54e559b34ceb680d0762b1b862d669156d3ac79bef1144d"
-    },
-    {
-      "path": "v7_map/app.js",
-      "bytes": 43439,
-      "sha256": "fa0f6fda793df1d7e1221ae097d8f48b66b665880c4e52c4c7161e41d81aaecf"
-    },
-    {
-      "path": "v7_map/architecture.html",
-      "bytes": 8016,
-      "sha256": "bdac5ad4b00be9273cd2e05eccb52a77d50e2dcbf7ad4a05474e1dd7f3172a9e"
+      "bytes": 1538,
+      "sha256": "8d6aae1ed00f8fc367cb1f77deb98b648d36af2240bd9f1139fcd2f9404bf65e"
     },
     {
       "path": "v7_map/climb-art.js",
@@ -721,13 +706,13 @@
     },
     {
       "path": "v7_map/climb.css",
-      "bytes": 9227,
-      "sha256": "24bfc22b9e4f2ed44c5ab091759dfaf8afe505d5df441415dc0aea037cbe3925"
+      "bytes": 8399,
+      "sha256": "d4a07477ab043a96fda4337b160ede521e20496d2851608a9a59b9dbc8cdcd9f"
     },
     {
       "path": "v7_map/climb.js",
-      "bytes": 10637,
-      "sha256": "28dd807a9e79415476ffdba73e7829d07a84bd73f6f33921fd0d55b9fb22df15"
+      "bytes": 10009,
+      "sha256": "b58537326b33773c4a6b1bb1b8c06c43dedcc7bba96fad0af34b41ba3a167a88"
     },
     {
       "path": "v7_map/data/library.json",
@@ -770,11 +755,6 @@
       "sha256": "0d6dc0d0176501167d96d22867d2e73812d18a7f5e4fe7cfa1e1a1f0bd47387d"
     },
     {
-      "path": "v7_map/home.js",
-      "bytes": 573,
-      "sha256": "7c1e7fcceb474990318bf8ba893b9b93efb93f3c566cf2c74d68a6cb124289f8"
-    },
-    {
       "path": "v7_map/identification-worker.js",
       "bytes": 8154,
       "sha256": "d4d65a0a4bf283cfd690b8d7de61222f0396438636a67b3c016256d80e80d9b8"
@@ -786,18 +766,13 @@
     },
     {
       "path": "v7_map/identification.html",
-      "bytes": 7830,
-      "sha256": "b99f2824c90d6cd378f113630d768aa8ac462bce7f3fdda26f6aa6401410650c"
+      "bytes": 6274,
+      "sha256": "63f93427cdcbb1171c8b059d905c3c600e2a836a3be8188ae9f49ff80fa4e405"
     },
     {
       "path": "v7_map/identification.js",
-      "bytes": 26986,
-      "sha256": "ce9a8836aa1c66642f127b8057e86cbf21d4eb7a79f00e1a378906e9ded68001"
-    },
-    {
-      "path": "v7_map/index.html",
-      "bytes": 1591,
-      "sha256": "60c80e2a68a6c59ccf0dcb616a737b6b306a4a04b92ca331fa5a2f135d486cac"
+      "bytes": 26774,
+      "sha256": "5cf9b28cf05fe47aaaaabdb6059b261959362e265b0e8ae599ee533e1909d6e3"
     },
     {
       "path": "v7_map/mode-nav.css",
@@ -813,11 +788,6 @@
       "path": "v7_map/molecule-card.js",
       "bytes": 5215,
       "sha256": "3a7dff14a2080fb76a8094dbdbc6404042f23f0274cca57f5b9a9ff9e0323501"
-    },
-    {
-      "path": "v7_map/network-layout.js",
-      "bytes": 9169,
-      "sha256": "bc78424a2ed437b04da55263ef0a918b1c612ae9c3d31a21633a715c4e7555db"
     },
     {
       "path": "v7_map/path-tree.css",
@@ -836,8 +806,8 @@
     },
     {
       "path": "v7_map/paths.html",
-      "bytes": 2029,
-      "sha256": "0629831684ae6f97de0913a564c7ae53de967e4f8c284a48718ea46fd0875535"
+      "bytes": 2017,
+      "sha256": "f630e4acbe579bce2a2031fb5efbeb485273601bfb3bc569de47c94f3f6fcc4f"
     },
     {
       "path": "v7_map/polish.css",
@@ -848,11 +818,6 @@
       "path": "v7_map/styles.css",
       "bytes": 21581,
       "sha256": "1fbbd1c45f0ea11263c7240a38cb698e8702daf331a273e9b13a0651c8336fb6"
-    },
-    {
-      "path": "v7_map/trace-worker.js",
-      "bytes": 5199,
-      "sha256": "5331ae3975ca30866a66e7747b9ebee898f49a5edf640849cb12b2db71b79dc4"
     },
     {
       "path": "v7_map/vendor/CYTOSCAPE-LICENSE",
@@ -883,6 +848,11 @@
       "path": "v7_map/vendor/smiles-drawer-provenance.json",
       "bytes": 675,
       "sha256": "f8b6e3d46c1eff7bbb0bb3460aa32da97b7b5fc83508002208a398224de640b7"
+    },
+    {
+      "path": "404.html",
+      "bytes": 731,
+      "sha256": "e258a7a4cb526f957887f1d773788825a721f2a8c62bc98f3524df14f592ce75"
     }
   ]
 }

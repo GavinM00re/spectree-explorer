@@ -10,7 +10,7 @@ What were you trying to do?
 
 What happened, and what did you expect?
 
-Which view were you using (guided example, own data, architecture, or full path)?
+Which view were you using (guided example, own data, practice, or full path)?
 
 Browser and operating system:
 

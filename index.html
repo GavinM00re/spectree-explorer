@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <title>SpecTree · Decision Trees for Organic Spectroscopy</title>
 <script>/* Links from earlier releases carried a demo or compound: send them on to the app. */
-if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + location.search + location.hash);</script>
+if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/identification.html?mode=guided&cid=" + encodeURIComponent(new URLSearchParams(location.search).get("cid") || 2519));</script>
+<script>/* Coming back from the app, the page waits for its drawings, so the two pages blend instead of flashing. */
+if (document.referrer.includes("/v7_map/")) { const l = document.createElement("link"); l.rel = "expect"; l.href = "#drawn"; l.setAttribute("blocking", "render"); document.head.append(l); }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="SpecTree identifies molecules from their spectra, one question at a time. Climb from the forest floor to the clouds and see how.">
 <meta name="theme-color" content="#1f4a4a">
 <link rel="icon" type="image/svg+xml" href="landing/valentino.svg">
 <link rel="apple-touch-icon" href="landing/valentino.png">
-<link rel="stylesheet" href="landing/landing.css?v=804c3b02">
+<link rel="stylesheet" href="landing/landing.css?v=0625cd27">
 <link rel="stylesheet" href="landing/school.css?v=9a655090">
 </head>
 <body>
@@ -111,13 +113,14 @@ if (/[?&](demo|cid)\b/.test(location.search)) location.replace("v7_map/" + locat
     <p class="ways"><a class="donate" href="https://www.orangutan.or.id/donate" target="_blank" rel="noopener">Donate to the BOS Foundation</a><a href="https://orangutanjungleschool.com/story/" target="_blank" rel="noopener">Visit the series website</a></p>
   </div>
 </dialog>
-<noscript><p class="nojs">This page needs JavaScript. <a href="v7_map/">Open SpecTree</a></p></noscript>
+<noscript><p class="nojs">This page needs JavaScript.</p></noscript>
 <script src="v7_map/climb-art.js?v=bee328c1"></script>
 <script src="landing/shadows.js?v=7eaf7e10"></script>
 <script src="landing/birds-art.js?v=162fcb4e"></script>
 <script src="landing/birds.js?v=9a295a52"></script>
 <script src="landing/roots.js?v=d530f6c2"></script>
 <script src="landing/school.js?v=bcf246bb"></script>
-<script src="landing/landing.js?v=6a9d50ba"></script>
+<script src="landing/landing.js?v=bc425bee"></script>
+<i id="drawn" hidden></i>
 </body>
 </html>

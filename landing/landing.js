@@ -253,6 +253,18 @@
   };
   $("fan").onclick = e => { const b = e.target.closest("button"); if (b) { press(faces, b); body.classList.remove("choosing"); callClimber(b.dataset.who); } };
 
+  // Off to the app: the choices fade and the tree slides to where it stands there, so the jungle seems to be one place.
+  // The browser then blends the two pages (@view-transition in landing.css and climb.css).
+  $("ready").addEventListener("click", e => {
+    const link = e.target.closest("a");
+    if (!link || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || still.matches || body.classList.contains("leaving")) return;
+    e.preventDefault(); for (const i of infos) i.open(false);
+    body.classList.add("leaving");
+    const w = innerWidth, panel = Math.min(470, w * .38) + 16, from = pan, to = w <= 760 ? pan : -panel / 2 / w / .18; // the panel's width in climb.css
+    tween(750, u => { pan = from + (to - from) * ease(u); draw(); }).then(() => { location.href = link.href; });
+  });
+  addEventListener("pageshow", e => { if (e.persisted && body.classList.contains("leaving")) { body.classList.remove("leaving"); pan = 1; draw(); } }); // the Back button, with the page kept as it was
+
   // A button with a short explanation. Hovering shows it; a click or tap keeps it open.
   function explains(button, tip, show) {
     let pinned = false, timer = 0, shown = false;

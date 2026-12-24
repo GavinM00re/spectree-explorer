@@ -11,8 +11,6 @@
 .climb-hud{position:absolute;left:10px;top:10px;background:rgba(255,247,230,.94);border-radius:12px;padding:6px 11px;box-shadow:0 3px 0 rgba(15,46,48,.2);max-width:62%}
 .climb-hud strong{display:block;font-size:15px;line-height:1.2}
 .climb-hud span{display:block;font-size:11px;line-height:1.35}
-.climb-pick{position:absolute;right:28px;top:10px;display:flex;align-items:center;gap:5px;background:rgba(255,247,230,.94);border-radius:99px;padding:3px 5px 3px 10px;font-size:11px;font-weight:600;box-shadow:0 3px 0 rgba(15,46,48,.2)}
-.climb-pick select{width:auto;font:inherit;border:0;border-radius:99px;background:#ffe3a3;color:#17383a;padding:3px 6px;margin:0}
 .climb-meter{position:absolute;right:9px;top:10px;bottom:10px;width:9px;border-radius:99px;border:2px solid #fff7e6;background:linear-gradient(#d6eaf7 0 10%,#9cc9e8 10% 25.5%,#8fcfa0 25.5% 45.5%,#2e8b57 45.5% 65.5%,#2a6660 65.5% 85.5%,#1f4a4a 85.5%)}
 .climb-dot{position:absolute;left:50%;top:100%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:#f28c28;border:2px solid #fff7e6;transition:top .9s cubic-bezier(.45,.05,.3,1)}
 .climb.quick .climb-layer,.climb.quick .climb-ou,.climb.quick .climb-dot{transition-duration:.5s}
@@ -30,6 +28,16 @@
 .identify-data{display:grid;gap:18px;min-width:0}
 .identify-data[hidden]{display:none}
 body.climbing{overflow:hidden}
+/* Coming from the landing page: the jungle carries on, then the panel and buttons arrive. */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s}
+body.climbing{background:#1f4a4a}
+body.climbing .identify-inspector>*{animation:panel-in .6s .25s cubic-bezier(.2,.8,.25,1) backwards}body.climbing .identify-inspector>:last-child{animation-delay:.37s}
+body.climbing :is(.climb-hud,.climb-meter,.identify-session-heading){animation:fade-in .5s .4s backwards}
+@keyframes panel-in{from{opacity:0;transform:translateX(60px)}}
+@keyframes fade-in{from{opacity:0}}
+@media(max-width:760px){@keyframes panel-in{from{opacity:0;transform:translateY(60px)}}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}body.climbing *{animation:none!important}}
 body.climbing .topbar,body.climbing .identify-footer,body.climbing .skip-link{display:none}
 body.climbing .identify-main{max-width:none;padding:0}
 body.climbing .identify-grid{display:block}
@@ -64,7 +72,6 @@ body.climbing .identify-answers{max-height:none;overflow:visible;margin:8px 0}
 body.climbing .identify-selection{margin:4px 0 8px}
 body.climbing .identify-controls{position:sticky;bottom:0;z-index:1;margin:0;padding:8px 0;background:#fff}
 body.climbing .identify-error{position:fixed;z-index:5;left:50%;top:12px;transform:translateX(-50%);max-width:min(560px,90vw)}
-body.climbing .climb-pick{right:auto;left:10px;top:auto;bottom:58px}
 body.climbing .climb-meter{right:calc(min(470px,38vw) + 28px);top:16px;bottom:16px}
 @media(max-width:760px){
 body.climbing .identify-inspector{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:72dvh;gap:8px}
@@ -72,21 +79,8 @@ body.climbing .spectrum-block svg{max-height:22dvh}
 body.climbing .identify-session-heading{left:auto;right:8px;top:8px;bottom:auto}
 body.climbing .identify-actions{flex-direction:column}
 body.climbing .identify-data{padding:8px 12px}
-body.climbing .climb-pick{left:10px;top:78px;bottom:auto}
 body.climbing .climb-meter{display:none}
 body.climbing .climb-hud{max-width:56%}
 }
-body.jungle-home{overflow:hidden;background:#1f4a4a}
-body.jungle-home #home-climb{position:fixed;inset:0;height:auto;border:0;border-radius:0}
-body.jungle-home .climb-hud,body.jungle-home .climb-meter{display:none}
-body.jungle-home .climb-pick{right:auto;left:12px;top:auto;bottom:12px;font-size:13px;padding:5px 7px 5px 12px}
-.jungle-panel{position:fixed;z-index:2;right:16px;top:50%;transform:translateY(-50%);width:min(340px,34vw);padding:18px;border-radius:22px;background:rgba(255,247,230,.97);color:#17383a;box-shadow:0 6px 0 rgba(15,46,48,.25);font-family:ui-rounded,"Arial Rounded MT Bold","Nunito","Trebuchet MS",system-ui,sans-serif}
-.jungle-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.jungle-start{display:grid;gap:10px}
-.jungle-go{display:block;padding:16px 18px;border-radius:16px;background:#fff;color:#17383a;text-decoration:none;text-align:center;box-shadow:0 3px 0 rgba(15,46,48,.18)}
-.jungle-go:hover{background:#ffe3a3}
-.jungle-go strong{font-size:19px}
-.jungle-go.primary{background:#f28c28;color:#fff}
-.jungle-go.primary:hover{background:#d97716}
-.jungle-panel a:focus-visible{outline:3px solid #17383a;outline-offset:2px}
-@media(max-width:760px){.jungle-panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;transform:none;padding:14px}body.jungle-home .climb-pick{top:12px;bottom:auto}}
+.identify-home{display:inline-flex;align-items:center;min-height:48px;padding:0 28px;border-radius:99px;background:#f28c28;color:#2a1503;font-weight:700;text-decoration:none}
+.identify-home:hover{background:#ffa64d}
