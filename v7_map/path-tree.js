@@ -204,7 +204,7 @@
     let cy, model, schema, scope, projected, expanded = new Set(), selectedNode = null, selectedK = null;
     let selectedPath = new Set(), memberPage = 0, visible = true, destroyed = false, rendering = false, loading = false;
     let retryTimer, lodTimer, labelTimer, noticeTimer, searchTimer, nodeTapTimer, lastTap = -1, lastTapTime = 0, labelMode = "auto", autoDetail = true, baseZoom = 1, lodPauseUntil = 0, miniTransform;
-    let inspectorActionFocused = false;
+    let inspectorActionFocused = false, space = null, solid = false; // the 3D tree, and whether it is the one on show
     const outcomeCache = new Map();
     const element = className => host.querySelector(`.${className}`);
     const named = k => library.name[k] || `CID ${library.id[k]}`;
@@ -214,14 +214,15 @@
     };
     host.classList.add("pt-viewer");
     host.innerHTML = `<div class="pt-graph" role="img" aria-label="Radial v7 stored-reading decision tree. Branches spread outward in all directions. Drag to pan, scroll to zoom; search or use the branch inspector to navigate."></div>
+      <div class="pt-graph pt-space" role="img" aria-label="Decision tree in three dimensions. Drag to turn, scroll to zoom; search or use the branch details to navigate." hidden></div>
       <div class="pt-top"><div class="pt-title"><h1>The full decision tree</h1><p class="pt-coverage" role="status">Opening the path tree…</p></div>
         <div class="pt-search-wrap"><label for="pt-compound-search">Find a compound in the tree</label><div class="pt-search-input"><span aria-hidden="true">⌕</span><input id="pt-compound-search" class="pt-search" type="search" aria-label="Find a compound in the tree" placeholder="Name, formula or PubChem CID" autocomplete="off" disabled><button class="pt-clear-search" title="Clear search" aria-label="Clear search">×</button></div><div class="pt-search-results" role="list"></div></div></div>
       <div class="pt-chips"><div class="pt-scope" hidden><button data-pt-action="all">← Whole tree</button><span class="pt-scope-label"></span></div>
       <div class="pt-selection" hidden><span></span><button data-pt-action="fit-path">Fit path</button><button data-pt-action="clear-path" aria-label="Clear highlighted path">×</button></div></div>
-      <div class="pt-toolbar"><button data-pt-action="zoom-in" aria-label="Zoom in">+</button><button data-pt-action="zoom-out" aria-label="Zoom out">−</button><span class="pt-zoom">100%</span><button data-pt-action="fit">Fit tree</button><button data-pt-action="reset">Reset</button><button data-pt-action="details">Details</button><button data-pt-action="export" title="Download the current view as a PNG">↓ PNG</button><label>Labels<select class="pt-labels"><option value="auto">Auto</option><option value="all">All</option><option value="off">Off</option></select></label><label class="pt-auto"><input type="checkbox" checked> Reveal on zoom</label></div>
+      <div class="pt-toolbar"><button data-pt-action="zoom-in" aria-label="Zoom in">+</button><button data-pt-action="zoom-out" aria-label="Zoom out">−</button><span class="pt-zoom">100%</span><button data-pt-action="fit">Fit tree</button><button data-pt-action="reset">Reset</button><button data-pt-action="details">Details</button><button class="pt-view" data-pt-action="view" hidden>Flat view</button><button data-pt-action="export" title="Download the current view as a PNG">↓ PNG</button><label>Labels<select class="pt-labels"><option value="auto">Auto</option><option value="all">All</option><option value="off">Off</option></select></label><label class="pt-auto"><input type="checkbox" checked> Reveal on zoom</label></div>
       <div class="pt-corner"><div class="pt-legend">${[["MS","MS"],["IR","IR"],["1H","¹H"],["13C","¹³C"],["terminal","End"]].map(([key,name])=>`<span><svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><polygon points="${LEAVES[21]}" fill="${COLORS[key]}" stroke="#17383a" stroke-width=".1" stroke-linejoin="round"/></svg>${name}</span>`).join("")}<small>Leaf color shows the next question. Thicker branches hold more compounds.</small></div>
         <div class="pt-mini"><canvas width="416" height="258" aria-label="Tree overview; click to pan"></canvas><div class="pt-mini-viewport"></div></div></div>
-      <div class="pt-bottom"><span class="pt-graph-count"></span><span>Drag to move, scroll to zoom, double-click a leaf to open it</span></div>
+      <div class="pt-bottom"><span class="pt-graph-count"></span><span class="pt-hint">Drag to move, scroll to zoom, double-click a leaf to open it</span></div>
       <aside class="pt-inspector" aria-label="Branch details" hidden><div class="pt-inspector-head"><span>Branch details</span><button data-pt-action="close-details" aria-label="Close branch details">×</button></div><div class="pt-detail-content"></div></aside>
       <div class="pt-loading"><span class="pt-loader"></span><h2>Opening all stored paths</h2><p>Reading the complete v7 path index.</p><button data-pt-action="retry" hidden>Retry</button></div><div class="pt-notice" role="status" hidden></div>`;
 
@@ -258,6 +259,27 @@
         {selector:".pt-no-labels",style:{label:""}}
       ];
     }
+    function labelOf(id) {
+      const q = model.q[id], count = model.count[id];
+      if (id === model.root) return `${fmt(model.compoundCount)} compounds`;
+      if (q < 0 && id === selectedNode && selectedK !== null) return named(selectedK);
+      return q < 0 ? `${fmt(count)} ${count === 1 ? "reading" : "readings"} · endpoint` : `${meta.questions[q]?.id || `Question ${q}`} · ${fmt(count)}`;
+    }
+    function growSpace(fit) {
+      if (!space) return;
+      const colors = id => model.q[id] < 0 ? COLORS.terminal : COLORS[meta.questions[model.q[id]]?.tech] || "#8295a1";
+      space.grow({ids:projected.ids,root:scope,parent:model.parent,depth:model.depth,count:model.count,frontier:new Set(projected.frontier),
+        children:id => expanded.has(id) ? children(model,id) : [],color:colors,terminal:id => model.q[id] < 0,path:selectedPath});
+      space.select(selectedNode);
+      if (fit) space.fit(fit === "first");
+    }
+    function setSolid(value) {
+      solid = value && !!space;
+      host.classList.toggle("pt-solid",solid); space?.show(solid);
+      element("pt-graph").style.visibility = solid ? "hidden" : "";
+      element("pt-view").textContent = solid ? "Flat view" : "3D view";
+      element("pt-hint").textContent = `Drag to ${solid ? "turn" : "move"}, scroll to zoom, double-click a leaf to open it`;
+    }
     // Branches bow a little, alternately to each side, so they look grown rather than ruled.
     function bendOf(parent,id) {
       const a=projected.positions.get(parent),b=projected.positions.get(id);
@@ -268,9 +290,7 @@
       for (const id of projected.ids) {
         const q = model.q[id], terminal = q < 0, aggregated = !terminal && !expanded.has(id), question = meta.questions[q];
         const color = terminal ? COLORS.terminal : COLORS[question?.tech] || "#8295a1";
-        let label = terminal ? `${fmt(model.count[id])} ${model.count[id] === 1 ? "reading" : "readings"} · endpoint` : `${question?.id || `Question ${q}`} · ${fmt(model.count[id])}`;
-        if (id === selectedNode && selectedK !== null && terminal) label = named(selectedK);
-        if (id === model.root) label = `${fmt(model.compoundCount)} compounds`;
+        const label = labelOf(id);
         const classes = [terminal?"pt-terminal":"",aggregated?"pt-aggregate":"",id===scope?"pt-root":"",id===selectedNode?"pt-selected":"",selectedPath.has(id)?"pt-path":inPath?"pt-muted":""].filter(Boolean).join(" ");
         output.push({group:"nodes",data:{id:nodeId(id),treeId:id,label,font:11,color,count:model.count[id],size:aggregated?26:terminal?20:18,leaf:leafAt(projected.positions.get(id))},position:projected.positions.get(id),classes});
         if (id === scope) continue;
@@ -278,6 +298,16 @@
         output.push({group:"edges",data:{id:`pt-edge-${id}`,source:nodeId(parent),target:nodeId(id),treeId:id,bark:bark(model.depth[parent]-model.depth[scope]),bend:bendOf(parent,id),width:1.6+26*Math.sqrt(model.count[id]/rootCount),label:answerText(parentQ,model.answer[id])},classes:selectedPath.has(id)?"pt-path":inPath?"pt-muted":""});
       }
       return output;
+    }
+    // One tap opens the details; two open or close the branch.
+    function tapNode(id) {
+      const now=Date.now(),doubleTap=lastTap===id&&now-lastTapTime<350;
+      cancelNodeTap();
+      if(doubleTap){if(model.q[id]<0)inspect(id);else if(expanded.has(id))collapse(id);else expand(id);return;}
+      // Opening details resizes the canvas. Keep the node still until a
+      // possible second tap so double-clicking does not miss its target.
+      lastTap=id;lastTapTime=now;
+      nodeTapTimer=setTimeout(()=>{cancelNodeTap();if(!destroyed)inspect(id);},350);
     }
     function render({fit=false,anchor=null}={}) {
       if (!model || destroyed) return;
@@ -292,7 +322,7 @@
         const position = projected.positions.get(anchor);
         cy.viewport({zoom,pan:{x:oldPosition.x-position.x*zoom,y:oldPosition.y-position.y*zoom}});
       }
-      applyLabels(); status(); drawMini(); lodPauseUntil = Date.now()+450; rendering = false;
+      applyLabels(); status(); drawMini(); growSpace(fit); lodPauseUntil = Date.now()+450; rendering = false;
     }
     function applyLabels() {
       clearTimeout(labelTimer);
@@ -337,6 +367,7 @@
       cy.resize(); cy.fit(cy.nodes(),65); baseZoom = cy.zoom(); updateViewport();
     }
     function fitPath() {
+      if (selectedPath.size) space?.fitPath();
       if (!selectedPath.size) return fitTree();
       const path = cy.nodes(".pt-path");
       cy.fit(path,95);
@@ -344,6 +375,7 @@
       lodPauseUntil = Date.now()+800;
     }
     function focusNode(id) {
+      space?.focus(id);
       const n = cy.getElementById(nodeId(id));
       if (n.length) { cy.zoom(Math.max(.75,cy.zoom())); cy.center(n); lodPauseUntil=Date.now()+700; }
     }
@@ -404,7 +436,7 @@
       if (!model) return;
       if (!keepPage)memberPage=0;
       selectedNode=id;
-      cy.nodes().removeClass("pt-selected"); cy.getElementById(nodeId(id)).addClass("pt-selected");
+      cy.nodes().removeClass("pt-selected"); cy.getElementById(nodeId(id)).addClass("pt-selected"); space?.select(id);
       const q=model.q[id], question=meta.questions[q], terminal=q<0, count=model.count[id], history=ancestors(model,id), result=outcomes(id);
       const top=model.topIndex[id], pageSize=25, pages=Math.ceil(count/pageSize); memberPage=Math.max(0,Math.min(memberPage,pages-1));
       const members=[]; const from=model.lo[id]+memberPage*pageSize, to=Math.min(model.lo[id]+count,from+pageSize);
@@ -447,6 +479,7 @@
     function closeInspector() {
       const returnFocus=element("pt-inspector").contains(document.activeElement);
       const oldWidth=cy?.width(), pan=cy?.pan();
+      if(selectedK===null)space?.select(null);
       element("pt-inspector").hidden=true;host.classList.remove("pt-details-open");
       if(returnFocus)host.querySelector('[data-pt-action="details"]').focus({preventScroll:true});
       if(cy){cy.resize();cy.pan({x:pan.x+(cy.width()-oldWidth)/2,y:pan.y});updateViewport();}
@@ -499,8 +532,8 @@
       if(!cy)return null;
       return cy.png({output:"blob",bg:"#1f4a4a",full:false,scale:Math.min(2,global.devicePixelRatio||1)});
     }
-    function downloadImage() {
-      const blob=exportPng();if(!blob)return;
+    async function downloadImage() {
+      const blob=solid?await space.png():exportPng();if(!blob)return;
       const url=URL.createObjectURL(blob), a=document.createElement("a");a.href=url;a.download="SpecTree-v7-full-library-path-tree.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
     }
     async function load(data) {
@@ -533,15 +566,7 @@
         if(!cy) {
           const cytoscape=options.cytoscape||global.cytoscape;if(typeof cytoscape!=="function")throw new Error("Cytoscape.js could not load.");
           cy=cytoscape({container:element("pt-graph"),elements:[],style:styles(),minZoom:.025,maxZoom:12,boxSelectionEnabled:false,autounselectify:true,hideEdgesOnViewport:false,textureOnViewport:false});
-          cy.on("tap","node",event=>{
-            const id=event.target.data("treeId"),now=Date.now(),doubleTap=lastTap===id&&now-lastTapTime<350;
-            cancelNodeTap();
-            if(doubleTap){if(model.q[id]<0)inspect(id);else if(expanded.has(id))collapse(id);else expand(id);return;}
-            // Opening details resizes the canvas. Keep the node still until a
-            // possible second tap so double-clicking does not miss its target.
-            lastTap=id;lastTapTime=now;
-            nodeTapTimer=setTimeout(()=>{cancelNodeTap();if(!destroyed)inspect(id);},350);
-          });
+          cy.on("tap","node",event=>tapNode(event.target.data("treeId")));
           cy.on("tap","edge",event=>{cancelNodeTap();inspect(event.target.data("treeId"));});
           cy.on("tap",event=>{if(event.target===cy){cancelNodeTap();closeInspector();}});
           cy.on("pan zoom",()=>{
@@ -552,7 +577,12 @@
           });
         }
         element("pt-search").disabled=false;element("pt-loading").hidden=true;
-        render({fit:true});options.onReady?.({nodes:model.nodeCount,compounds:model.compoundCount});return true;
+        try {
+          space=global.SpecTreePathTree3D?.create(element("pt-space"),{label:labelOf,tap:tapNode,empty:()=>{cancelNodeTap();closeInspector();}})||null;
+          element("pt-space").hidden=!space;element("pt-view").hidden=!space;
+        } catch(error) {console.warn("The 3D tree needs WebGL; showing the flat tree instead.",error);space=null;}
+        setSolid(true);
+        render({fit:"first"});options.onReady?.({nodes:model.nodeCount,compounds:model.compoundCount});return true;
       } catch(error) {
         let progress;
         try {const response=await fetch(new URL("status.json",new URL(manifestUrl,document.baseURI)),{cache:"no-store"});if(response.ok)progress=await response.json();}catch(_){}
@@ -581,8 +611,8 @@
       cancelNodeTap();
       const action=button.dataset.ptAction,id=Number(button.dataset.node);
       if(action==="retry"){load();return;}if(!model)return;
-      if(action==="zoom-in"||action==="zoom-out"){cy.zoom({level:cy.zoom()*(action==="zoom-in"?1.35:1/1.35),renderedPosition:{x:cy.width()/2,y:cy.height()/2}});}
-      else if(action==="fit")fitTree();else if(action==="fit-path")fitPath();else if(action==="reset"||action==="all")wholeTree();
+      if(action==="zoom-in"||action==="zoom-out"){const by=action==="zoom-in"?1.35:1/1.35;if(solid){space.zoom(by);return;}cy.zoom({level:cy.zoom()*by,renderedPosition:{x:cy.width()/2,y:cy.height()/2}});}
+      else if(action==="fit"){fitTree();space?.fit();}else if(action==="view")setSolid(!solid);else if(action==="fit-path")fitPath();else if(action==="reset"||action==="all")wholeTree();
       else if(action==="close-details")closeInspector();else if(action==="details")inspect(selectedNode??scope);else if(action==="export")downloadImage();
       else if(action==="expand")expand(id);else if(action==="collapse")collapse(id);else if(action==="branch")openBranch(id);else if(action==="focus")focusNode(id);
       else if(action==="clear-path")clearPath();

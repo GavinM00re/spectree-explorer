@@ -26,8 +26,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 7509,
-      "sha256": "3fc1d04b6d39e7ed48f1e4279598b90e604e0c14a6e72bac5bc19f5ebdaabb8d"
+      "bytes": 7583,
+      "sha256": "c992ab34793d9db7b20ca125153f01005ab4789a4348748ec7718af8ba7216c7"
     },
     {
       "path": "akinator_v7/molecules/chunk_000.js",
@@ -805,14 +805,19 @@
       "sha256": "3a7dff14a2080fb76a8094dbdbc6404042f23f0274cca57f5b9a9ff9e0323501"
     },
     {
+      "path": "v7_map/path-tree-3d.js",
+      "bytes": 19262,
+      "sha256": "2796b42f4abbba3f39d47d51bac1733a50f5ec5c99e4a577c1c3aded9fe739fb"
+    },
+    {
       "path": "v7_map/path-tree.css",
-      "bytes": 11491,
-      "sha256": "7d93fb0a01e1145782c97f87d930b725ba20f12d50eb078c5dc76afa550ab786"
+      "bytes": 12186,
+      "sha256": "43458f555d01d93228931c696209436b28c320615f2e2298035519f6af041789"
     },
     {
       "path": "v7_map/path-tree.js",
-      "bytes": 48198,
-      "sha256": "4852551d1ede048e4129d964c024df23fede8a26bebe2ef088282f4402208bce"
+      "bytes": 50278,
+      "sha256": "3b18d5eab5421557676e8dfa3d22d1d8f133fb59c5da20a0a0a96413868361e8"
     },
     {
       "path": "v7_map/paths-page.js",
@@ -821,8 +826,8 @@
     },
     {
       "path": "v7_map/paths.html",
-      "bytes": 1264,
-      "sha256": "6241cc2558fc9623badbcad9e6c94a2ecb41a33f56934ecff7c09cc6deed2adc"
+      "bytes": 1394,
+      "sha256": "1d8ef1fdfe4f923f56f403c70ea7dbb741ce570588f583624a20630fae5652f7"
     },
     {
       "path": "v7_map/polish.css",
@@ -848,6 +853,16 @@
       "path": "v7_map/vendor/cytoscape-3.33.1.min.js",
       "bytes": 434037,
       "sha256": "f55947f3daa3bae53209d4b885c195c157f595c225e508a6b382598d9452d6e2"
+    },
+    {
+      "path": "v7_map/vendor/three-0.188.0.min.js",
+      "bytes": 579941,
+      "sha256": "cb0aec99bb8a816c030585c8c45906d3245523580c5174dbc80da20d810fab5a"
+    },
+    {
+      "path": "v7_map/vendor/THREE-LICENSE",
+      "bytes": 1081,
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
     },
     {
       "path": "v7_map/vendor/smiles-drawer-1.2.0.min.js",
