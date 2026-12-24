@@ -11,7 +11,7 @@
     if (!T) throw new Error("Three.js could not load.");
     const {Vector3} = T, UP = new Vector3(0,1,0);
     const renderer = new T.WebGLRenderer({antialias:true, alpha:true}), canvas = renderer.domElement;
-    const scene = new T.Scene(), camera = new T.PerspectiveCamera(36,1,5,9000), controls = new T.OrbitControls(camera,canvas);
+    const scene = new T.Scene(), camera = new T.PerspectiveCamera(36,1,5,16000), controls = new T.OrbitControls(camera,canvas);
     const ring = document.createElement("div"), tags = ["pt-tag","pt-tag pt-tag-hover"].map(name => Object.assign(document.createElement("div"),{className:name,hidden:true}));
     ring.className = "pt-ring"; ring.hidden = true;
     renderer.setPixelRatio(Math.min(2,global.devicePixelRatio || 1));
@@ -19,7 +19,7 @@
     scene.fog = new T.Fog(NIGHT,1000,4000);
     scene.add(new T.HemisphereLight("#fffaf0","#8fa58c",2.7));
     const sun = new T.DirectionalLight("#fff1cf",1.5); sun.position.set(-500,900,600); scene.add(sun);
-    Object.assign(controls,{enableDamping:!still.matches,dampingFactor:.09,minDistance:60,maxDistance:4200,maxPolarAngle:Math.PI*.56,autoRotate:!still.matches,autoRotateSpeed:.35});
+    Object.assign(controls,{enableDamping:!still.matches,dampingFactor:.09,minDistance:60,maxDistance:9000,maxPolarAngle:Math.PI*.56,autoRotate:!still.matches,autoRotateSpeed:.35});
 
     let grown = null, state = null, places = new Map(), directions = new Map(), selected = null, hovered = null, flight = 0, dirty = true, shown = true, reach = 800;
 
@@ -177,7 +177,7 @@
     const facing = () => { const way = camera.position.clone().sub(controls.target); return way.lengthSq() > 1 ? way.normalize() : new Vector3(.25,.16,1).normalize(); };
     function fit(first) {
       const way = first ? new Vector3(.25,.13,1).normalize() : facing(); way.y = Math.max(.05,Math.min(.5,way.y)); way.normalize();
-      const middle = new Vector3(0,(reach+GROUND)*.46,0); fly(middle,middle.clone().addScaledVector(way,distanceFor(reach*.77)),first ? "turning" : false);
+      const middle = new Vector3(0,(reach+GROUND)*.46,0); fly(middle,middle.clone().addScaledVector(way,distanceFor(reach*(camera.aspect < 1 ? .93 : .77))),first ? "turning" : false);
     }
     function fitPath() {
       const box = new T.Box3(), size = new Vector3(), middle = new Vector3(), along = new Vector3(); let last = null;
@@ -256,7 +256,7 @@
     return {
       grow, fit, fitPath, focus,
       select(id) { selected = id; dirty = true; },
-      zoom(by) { const way = camera.position.clone().sub(controls.target); fly(controls.target.clone(),controls.target.clone().add(way.setLength(Math.max(60,Math.min(4200,way.length()/by))))); },
+      zoom(by) { const way = camera.position.clone().sub(controls.target); fly(controls.target.clone(),controls.target.clone().add(way.setLength(Math.max(60,Math.min(9000,way.length()/by))))); },
       show(value) { shown = value; host.style.visibility = value ? "" : "hidden"; dirty = true; if (value) resize(); },
       png: () => new Promise(done => { renderer.setClearColor(NIGHT,1); draw(); canvas.toBlob(blob => { renderer.setClearColor(0,0); dirty = true; done(blob); }); }),
       at: project
